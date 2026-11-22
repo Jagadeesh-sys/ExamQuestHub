@@ -1884,106 +1884,106 @@ export default function MockTestsHubPage() {
             </div>
           </section>
         )}
+      </div>
 
-        <CustomMockBuilderModal
-          isOpen={customBuilderOpen}
-          onClose={handleCloseCustomBuilder}
-          onLaunch={handleLaunchCustomMock}
-          manifestStats={firestoreStats}
-          initialConfig={initialCustomBuilderConfig}
-        />
+      <CustomMockBuilderModal
+        isOpen={customBuilderOpen}
+        onClose={handleCloseCustomBuilder}
+        onLaunch={handleLaunchCustomMock}
+        manifestStats={firestoreStats}
+        initialConfig={initialCustomBuilderConfig}
+      />
 
-        {/* =========================================================================
-            TOPIC PRACTICE & DRILL CONFIGURATION MODAL (10, 20, 25, 50 Qs)
-            ========================================================================= */}
-        {activeTopicModal && (
-          <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-            <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
-              <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
-                <div>
-                  <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#2468B4]">
-                    {examCarouselCards.find((s) => s.id === activeTopicModal.subjectId)?.title || 'Subject'} · Drill Generator
-                  </span>
-                  <h3 className="text-xl font-black text-[#12345A] mt-0.5">
-                    {activeTopicModal.name}
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    {activeTopicModal.description || 'Targeted official questions mapped to syllabus.'}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveTopicModal(null)}
-                  className="p-1.5 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
+      {/* =========================================================================
+          TOPIC PRACTICE & DRILL CONFIGURATION MODAL (10, 20, 25, 50 Qs)
+          ========================================================================= */}
+      {activeTopicModal && (
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+              <div>
+                <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#2468B4]">
+                  {examCarouselCards.find((s) => s.id === activeTopicModal.subjectId)?.title || 'Subject'} · Drill Generator
+                </span>
+                <h3 className="text-xl font-black text-[#12345A] mt-0.5">
+                  {activeTopicModal.name}
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {activeTopicModal.description || 'Targeted official questions mapped to syllabus.'}
+                </p>
               </div>
+              <button
+                type="button"
+                onClick={() => setActiveTopicModal(null)}
+                className="p-1.5 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
 
-              {/* Subtopics Structure */}
-              {activeTopicModal.subtopics && activeTopicModal.subtopics.length > 0 && (
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-700">
-                    Included Subtopics ({activeTopicModal.subtopics.length}):
-                  </label>
-                  <div className="max-h-36 overflow-y-auto pr-1 flex flex-wrap gap-1.5 p-2.5 bg-slate-50 rounded-2xl border border-slate-200/80">
-                    {activeTopicModal.subtopics.map((sub, sIdx) => (
-                      <span key={sIdx} className="text-xs font-medium px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 shadow-2xs flex items-center gap-1.5">
-                        <Check className="w-3 h-3 text-emerald-600 stroke-[3]" />
-                        <span>{sub}</span>
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Question Count Selector: 10, 20, 25, 50, all */}
+            {/* Subtopics Structure */}
+            {activeTopicModal.subtopics && activeTopicModal.subtopics.length > 0 && (
               <div className="space-y-2">
-                <label className="text-xs font-bold text-slate-700">Choose Test Size:</label>
-                <div className="grid grid-cols-5 gap-1.5 text-xs font-bold">
-                  {[10, 20, 25, 50, 'all'].map((cnt) => (
-                    <button
-                      key={cnt}
-                      type="button"
-                      onClick={() => setChosenTopicQuestionCount(cnt)}
-                      className={`py-2 rounded-xl border transition-all cursor-pointer text-center ${
-                        chosenTopicQuestionCount === cnt
-                          ? 'bg-[#12345A] text-white border-[#12345A] shadow-xs scale-105'
-                          : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-                      }`}
-                    >
-                      {cnt === 'all' ? 'All' : `${cnt} Qs`}
-                    </button>
+                <label className="text-xs font-bold text-slate-700">
+                  Included Subtopics ({activeTopicModal.subtopics.length}):
+                </label>
+                <div className="max-h-36 overflow-y-auto pr-1 flex flex-wrap gap-1.5 p-2.5 bg-slate-50 rounded-2xl border border-slate-200/80">
+                  {activeTopicModal.subtopics.map((sub, sIdx) => (
+                    <span key={sIdx} className="text-xs font-medium px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 shadow-2xs flex items-center gap-1.5">
+                      <Check className="w-3 h-3 text-emerald-600 stroke-[3]" />
+                      <span>{sub}</span>
+                    </span>
                   ))}
                 </div>
               </div>
+            )}
 
-              {/* Action Buttons */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
-                <Link
-                  to={`/mocks/topic-${activeTopicModal.subjectId || 'general-knowledge'}-${activeTopicModal.id}?mode=practice&limit=${
-                    chosenTopicQuestionCount === 'all' ? 'all' : chosenTopicQuestionCount
-                  }`}
-                  className="w-full py-2.5 px-4 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition active:scale-95"
-                >
-                  <Sparkles className="w-4 h-4 text-emerald-200" />
-                  <span>Start Practice Mode</span>
-                </Link>
-
-                <Link
-                  to={`/mocks/topic-${activeTopicModal.subjectId || 'general-knowledge'}-${activeTopicModal.id}?mode=cbt&limit=${
-                    chosenTopicQuestionCount === 'all' ? 'all' : chosenTopicQuestionCount
-                  }`}
-                  className="w-full py-2.5 px-4 rounded-full bg-[#12345A] hover:bg-[#0B1F3A] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition active:scale-95"
-                >
-                  <Play className="w-3.5 h-3.5 fill-white text-white" />
-                  <span>Start CBT Examination</span>
-                </Link>
+            {/* Question Count Selector: 10, 20, 25, 50, all */}
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-slate-700">Choose Test Size:</label>
+              <div className="grid grid-cols-5 gap-1.5 text-xs font-bold">
+                {[10, 20, 25, 50, 'all'].map((cnt) => (
+                  <button
+                    key={cnt}
+                    type="button"
+                    onClick={() => setChosenTopicQuestionCount(cnt)}
+                    className={`py-2 rounded-xl border transition-all cursor-pointer text-center ${
+                      chosenTopicQuestionCount === cnt
+                        ? 'bg-[#12345A] text-white border-[#12345A] shadow-xs scale-105'
+                        : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    {cnt === 'all' ? 'All' : `${cnt} Qs`}
+                  </button>
+                ))}
               </div>
             </div>
+
+            {/* Action Buttons */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+              <Link
+                to={`/mocks/topic-${activeTopicModal.subjectId || 'general-knowledge'}-${activeTopicModal.id}?mode=practice&limit=${
+                  chosenTopicQuestionCount === 'all' ? 'all' : chosenTopicQuestionCount
+                }`}
+                className="w-full py-2.5 px-4 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition active:scale-95"
+              >
+                <Sparkles className="w-4 h-4 text-emerald-200" />
+                <span>Start Practice Mode</span>
+              </Link>
+
+              <Link
+                to={`/mocks/topic-${activeTopicModal.subjectId || 'general-knowledge'}-${activeTopicModal.id}?mode=cbt&limit=${
+                  chosenTopicQuestionCount === 'all' ? 'all' : chosenTopicQuestionCount
+                }`}
+                className="w-full py-2.5 px-4 rounded-full bg-[#12345A] hover:bg-[#0B1F3A] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition active:scale-95"
+              >
+                <Play className="w-3.5 h-3.5 fill-white text-white" />
+                <span>Start CBT Examination</span>
+              </Link>
+            </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AlertCircle,
   BookOpen,
@@ -150,14 +151,19 @@ export default function CustomMockBuilderModal({
     setActivePresetId(null);
   }, [isOpen, initialConfig]);
 
-  // Close on Escape
+  // Close on Escape and lock background scroll while open
   useEffect(() => {
     if (!isOpen) return undefined;
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
     };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isOpen, onClose]);
 
   const stageResolved = useMemo(
@@ -375,7 +381,7 @@ export default function CustomMockBuilderModal({
 
   if (!isOpen) return null;
 
-  return (
+  const modalContent = (
     <div
       className="fixed inset-0 z-[120] flex items-center justify-center bg-[#081529]/65 backdrop-blur-xs p-0 sm:p-4"
       onClick={onClose}
@@ -384,7 +390,7 @@ export default function CustomMockBuilderModal({
       aria-labelledby="custom-builder-title"
     >
       <div
-        className="bg-white sm:rounded-2xl w-full max-w-5xl h-full sm:h-auto sm:max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200"
+        className="bg-white sm:rounded-2xl w-full max-w-5xl h-[100dvh] sm:h-auto sm:max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Modal Header */}
@@ -977,7 +983,7 @@ export default function CustomMockBuilderModal({
             </div>
 
             {/* Bottom Launch Action */}
-            <div className="space-y-2.5 pt-2 border-t border-slate-200">
+            <div className="space-y-2.5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-0 border-t border-slate-200">
               <button
                 type="button"
                 disabled={!canLaunch}
@@ -1007,4 +1013,7 @@ export default function CustomMockBuilderModal({
       </div>
     </div>
   );
+
+  if (typeof document === 'undefined') return modalContent;
+  return createPortal(modalContent, document.body);
 }
