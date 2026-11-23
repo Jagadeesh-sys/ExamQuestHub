@@ -17,6 +17,7 @@ import HomePage from './pages/HomePage.jsx';
 
 // Resilient code-splitting with automatic recovery on stale chunk deployment errors
 const JobsPage = lazyWithRetry(() => import('./pages/JobsPage.jsx'), 'JobsPage');
+const SavedJobsPage = lazyWithRetry(() => import('./pages/SavedJobsPage.jsx'), 'SavedJobsPage');
 const JobDetailPage = lazyWithRetry(() => import('./pages/JobDetailPage.jsx'), 'JobDetailPage');
 const AdmitCardsPage = lazyWithRetry(() => import('./pages/AdmitCardsPage.jsx'), 'AdmitCardsPage');
 const ResultsPage = lazyWithRetry(() => import('./pages/ResultsPage.jsx'), 'ResultsPage');
@@ -142,6 +143,7 @@ export default function App() {
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/jobs" element={<JobsPage />} />
+                <Route path="/jobs/saved" element={<SavedJobsPage />} />
                 <Route path="/jobs/:slug" element={<JobDetailPage />} />
                 <Route path="/admit-cards" element={<AdmitCardsPage />} />
                 <Route path="/results" element={<ResultsPage />} />

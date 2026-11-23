@@ -4,13 +4,14 @@ import {
   getDocs,
   getDocsFromServer,
   getDoc,
+  getDocFromServer,
   setDoc,
   deleteDoc,
   writeBatch,
   serverTimestamp,
   onSnapshot
 } from 'firebase/firestore';
-import { db, isFirebaseConfigured } from './config.js';
+import { db, auth, isFirebaseConfigured } from './config.js';
 import {
   INITIAL_UPDATES,
   INITIAL_CURRENT_AFFAIRS,
@@ -44,6 +45,47 @@ import {
 
 export { DEFAULT_TOPIC_IMAGES };
 
+export const OperationType = {
+  CREATE: 'create',
+  UPDATE: 'update',
+  DELETE: 'delete',
+  LIST: 'list',
+  GET: 'get',
+  WRITE: 'write'
+};
+
+export function handleFirestoreError(error, operationType, path) {
+  const errInfo = {
+    error: error instanceof Error ? error.message : String(error),
+    authInfo: {
+      userId: auth?.currentUser?.uid || null,
+      email: auth?.currentUser?.email || null,
+      emailVerified: auth?.currentUser?.emailVerified || false
+    },
+    operationType,
+    path
+  };
+  logAppError({
+    category: 'Firestore',
+    message: `${operationType} on ${path}: ${errInfo.error}`,
+    component: 'firestoreService'
+  });
+  return errInfo;
+}
+
+export async function testConnection() {
+  if (!isFirebaseConfigured || !db) return false;
+  try {
+    await getDocFromServer(doc(db, 'test', 'connection'));
+    return true;
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('the client is offline')) {
+      console.warn('[Firestore] Client is offline; operating with cached data.');
+    }
+    return false;
+  }
+}
+
 const CANONICAL_TOPIC_UNITS_COUNT = Object.values(SUBJECT_TOPIC_TREE || {}).reduce(
   (sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0),
   0
@@ -57,7 +99,8 @@ const STORAGE_KEYS = {
   MOCK_QUESTIONS: 'eqh_db_mock_questions_v1',
   MOCK_STATS: 'eqh_db_mock_stats_v10',
   RESOURCES: 'eqh_db_resources_v1',
-  ADMINS: 'eqh_db_admins_v1'
+  ADMINS: 'eqh_db_admins_v1',
+  USER_JOB_PROFILE: 'eqh_user_job_profile_v1'
 };
 
 const IDB_CURRENT_AFFAIRS_KEY = 'eqh_idb_current_affairs_v1';
@@ -387,29 +430,31 @@ export function subscribeToUpdates(callback, includeDrafts = false) {
 export async function getUpdateById(id) {
   if (!id) return null;
 
-  // Check local/merged collection first for immediate zero-latency display
-  const cached = getLocalData(STORAGE_KEYS.UPDATES, []);
-  const list = mergeUpdatesWithInitial(cached);
-  const foundLocal = list.find((item) => item.id === id || item.slug === id);
-  if (foundLocal) {
-    return withEffectiveStatus(foundLocal);
-  }
-
   if (isFirebaseConfigured && db) {
     try {
       const direct = await getDoc(doc(db, 'updates', id));
       if (direct.exists()) {
+        markSyncSuccess();
         return withEffectiveStatus(hydrateDoc(direct.id, direct.data()));
       }
       const items = await fetchCollection('updates');
+      if (items.length > 0) {
+        saveLocalData(STORAGE_KEYS.UPDATES, sortByDateDesc(items));
+      }
+      markSyncSuccess();
       const found = items.find((item) => item.id === id || item.slug === id);
-      return found ? withEffectiveStatus(found) : null;
+      if (found) return withEffectiveStatus(found);
     } catch (err) {
       recordError('firestoreService.getUpdateById', err);
+      markSyncFailure(err);
     }
   }
 
-  return null;
+  // Offline / cache fallback
+  const cached = getLocalData(STORAGE_KEYS.UPDATES, []);
+  const list = mergeUpdatesWithInitial(cached);
+  const foundLocal = list.find((item) => item.id === id || item.slug === id);
+  return foundLocal ? withEffectiveStatus(foundLocal) : null;
 }
 
 export async function saveUpdate(item) {
@@ -434,8 +479,15 @@ export async function saveUpdate(item) {
   const payload = stripDangerousKeys(stripUndefined({
     ...fields,
     officialUrl: fields.officialUrl ? sanitizeExternalUrl(fields.officialUrl, '') : undefined,
+    officialWebsite: fields.officialWebsite ? sanitizeExternalUrl(fields.officialWebsite, '') : undefined,
     applyUrl: fields.applyUrl ? sanitizeExternalUrl(fields.applyUrl, '') : undefined,
     pdfUrl: fields.pdfUrl ? sanitizeDocumentUrl(fields.pdfUrl, '') : undefined,
+    recruitmentNumber: fields.recruitmentNumber || fields.notificationNo || undefined,
+    notificationNo: fields.notificationNo || fields.recruitmentNumber || undefined,
+    recruitmentYear:
+      fields.recruitmentYear ||
+      (normalizeDateIST(fields.publishedAt || publishedAt) || '').slice(0, 4) ||
+      undefined,
     applicationStartDate: startDate || undefined,
     applicationLastDate: lastDate || undefined,
     openingDate: startDate || fields.openingDate || undefined,
@@ -447,6 +499,7 @@ export async function saveUpdate(item) {
     status,
     id,
     slug,
+    createdAt: fields.createdAt || nowIso,
     updatedAt: nowIso,
     verifiedAt: isDraft(fields) ? fields.verifiedAt || null : fields.verifiedAt || nowIso
   }));
@@ -1816,3 +1869,180 @@ export function resetDemonstrationData() {
     console.error('Failed to reset storage:', e);
   }
 }
+
+/* ============================================================================
+ * USER JOB PROFILE: Bookmarks, Recently Viewed, Job Alerts, Application Reminders
+ * Works offline/for guests via localStorage and syncs automatically with
+ * Firestore `/userJobProfiles/{userId}` when authenticated.
+ * ============================================================================ */
+
+const EMPTY_JOB_PROFILE = {
+  savedJobIds: [],
+  recentlyViewed: [],
+  reminders: [],
+  preferredQualifications: [],
+  preferredStates: [],
+  preferredSectors: [],
+  alertsEnabled: false,
+  updatedAt: null
+};
+
+const profileSubscribers = new Set();
+
+function normalizeUserJobProfile(raw, userId = null) {
+  const safe = raw && typeof raw === 'object' ? raw : {};
+  return {
+    ...(userId ? { userId } : {}),
+    savedJobIds: Array.isArray(safe.savedJobIds) ? safe.savedJobIds.filter(Boolean).slice(0, 200) : [],
+    recentlyViewed: Array.isArray(safe.recentlyViewed) ? safe.recentlyViewed.filter(Boolean).slice(0, 30) : [],
+    reminders: Array.isArray(safe.reminders) ? safe.reminders.filter(Boolean).slice(0, 100) : [],
+    preferredQualifications: Array.isArray(safe.preferredQualifications)
+      ? safe.preferredQualifications.filter(Boolean).slice(0, 12)
+      : [],
+    preferredStates: Array.isArray(safe.preferredStates) ? safe.preferredStates.filter(Boolean).slice(0, 40) : [],
+    preferredSectors: Array.isArray(safe.preferredSectors) ? safe.preferredSectors.filter(Boolean).slice(0, 15) : [],
+    alertsEnabled: Boolean(safe.alertsEnabled),
+    updatedAt: safe.updatedAt || null
+  };
+}
+
+function getLocalJobProfile() {
+  const raw = getLocalData(STORAGE_KEYS.USER_JOB_PROFILE, EMPTY_JOB_PROFILE);
+  return normalizeUserJobProfile(raw);
+}
+
+function saveLocalJobProfile(profile) {
+  const normalized = normalizeUserJobProfile(profile);
+  saveLocalData(STORAGE_KEYS.USER_JOB_PROFILE, normalized);
+  profileSubscribers.forEach((cb) => {
+    try {
+      cb(normalized);
+    } catch {
+      // ignore subscriber failure
+    }
+  });
+  return normalized;
+}
+
+export async function getUserJobProfile(userId = null) {
+  const localProfile = getLocalJobProfile();
+  if (!userId || !isFirebaseConfigured || !db) {
+    return localProfile;
+  }
+
+  try {
+    const snap = await getDoc(doc(db, 'userJobProfiles', userId));
+    if (snap.exists()) {
+      const remote = normalizeUserJobProfile(snap.data(), userId);
+      saveLocalJobProfile(remote);
+      return remote;
+    }
+    return { ...localProfile, userId };
+  } catch (err) {
+    handleFirestoreError(err, OperationType.GET, `userJobProfiles/${userId}`);
+    return localProfile;
+  }
+}
+
+export function subscribeToUserJobProfile(callback, userId = null) {
+  profileSubscribers.add(callback);
+  callback(getLocalJobProfile());
+
+  let unsubFirestore = () => {};
+  if (userId && isFirebaseConfigured && db) {
+    try {
+      unsubFirestore = onSnapshot(
+        doc(db, 'userJobProfiles', userId),
+        (snap) => {
+          if (snap.exists()) {
+            const remote = normalizeUserJobProfile(snap.data(), userId);
+            saveLocalJobProfile(remote);
+          }
+        },
+        (err) => {
+          handleFirestoreError(err, OperationType.GET, `userJobProfiles/${userId}`);
+        }
+      );
+    } catch (err) {
+      handleFirestoreError(err, OperationType.GET, `userJobProfiles/${userId}`);
+    }
+  }
+
+  return () => {
+    profileSubscribers.delete(callback);
+    unsubFirestore();
+  };
+}
+
+export async function saveUserJobProfile(patch, userId = null) {
+  const current = getLocalJobProfile();
+  const next = normalizeUserJobProfile(
+    {
+      ...current,
+      ...patch,
+      updatedAt: new Date().toISOString()
+    },
+    userId
+  );
+
+  saveLocalJobProfile(next);
+
+  if (userId && isFirebaseConfigured && db) {
+    try {
+      await setDoc(
+        doc(db, 'userJobProfiles', userId),
+        stripDangerousKeys({ ...next, userId }),
+        { merge: true }
+      );
+    } catch (err) {
+      handleFirestoreError(err, OperationType.WRITE, `userJobProfiles/${userId}`);
+    }
+  }
+
+  return next;
+}
+
+export async function toggleSavedJob(jobId, userId = null) {
+  if (!jobId) return getLocalJobProfile();
+  const current = getLocalJobProfile();
+  const exists = current.savedJobIds.includes(jobId);
+  const nextIds = exists
+    ? current.savedJobIds.filter((id) => id !== jobId)
+    : [jobId, ...current.savedJobIds.filter((id) => id !== jobId)];
+  return saveUserJobProfile({ savedJobIds: nextIds }, userId);
+}
+
+export async function recordRecentlyViewedJob(job, userId = null) {
+  if (!job || !job.id) return getLocalJobProfile();
+  const current = getLocalJobProfile();
+  const entry = {
+    id: job.id,
+    slug: job.slug || job.id,
+    viewedAt: new Date().toISOString()
+  };
+  const nextRecent = [
+    entry,
+    ...current.recentlyViewed.filter((item) => item && item.id !== job.id)
+  ].slice(0, 20);
+  return saveUserJobProfile({ recentlyViewed: nextRecent }, userId);
+}
+
+export async function toggleJobReminder(job, userId = null) {
+  if (!job || !job.id) return getLocalJobProfile();
+  const current = getLocalJobProfile();
+  const exists = current.reminders.some((r) => r && r.jobId === job.id);
+  const nextReminders = exists
+    ? current.reminders.filter((r) => r && r.jobId !== job.id)
+    : [
+        {
+          jobId: job.id,
+          slug: job.slug || job.id,
+          title: typeof job.title === 'string' ? job.title : job.title?.en || '',
+          lastDate: getApplicationLastDate(job) || '',
+          createdAt: new Date().toISOString()
+        },
+        ...current.reminders
+      ].slice(0, 100);
+  return saveUserJobProfile({ reminders: nextReminders }, userId);
+}
+

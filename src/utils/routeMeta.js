@@ -28,6 +28,14 @@ export const STATIC_PAGES = [
     priority: '0.9'
   },
   {
+    path: '/jobs/saved',
+    title: 'Saved Jobs, Reminders & Alert Preferences',
+    h1: 'Saved Jobs & Personalized Job Alerts',
+    description:
+      'Track saved job notifications, closing date reminders, recently viewed posts, and qualification or state-based job alerts.',
+    noindex: true
+  },
+  {
     path: '/current-affairs',
     title: 'Daily Current Affairs for Competitive Exams',
     h1: 'Daily Current Affairs',

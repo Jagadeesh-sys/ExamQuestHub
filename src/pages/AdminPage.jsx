@@ -56,6 +56,7 @@ import {
   subscribeToSyncState
 } from '../firebase/firestoreService.js';
 import StatusBadge from '../components/StatusBadge.jsx';
+import JobCard from '../components/JobCard.jsx';
 import ConfirmModal from '../components/ConfirmModal.jsx';
 import FirebaseBanner from '../components/FirebaseBanner.jsx';
 import ImagePasteUploader from '../components/ImagePasteUploader.jsx';
@@ -80,6 +81,14 @@ import {
   STATUS_UPCOMING,
   STATUS_DATE_NOT_ANNOUNCED
 } from '../utils/notificationStatus.js';
+import {
+  QUALIFICATION_CATEGORIES,
+  JOB_TYPES,
+  JOB_SECTORS,
+  INDIAN_STATES,
+  findDuplicateJob,
+  normalizeJobRecord
+} from '../utils/jobEngine.js';
 import { SAMPLE_NOTIFICATIONS_JSON, SAMPLE_MINIMAL_TEMPLATE_JSON } from '../data/sampleImportNotifications.js';
 import { getAllShifts, loadAllShifts } from '../services/rrbMockService.js';
 import { computeUnifiedStats } from '../utils/questionStats.js';
@@ -103,8 +112,232 @@ function normalizeHeadlineKey(value) {
     .trim();
 }
 
+function splitCommaList(val) {
+  if (Array.isArray(val)) return val.map((v) => String(v || '').trim()).filter(Boolean);
+  return String(val || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function splitLinesList(val) {
+  if (Array.isArray(val)) return val.map((v) => String(v || '').trim()).filter(Boolean);
+  return String(val || '')
+    .split(/\r?\n|;/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function formatCategoryVacanciesText(obj) {
+  if (!obj || typeof obj !== 'object') return '';
+  return Object.entries(obj)
+    .filter(([, v]) => v !== null && v !== undefined && String(v).trim() !== '')
+    .map(([k, v]) => `${k}: ${v}`)
+    .join(', ');
+}
+
+function parseCategoryVacanciesInput(raw) {
+  const str = String(raw || '').trim();
+  if (!str) return undefined;
+  const out = {};
+  str.split(/[,\n]+/).forEach((part) => {
+    const idx = part.indexOf(':');
+    if (idx > 0) {
+      const k = part.slice(0, idx).trim();
+      const v = part.slice(idx + 1).trim();
+      if (k && v) out[k] = /^\d+$/.test(v) ? Number(v) : v;
+    }
+  });
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
+function buildAdminUpdateFormState(item = null) {
+  const todayStr = getTodayIST();
+  if (!item) {
+    return {
+      title: { en: '', te: '' },
+      organization: { en: '', te: '' },
+      department: '',
+      category: 'State PSC',
+      jobType: 'Government',
+      sector: 'State Government',
+      region: 'All India',
+      state: 'All India',
+      city: '',
+      locationsText: '',
+      notificationNo: '',
+      recruitmentNumber: '',
+      recruitmentYear: todayStr.slice(0, 4),
+      examName: '',
+      publishedAt: todayStr,
+      applicationStartDate: todayStr,
+      applicationLastDate: '',
+      openingDate: todayStr,
+      deadline: '',
+      examDate: '',
+      admitCardDate: '',
+      resultDate: '',
+      vacancies: '',
+      categoryWiseVacanciesText: '',
+      qualifications: [],
+      minimumQualification: '',
+      streamsText: '',
+      specialization: '',
+      certificationsText: '',
+      experience: 'Freshers Eligible',
+      experienceLevel: 'Freshers',
+      skillsText: '',
+      qualification: { en: '', te: '' },
+      ageLimit: { en: '', te: '' },
+      ageMin: '',
+      ageMax: '',
+      ageRelaxation: '',
+      applicationFee: { en: '', te: '' },
+      selectionProcess: { en: '', te: '' },
+      examPattern: '',
+      syllabus: '',
+      syllabusExamId: '',
+      requiredDocumentsText: '',
+      applicationProcedure: '',
+      salary: { en: '', te: '' },
+      salaryMin: '',
+      salaryMax: '',
+      summary: { en: '', te: '' },
+      description: { en: '', te: '' },
+      officialUrl: '',
+      officialWebsite: '',
+      applyUrl: '',
+      pdfUrl: '',
+      status: 'OPEN',
+      isDraft: false,
+      featured: false
+    };
+  }
+
+  return {
+    ...item,
+    title: typeof item.title === 'object' ? { en: '', te: '', ...item.title } : { en: item.title || '', te: '' },
+    organization: typeof item.organization === 'object' ? { en: '', te: '', ...item.organization } : { en: item.organization || '', te: '' },
+    department: item.department || '',
+    jobType: item.jobType || 'Government',
+    sector: item.sector || 'Central Government',
+    state: item.state || item.region || 'All India',
+    city: item.city || '',
+    locationsText: Array.isArray(item.locations) ? item.locations.join(', ') : '',
+    notificationNo: item.notificationNo || item.recruitmentNumber || '',
+    recruitmentNumber: item.recruitmentNumber || item.notificationNo || '',
+    recruitmentYear: item.recruitmentYear || (normalizeDateIST(item.publishedAt) || '').slice(0, 4) || todayStr.slice(0, 4),
+    examName: item.examName || '',
+    applicationStartDate: getApplicationStartDate(item),
+    applicationLastDate: getApplicationLastDate(item),
+    publishedAt: item.publishedAt || '',
+    examDate: item.examDate || '',
+    admitCardDate: item.admitCardDate || '',
+    resultDate: item.resultDate || '',
+    vacancies: item.vacancies || '',
+    categoryWiseVacanciesText: formatCategoryVacanciesText(item.categoryWiseVacancies),
+    qualifications: Array.isArray(item.qualifications) ? item.qualifications : [],
+    minimumQualification: item.minimumQualification || '',
+    streamsText: Array.isArray(item.streams) ? item.streams.join(', ') : (item.streams || ''),
+    specialization: item.specialization || '',
+    certificationsText: Array.isArray(item.certifications) ? item.certifications.join(', ') : (item.certifications || ''),
+    experience: item.experience || '',
+    experienceLevel: item.experienceLevel || 'Freshers',
+    skillsText: Array.isArray(item.skills) ? item.skills.join(', ') : (item.skills || ''),
+    qualification: typeof item.qualification === 'object' ? { en: '', te: '', ...item.qualification } : { en: item.qualification || '', te: '' },
+    ageLimit: typeof item.ageLimit === 'object' ? { en: '', te: '', ...item.ageLimit } : { en: item.ageLimit || '', te: '' },
+    ageMin: item.ageMin ?? '',
+    ageMax: item.ageMax ?? '',
+    ageRelaxation: item.ageRelaxation || '',
+    applicationFee: typeof item.applicationFee === 'object' ? { en: '', te: '', ...item.applicationFee } : { en: item.applicationFee || '', te: '' },
+    selectionProcess: typeof item.selectionProcess === 'object' ? { en: '', te: '', ...item.selectionProcess } : { en: item.selectionProcess || '', te: '' },
+    examPattern: item.examPattern || '',
+    syllabus: item.syllabus || '',
+    syllabusExamId: item.syllabusExamId || '',
+    requiredDocumentsText: Array.isArray(item.requiredDocuments)
+      ? item.requiredDocuments.join('\n')
+      : (item.requiredDocuments || ''),
+    applicationProcedure: item.applicationProcedure || '',
+    salary: typeof item.salary === 'object' ? { en: '', te: '', ...item.salary } : { en: item.salary || '', te: '' },
+    salaryMin: item.salaryMin ?? '',
+    salaryMax: item.salaryMax ?? '',
+    summary: typeof item.summary === 'object' ? { en: '', te: '', ...item.summary } : { en: item.summary || '', te: '' },
+    description: typeof item.description === 'object' ? { en: '', te: '', ...item.description } : { en: item.description || '', te: '' },
+    officialWebsite: item.officialWebsite || '',
+    isDraft: item.status === 'Draft' || item.isDraft
+  };
+}
+
+function buildAdminUpdatePayload(formItem) {
+  const normStart = normalizeDateIST(formItem.applicationStartDate || formItem.openingDate);
+  const normLast = normalizeDateIST(formItem.applicationLastDate || formItem.deadline);
+  const autoStatus = formItem.isDraft ? 'Draft' : calculateJobStatus(normStart, normLast);
+  const {
+    locationsText: _lt,
+    streamsText: _st,
+    certificationsText: _ct,
+    skillsText: _skt,
+    requiredDocumentsText: _rdt,
+    categoryWiseVacanciesText: _cwt,
+    ...rest
+  } = formItem;
+
+  const recNo = (formItem.recruitmentNumber || formItem.notificationNo || '').trim();
+  const minSal = Number(formItem.salaryMin);
+  const maxSal = Number(formItem.salaryMax);
+  const minAge = Number(formItem.ageMin);
+  const maxAge = Number(formItem.ageMax);
+
+  return {
+    ...rest,
+    notificationNo: recNo,
+    recruitmentNumber: recNo,
+    recruitmentYear:
+      (formItem.recruitmentYear || '').trim() ||
+      (normalizeDateIST(formItem.publishedAt) || '').slice(0, 4) ||
+      undefined,
+    department: (formItem.department || '').trim() || undefined,
+    jobType: formItem.jobType || 'Government',
+    sector: formItem.sector || 'Central Government',
+    state: (formItem.state || '').trim() || formItem.region || 'All India',
+    city: (formItem.city || '').trim() || undefined,
+    locations: splitCommaList(formItem.locationsText),
+    qualifications: Array.isArray(formItem.qualifications) ? formItem.qualifications : [],
+    minimumQualification: formItem.minimumQualification || undefined,
+    streams: splitCommaList(formItem.streamsText),
+    specialization: (formItem.specialization || '').trim() || undefined,
+    certifications: splitCommaList(formItem.certificationsText),
+    experience: (formItem.experience || '').trim() || undefined,
+    experienceLevel: formItem.experienceLevel || 'Freshers',
+    skills: splitCommaList(formItem.skillsText),
+    categoryWiseVacancies: parseCategoryVacanciesInput(formItem.categoryWiseVacanciesText),
+    salaryMin: Number.isFinite(minSal) && minSal > 0 ? minSal : undefined,
+    salaryMax: Number.isFinite(maxSal) && maxSal > 0 ? maxSal : undefined,
+    ageMin: Number.isFinite(minAge) && minAge > 0 ? minAge : undefined,
+    ageMax: Number.isFinite(maxAge) && maxAge > 0 ? maxAge : undefined,
+    ageRelaxation: (formItem.ageRelaxation || '').trim() || undefined,
+    examName: (formItem.examName || '').trim() || undefined,
+    examPattern: (formItem.examPattern || '').trim() || undefined,
+    syllabus: (formItem.syllabus || '').trim() || undefined,
+    syllabusExamId: (formItem.syllabusExamId || '').trim() || undefined,
+    requiredDocuments: splitLinesList(formItem.requiredDocumentsText),
+    applicationProcedure: (formItem.applicationProcedure || '').trim() || undefined,
+    officialWebsite: (formItem.officialWebsite || '').trim() || undefined,
+    applicationStartDate: normStart,
+    applicationLastDate: normLast,
+    openingDate: normStart,
+    deadline: normLast,
+    publishedAt: normalizeDateIST(formItem.publishedAt) || normStart,
+    examDate: formItem.examDate?.trim() || '',
+    admitCardDate: normalizeDateIST(formItem.admitCardDate) || '',
+    resultDate: normalizeDateIST(formItem.resultDate) || '',
+    vacancies: formItem.vacancies?.trim() || '',
+    status: autoStatus
+  };
+}
+
 export default function AdminPage() {
-  const { currentUser, isAdmin, loading: authLoading, loginWithGoogle, loginWithEmail, logoutAdmin, authError, isFirebaseConfigured } = useAuth();
+  const { currentUser, isAdmin, loading: authLoading, loginWithGoogle, loginWithEmail, logoutAdmin, logoutUser, authError, isFirebaseConfigured } = useAuth();
   const { t, getLocalized } = useLanguage();
 
   // Login form state
@@ -141,6 +374,7 @@ export default function AdminPage() {
   const [toastType, setToastType] = useState('success');
   const [isSaving, setIsSaving] = useState(false);
   const [formError, setFormError] = useState('');
+  const [previewJobModal, setPreviewJobModal] = useState(null);
   // Verified live-sync state (only ever set from real Firestore responses).
   const [syncState, setSyncState] = useState(getSyncState);
 
@@ -402,6 +636,12 @@ export default function AdminPage() {
         admitCardDate: normAdmit || undefined,
         resultDate: normResult || undefined
       };
+
+      const duplicate = findDuplicateJob([...updates, ...savedItems], payload);
+      if (duplicate) {
+        errors.push(`${label} — duplicate recruitment record detected (${enOrg} / ${payload.notificationNo || enTitle}).`);
+        continue;
+      }
 
       try {
         // Sequential save guarantees predictable order and triggers automatic status calculation via calculateJobStatus
@@ -814,6 +1054,21 @@ export default function AdminPage() {
 
           <FirebaseBanner forceShow={false} />
 
+          {currentUser && !isAdmin && (
+            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2">
+              <p className="font-semibold">
+                Signed in as <strong>{currentUser.email || 'User'}</strong>, which does not have administrator privileges.
+              </p>
+              <button
+                type="button"
+                onClick={logoutUser}
+                className="px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 font-bold hover:bg-amber-100 cursor-pointer"
+              >
+                Sign out and switch to Admin account
+              </button>
+            </div>
+          )}
+
           {authError && (
             <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0 text-red-600" />
@@ -1177,36 +1432,7 @@ export default function AdminPage() {
               <button
                 type="button"
                 onClick={() => {
-                  const todayStr = getTodayIST();
-                  setEditingItem({
-                    title: { en: '', te: '' },
-                    organization: { en: '', te: '' },
-                    category: 'State PSC',
-                    region: 'All India',
-                    notificationNo: '',
-                    publishedAt: todayStr,
-                    applicationStartDate: todayStr,
-                    applicationLastDate: '',
-                    openingDate: todayStr,
-                    deadline: '',
-                    examDate: '',
-                    admitCardDate: '',
-                    resultDate: '',
-                    vacancies: '',
-                    qualification: { en: '', te: '' },
-                    ageLimit: { en: '', te: '' },
-                    applicationFee: { en: '', te: '' },
-                    selectionProcess: { en: '', te: '' },
-                    salary: { en: '', te: '' },
-                    summary: { en: '', te: '' },
-                    description: { en: '', te: '' },
-                    officialUrl: '',
-                    applyUrl: '',
-                    pdfUrl: '',
-                    status: 'OPEN',
-                    isDraft: false,
-                    featured: false
-                  });
+                  setEditingItem(buildAdminUpdateFormState(null));
                   setEditType('update');
                   setFormError('');
                   setIsFormOpen(true);
@@ -1441,17 +1667,7 @@ export default function AdminPage() {
                             <button
                               type="button"
                               onClick={() => {
-                                setEditingItem({
-                                  ...item,
-                                  applicationStartDate: getApplicationStartDate(item),
-                                  applicationLastDate: getApplicationLastDate(item),
-                                  publishedAt: item.publishedAt || '',
-                                  examDate: item.examDate || '',
-                                  admitCardDate: item.admitCardDate || '',
-                                  resultDate: item.resultDate || '',
-                                  vacancies: item.vacancies || '',
-                                  isDraft: item.status === 'Draft' || item.isDraft
-                                });
+                                setEditingItem(buildAdminUpdateFormState(item));
                                 setEditType('update');
                                 setFormError('');
                                 setIsFormOpen(true);
@@ -1559,17 +1775,7 @@ export default function AdminPage() {
                                 <button
                                   type="button"
                                   onClick={() => {
-                                    setEditingItem({
-                                      ...item,
-                                      applicationStartDate: getApplicationStartDate(item),
-                                      applicationLastDate: getApplicationLastDate(item),
-                                      publishedAt: item.publishedAt || '',
-                                      examDate: item.examDate || '',
-                                      admitCardDate: item.admitCardDate || '',
-                                      resultDate: item.resultDate || '',
-                                      vacancies: item.vacancies || '',
-                                      isDraft: item.status === 'Draft' || item.isDraft
-                                    });
+                                    setEditingItem(buildAdminUpdateFormState(item));
                                     setEditType('update');
                                     setFormError('');
                                     setIsFormOpen(true);
@@ -2180,7 +2386,7 @@ export default function AdminPage() {
               </button>
             </div>
 
-            {/* FORM FOR NOTIFICATIONS */}
+            {/* FORM FOR NOTIFICATIONS / JOBS */}
             {editType === 'update' && (
               <form
                 onSubmit={async (e) => {
@@ -2194,8 +2400,9 @@ export default function AdminPage() {
                     if (!editingItem.organization?.en?.trim()) {
                       throw new Error('Organization (English) is required.');
                     }
-                    if (!editingItem.officialUrl?.trim()) {
-                      throw new Error('Official Portal URL is required.');
+                    const cleanOfficial = sanitizeExternalUrl(editingItem.officialUrl || '', '');
+                    if (!cleanOfficial) {
+                      throw new Error('A valid Official Portal URL (https://...) is required.');
                     }
 
                     const normStart = normalizeDateIST(editingItem.applicationStartDate || editingItem.openingDate);
@@ -2211,29 +2418,17 @@ export default function AdminPage() {
                       throw new Error('Application Start Date cannot be after Application Last Date.');
                     }
 
-                    const duplicate = updates.find((existing) =>
-                      existing.id !== editingItem.id &&
-                      (existing.title?.en || '').trim().toLowerCase() === editingItem.title.en.trim().toLowerCase() &&
-                      (existing.organization?.en || '').trim().toLowerCase() === (editingItem.organization?.en || '').trim().toLowerCase()
-                    );
-                    if (duplicate) {
-                      throw new Error('A notification with this title and organization already exists.');
-                    }
-
-                    const autoStatus = editingItem.isDraft ? 'Draft' : calculateJobStatus(normStart, normLast);
-                    const payloadToSave = {
+                    const payloadToSave = buildAdminUpdatePayload({
                       ...editingItem,
-                      applicationStartDate: normStart,
-                      applicationLastDate: normLast,
-                      openingDate: normStart, // Legacy compatibility
-                      deadline: normLast,     // Legacy compatibility
-                      publishedAt: normalizeDateIST(editingItem.publishedAt) || normStart,
-                      examDate: editingItem.examDate?.trim() || '',
-                      admitCardDate: normalizeDateIST(editingItem.admitCardDate) || '',
-                      resultDate: normalizeDateIST(editingItem.resultDate) || '',
-                      vacancies: editingItem.vacancies?.trim() || '',
-                      status: autoStatus
-                    };
+                      officialUrl: cleanOfficial
+                    });
+
+                    const duplicate = findDuplicateJob(updates, payloadToSave);
+                    if (duplicate) {
+                      throw new Error(
+                        'Duplicate prevented: A notification with the same organization + recruitment number/year (or title) already exists.'
+                      );
+                    }
 
                     const saved = await saveUpdate(payloadToSave);
                     await loadAllAdminData();
@@ -2261,7 +2456,7 @@ export default function AdminPage() {
                 {/* Title Inputs */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block font-semibold text-slate-700 mb-1">Title (English) *</label>
+                    <label className="block font-semibold text-slate-700 mb-1">Job Title (English) *</label>
                     <input
                       type="text"
                       required
@@ -2272,7 +2467,7 @@ export default function AdminPage() {
                     />
                   </div>
                   <div>
-                    <label className="block font-semibold text-slate-700 mb-1">Title (Telugu)</label>
+                    <label className="block font-semibold text-slate-700 mb-1">Job Title (Telugu)</label>
                     <input
                       type="text"
                       value={editingItem.title?.te || ''}
@@ -2282,14 +2477,14 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                {/* Organization Inputs */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {/* Organization & Department */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <label className="block font-semibold text-slate-700 mb-1">Organization (English) *</label>
                     <input
                       type="text"
                       required
-                      placeholder="e.g. Department of School Education, AP"
+                      placeholder="e.g. SSC / APPSC / ISRO"
                       value={editingItem.organization?.en || ''}
                       onChange={(e) => setEditingItem({ ...editingItem, organization: { ...editingItem.organization, en: e.target.value } })}
                       className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
@@ -2304,12 +2499,46 @@ export default function AdminPage() {
                       className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
                     />
                   </div>
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Department / Ministry</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Ministry of Railways"
+                      value={editingItem.department || ''}
+                      onChange={(e) => setEditingItem({ ...editingItem, department: e.target.value })}
+                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                    />
+                  </div>
                 </div>
 
-                {/* Category & Region */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {/* Job Type, Sector, Category & Exam Name */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div>
-                    <label className="block font-semibold text-slate-700 mb-1">Job Category *</label>
+                    <label className="block font-semibold text-slate-700 mb-1">Job Type *</label>
+                    <select
+                      value={editingItem.jobType || 'Government'}
+                      onChange={(e) => setEditingItem({ ...editingItem, jobType: e.target.value })}
+                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                    >
+                      {JOB_TYPES.map((jt) => (
+                        <option key={jt} value={jt}>{jt}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Sector *</label>
+                    <select
+                      value={editingItem.sector || 'Central Government'}
+                      onChange={(e) => setEditingItem({ ...editingItem, sector: e.target.value })}
+                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                    >
+                      {JOB_SECTORS.map((sec) => (
+                        <option key={sec} value={sec}>{sec}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Board Category *</label>
                     <select
                       value={editingItem.category || 'State PSC'}
                       onChange={(e) => setEditingItem({ ...editingItem, category: e.target.value })}
@@ -2319,14 +2548,29 @@ export default function AdminPage() {
                       <option value="SSC">SSC</option>
                       <option value="State PSC">State PSC</option>
                       <option value="Banking">Banking</option>
-                      <option value="RRB and Railway">RRB & Railway</option>
+                      <option value="RRB and Railway">RRB &amp; Railway</option>
                       <option value="Defence">Defence</option>
                       <option value="Teaching">Teaching</option>
                       <option value="GATE, ISRO, and other technical examinations">Technical / ISRO / GATE</option>
+                      <option value="Private Sector">Private Sector</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block font-semibold text-slate-700 mb-1">State / Region *</label>
+                    <label className="block font-semibold text-slate-700 mb-1">Exam Name</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. SSC CGL 2026"
+                      value={editingItem.examName || ''}
+                      onChange={(e) => setEditingItem({ ...editingItem, examName: e.target.value })}
+                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                    />
+                  </div>
+                </div>
+
+                {/* Location: Region, State, City, Locations */}
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Coverage Region *</label>
                     <select
                       value={editingItem.region || 'All India'}
                       onChange={(e) => setEditingItem({ ...editingItem, region: e.target.value })}
@@ -2337,6 +2581,147 @@ export default function AdminPage() {
                       <option value="Telangana">Telangana</option>
                     </select>
                   </div>
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">State</label>
+                    <select
+                      value={editingItem.state || 'All India'}
+                      onChange={(e) => setEditingItem({ ...editingItem, state: e.target.value })}
+                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                    >
+                      {INDIAN_STATES.map((st) => (
+                        <option key={st} value={st}>{st}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">City</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Hyderabad, Bengaluru"
+                      value={editingItem.city || ''}
+                      onChange={(e) => setEditingItem({ ...editingItem, city: e.target.value })}
+                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Other Locations</label>
+                    <input
+                      type="text"
+                      placeholder="Comma separated cities"
+                      value={editingItem.locationsText || ''}
+                      onChange={(e) => setEditingItem({ ...editingItem, locationsText: e.target.value })}
+                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                    />
+                  </div>
+                </div>
+
+                {/* Qualification Classification Checkboxes + Eligibility Details */}
+                <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold text-[#12345A] uppercase tracking-wider text-[11px]">
+                      Official Qualifications &amp; Eligibility Criteria
+                    </span>
+                    <span className="text-[10px] text-slate-500">Select all eligible qualifications</span>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {QUALIFICATION_CATEGORIES.map((qc) => {
+                      const checked = (editingItem.qualifications || []).includes(qc.id);
+                      return (
+                        <label
+                          key={qc.id}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold cursor-pointer transition-colors ${
+                            checked
+                              ? 'bg-[#12345A] text-white border-[#12345A]'
+                              : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={(e) => {
+                              const prev = Array.isArray(editingItem.qualifications) ? editingItem.qualifications : [];
+                              const next = e.target.checked
+                                ? [...new Set([...prev, qc.id])]
+                                : prev.filter((id) => id !== qc.id);
+                              setEditingItem({ ...editingItem, qualifications: next });
+                            }}
+                            className="sr-only"
+                          />
+                          <span>{qc.shortLabel}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Minimum Qualification</label>
+                      <select
+                        value={editingItem.minimumQualification || ''}
+                        onChange={(e) => setEditingItem({ ...editingItem, minimumQualification: e.target.value })}
+                        className="w-full p-2 bg-white border rounded-lg"
+                      >
+                        <option value="">Auto-detect from eligibility</option>
+                        {QUALIFICATION_CATEGORIES.map((qc) => (
+                          <option key={qc.id} value={qc.id}>{qc.label}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Required Streams / Subjects</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. CS, ECE, Any Discipline"
+                        value={editingItem.streamsText || ''}
+                        onChange={(e) => setEditingItem({ ...editingItem, streamsText: e.target.value })}
+                        className="w-full p-2 bg-white border rounded-lg"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Specialization</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Computer Science"
+                        value={editingItem.specialization || ''}
+                        onChange={(e) => setEditingItem({ ...editingItem, specialization: e.target.value })}
+                        className="w-full p-2 bg-white border rounded-lg"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Qualification Summary (English)</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Bachelor's Degree from a recognized university"
+                        value={editingItem.qualification?.en || ''}
+                        onChange={(e) => setEditingItem({ ...editingItem, qualification: { ...editingItem.qualification, en: e.target.value } })}
+                        className="w-full p-2 bg-white border rounded-lg"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Experience &amp; Certifications</label>
+                      <div className="grid grid-cols-2 gap-2">
+                        <select
+                          value={editingItem.experienceLevel || 'Freshers'}
+                          onChange={(e) => setEditingItem({ ...editingItem, experienceLevel: e.target.value })}
+                          className="w-full p-2 bg-white border rounded-lg"
+                        >
+                          <option value="Freshers">Freshers Eligible</option>
+                          <option value="Experienced">Experienced</option>
+                        </select>
+                        <input
+                          type="text"
+                          placeholder="Skills / Certs (comma separated)"
+                          value={editingItem.skillsText || ''}
+                          onChange={(e) => setEditingItem({ ...editingItem, skillsText: e.target.value })}
+                          className="w-full p-2 bg-white border rounded-lg"
+                        />
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
                 {/* Section: Required Job Application Dates with Proper Date Pickers */}
@@ -2344,17 +2729,14 @@ export default function AdminPage() {
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-[#12345A] uppercase tracking-wider text-[11px] flex items-center gap-1.5">
                       <Clock className="w-3.5 h-3.5 text-[#2468B4]" />
-                      <span>Application & Notification Dates (IST)</span>
+                      <span>Application &amp; Notification Dates (IST)</span>
                     </span>
                     <span className="text-[10px] text-blue-700 font-medium">Auto-Status Driver</span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    {/* 1. Published Date */}
                     <div>
-                      <label className="block font-semibold text-slate-700 mb-1">
-                        1. Published Date *
-                      </label>
+                      <label className="block font-semibold text-slate-700 mb-1">1. Published Date *</label>
                       <input
                         type="date"
                         required
@@ -2362,14 +2744,9 @@ export default function AdminPage() {
                         onChange={(e) => setEditingItem({ ...editingItem, publishedAt: e.target.value })}
                         className="w-full p-2 bg-white border border-slate-300 rounded-lg focus:border-[#2468B4]"
                       />
-                      <span className="text-[10px] text-slate-400 block mt-0.5">Gazette Notice Date</span>
                     </div>
-
-                    {/* 2. Application Start Date */}
                     <div>
-                      <label className="block font-bold text-[#12345A] mb-1">
-                        2. Application Start Date *
-                      </label>
+                      <label className="block font-bold text-[#12345A] mb-1">2. Application Start Date *</label>
                       <input
                         type="date"
                         required
@@ -2383,14 +2760,9 @@ export default function AdminPage() {
                         }
                         className="w-full p-2 bg-white border-2 border-[#2468B4]/60 rounded-lg focus:border-[#12345A]"
                       />
-                      <span className="text-[10px] text-[#2468B4] font-medium block mt-0.5">Turns OPEN at 00:00 IST</span>
                     </div>
-
-                    {/* 3. Application Last Date / Closing Date */}
                     <div>
-                      <label className="block font-bold text-amber-900 mb-1">
-                        3. Application Last Date *
-                      </label>
+                      <label className="block font-bold text-amber-900 mb-1">3. Application Last Date *</label>
                       <input
                         type="date"
                         required
@@ -2404,72 +2776,49 @@ export default function AdminPage() {
                         }
                         className="w-full p-2 bg-white border-2 border-amber-300 rounded-lg focus:border-amber-600"
                       />
-                      <span className="text-[10px] text-amber-800 font-medium block mt-0.5">Remains OPEN till 23:59:59 IST</span>
                     </div>
                   </div>
                 </div>
 
-                {/* Section: Optional Examination, Admit Card & Result Dates */}
-                <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-slate-700 uppercase tracking-wider text-[11px]">
-                      Examination & Lifecycle Dates (Optional)
-                    </span>
-                    <span className="text-[10px] text-slate-400">Date picker supported</span>
+                {/* Examination & Lifecycle Dates */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Examination Date</label>
+                    <input
+                      type="text"
+                      placeholder="YYYY-MM-DD or Tentatively Sep 2026"
+                      value={editingItem.examDate || ''}
+                      onChange={(e) => setEditingItem({ ...editingItem, examDate: e.target.value })}
+                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                    />
                   </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    {/* 4. Examination Date */}
-                    <div>
-                      <label className="block font-semibold text-slate-700 mb-1">
-                        4. Examination Date
-                      </label>
-                      <input
-                        type="date"
-                        value={normalizeDateIST(editingItem.examDate) || ''}
-                        onChange={(e) => setEditingItem({ ...editingItem, examDate: e.target.value })}
-                        className="w-full p-2 bg-white border border-slate-300 rounded-lg focus:border-[#2468B4]"
-                      />
-                      <span className="text-[10px] text-slate-400 block mt-0.5">Scheduled exam start</span>
-                    </div>
-
-                    {/* 5. Admit Card Date */}
-                    <div>
-                      <label className="block font-semibold text-slate-700 mb-1">
-                        5. Admit Card Date
-                      </label>
-                      <input
-                        type="date"
-                        value={normalizeDateIST(editingItem.admitCardDate) || ''}
-                        onChange={(e) => setEditingItem({ ...editingItem, admitCardDate: e.target.value })}
-                        className="w-full p-2 bg-white border border-slate-300 rounded-lg focus:border-[#2468B4]"
-                      />
-                      <span className="text-[10px] text-slate-400 block mt-0.5">Hall ticket release date</span>
-                    </div>
-
-                    {/* 6. Result Date */}
-                    <div>
-                      <label className="block font-semibold text-slate-700 mb-1">
-                        6. Result Date
-                      </label>
-                      <input
-                        type="date"
-                        value={normalizeDateIST(editingItem.resultDate) || ''}
-                        onChange={(e) => setEditingItem({ ...editingItem, resultDate: e.target.value })}
-                        className="w-full p-2 bg-white border border-slate-300 rounded-lg focus:border-[#2468B4]"
-                      />
-                      <span className="text-[10px] text-slate-400 block mt-0.5">Merit list / result date</span>
-                    </div>
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Admit Card Date</label>
+                    <input
+                      type="date"
+                      value={normalizeDateIST(editingItem.admitCardDate) || ''}
+                      onChange={(e) => setEditingItem({ ...editingItem, admitCardDate: e.target.value })}
+                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Result Date</label>
+                    <input
+                      type="date"
+                      value={normalizeDateIST(editingItem.resultDate) || ''}
+                      onChange={(e) => setEditingItem({ ...editingItem, resultDate: e.target.value })}
+                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                    />
                   </div>
                 </div>
 
-                {/* Total Vacancies and Notification No */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {/* Vacancies, Category-wise Breakdown, Notification No & Year */}
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                   <div>
                     <label className="block font-semibold text-slate-700 mb-1">Total Vacancies</label>
                     <input
                       type="text"
-                      placeholder="e.g. 16,347 or 1056"
+                      placeholder="e.g. 16,347"
                       value={editingItem.vacancies || ''}
                       onChange={(e) => setEditingItem({ ...editingItem, vacancies: e.target.value })}
                       className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
@@ -2479,15 +2828,202 @@ export default function AdminPage() {
                     <label className="block font-semibold text-slate-700 mb-1">Notification / Advt No.</label>
                     <input
                       type="text"
-                      placeholder="e.g. 01/AP-DSC/2026 or 05/2026-CSP"
-                      value={editingItem.notificationNo || ''}
-                      onChange={(e) => setEditingItem({ ...editingItem, notificationNo: e.target.value })}
+                      placeholder="e.g. CEN 06/2026"
+                      value={editingItem.recruitmentNumber || editingItem.notificationNo || ''}
+                      onChange={(e) =>
+                        setEditingItem({
+                          ...editingItem,
+                          recruitmentNumber: e.target.value,
+                          notificationNo: e.target.value
+                        })
+                      }
+                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Recruitment Year</label>
+                    <input
+                      type="text"
+                      placeholder="2026"
+                      value={editingItem.recruitmentYear || ''}
+                      onChange={(e) => setEditingItem({ ...editingItem, recruitmentYear: e.target.value })}
+                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Category Vacancies</label>
+                    <input
+                      type="text"
+                      placeholder="UR:100, OBC:50, SC:25"
+                      value={editingItem.categoryWiseVacanciesText || ''}
+                      onChange={(e) => setEditingItem({ ...editingItem, categoryWiseVacanciesText: e.target.value })}
                       className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
                     />
                   </div>
                 </div>
 
-                {/* Automatic Status Preview Card (Replaces manual status dropdown) */}
+                {/* Salary & Age Limits */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Salary / Pay Scale (Display)</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. ₹35,400 – ₹1,12,400 (Level 6)"
+                      value={editingItem.salary?.en || ''}
+                      onChange={(e) => setEditingItem({ ...editingItem, salary: { ...editingItem.salary, en: e.target.value } })}
+                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Min Salary (₹/mo)</label>
+                      <input
+                        type="number"
+                        placeholder="35400"
+                        value={editingItem.salaryMin || ''}
+                        onChange={(e) => setEditingItem({ ...editingItem, salaryMin: e.target.value })}
+                        className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Max Salary (₹/mo)</label>
+                      <input
+                        type="number"
+                        placeholder="112400"
+                        value={editingItem.salaryMax || ''}
+                        onChange={(e) => setEditingItem({ ...editingItem, salaryMax: e.target.value })}
+                        className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Min Age</label>
+                      <input
+                        type="number"
+                        placeholder="18"
+                        value={editingItem.ageMin || ''}
+                        onChange={(e) => setEditingItem({ ...editingItem, ageMin: e.target.value })}
+                        className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Max Age</label>
+                      <input
+                        type="number"
+                        placeholder="30"
+                        value={editingItem.ageMax || ''}
+                        onChange={(e) => setEditingItem({ ...editingItem, ageMax: e.target.value })}
+                        className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Age Limit Details</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. 18 – 30 Years as on 01 Jan 2026"
+                      value={editingItem.ageLimit?.en || ''}
+                      onChange={(e) => setEditingItem({ ...editingItem, ageLimit: { ...editingItem.ageLimit, en: e.target.value } })}
+                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Age Relaxation</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. SC/ST +5 yrs, OBC +3 yrs"
+                      value={editingItem.ageRelaxation || ''}
+                      onChange={(e) => setEditingItem({ ...editingItem, ageRelaxation: e.target.value })}
+                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Application Fee</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. General/OBC: ₹100; SC/ST/Women: Nil"
+                      value={editingItem.applicationFee?.en || ''}
+                      onChange={(e) => setEditingItem({ ...editingItem, applicationFee: { ...editingItem.applicationFee, en: e.target.value } })}
+                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                    />
+                  </div>
+                </div>
+
+                {/* Selection Process, Exam Pattern, Syllabus, Application Procedure */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Selection Process</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. CBT Tier-1, CBT Tier-2, Document Verification"
+                      value={editingItem.selectionProcess?.en || ''}
+                      onChange={(e) => setEditingItem({ ...editingItem, selectionProcess: { ...editingItem.selectionProcess, en: e.target.value } })}
+                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Linked Syllabus ID (Optional)</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. ssc-cgl or rrb-ntpc"
+                      value={editingItem.syllabusExamId || ''}
+                      onChange={(e) => setEditingItem({ ...editingItem, syllabusExamId: e.target.value })}
+                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Examination Pattern</label>
+                    <textarea
+                      rows={2}
+                      placeholder="Stages, total marks, duration, negative marking..."
+                      value={editingItem.examPattern || ''}
+                      onChange={(e) => setEditingItem({ ...editingItem, examPattern: e.target.value })}
+                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Syllabus Overview</label>
+                    <textarea
+                      rows={2}
+                      placeholder="Key subjects & topics covered..."
+                      value={editingItem.syllabus || ''}
+                      onChange={(e) => setEditingItem({ ...editingItem, syllabus: e.target.value })}
+                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Required Documents (one per line)</label>
+                    <textarea
+                      rows={2}
+                      placeholder="10th / Degree Certificate&#10;Aadhaar Card&#10;Recent Photograph"
+                      value={editingItem.requiredDocumentsText || ''}
+                      onChange={(e) => setEditingItem({ ...editingItem, requiredDocumentsText: e.target.value })}
+                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Application Procedure</label>
+                    <textarea
+                      rows={2}
+                      placeholder="Step-by-step instructions to apply..."
+                      value={editingItem.applicationProcedure || ''}
+                      onChange={(e) => setEditingItem({ ...editingItem, applicationProcedure: e.target.value })}
+                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                    />
+                  </div>
+                </div>
+
+                {/* Automatic Status Preview Card & Featured / Draft toggles */}
                 {(() => {
                   const curStart = editingItem.applicationStartDate || editingItem.openingDate || '';
                   const curLast = editingItem.applicationLastDate || editingItem.deadline || '';
@@ -2496,20 +3032,29 @@ export default function AdminPage() {
                     <div className="p-3.5 rounded-2xl bg-[#F6F8FC] border border-[#E3EAF2] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
                         <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
-                          Automatic Status Preview (Derived from Dates)
+                          Automatic Status Preview (Derived from Dates in IST)
                         </span>
                         <p className="text-[11px] text-slate-500 mt-0.5">
-                          Calculated in Indian Standard Time (Asia/Kolkata). Transitions UPCOMING &rarr; OPEN &rarr; CLOSED automatically without manual intervention.
+                          Transitions UPCOMING &rarr; OPEN &rarr; CLOSED automatically without manual intervention.
                         </p>
                       </div>
-                      <div className="flex items-center gap-3 shrink-0">
+                      <div className="flex flex-wrap items-center gap-3 shrink-0">
                         <StatusBadge status={editingItem.isDraft ? 'Draft' : previewStatus} />
+                        <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={!!editingItem.featured}
+                            onChange={(e) => setEditingItem({ ...editingItem, featured: e.target.checked })}
+                            className="rounded text-[#12345A]"
+                          />
+                          <span>Featured</span>
+                        </label>
                         <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
                           <input
                             type="checkbox"
                             checked={!!editingItem.isDraft}
                             onChange={(e) => setEditingItem({ ...editingItem, isDraft: e.target.checked })}
-                            className="rounded text-[#12345A] focus:ring-[#2468B4]"
+                            className="rounded text-[#12345A]"
                           />
                           <span>Save as Draft</span>
                         </label>
@@ -2518,7 +3063,7 @@ export default function AdminPage() {
                   );
                 })()}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <label className="block font-semibold text-slate-700 mb-1">Official Portal URL *</label>
                     <input
@@ -2531,7 +3076,17 @@ export default function AdminPage() {
                     />
                   </div>
                   <div>
-                    <label className="block font-semibold text-slate-700 mb-1">Apply / Download URL</label>
+                    <label className="block font-semibold text-slate-700 mb-1">Official Website</label>
+                    <input
+                      type="url"
+                      placeholder="https://..."
+                      value={editingItem.officialWebsite || ''}
+                      onChange={(e) => setEditingItem({ ...editingItem, officialWebsite: e.target.value })}
+                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Direct Apply URL</label>
                     <input
                       type="url"
                       placeholder="https://..."
@@ -2542,22 +3097,35 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Summary (English) *</label>
-                  <textarea
-                    rows={2}
-                    required
-                    value={editingItem.summary?.en || ''}
-                    onChange={(e) => setEditingItem({ ...editingItem, summary: { ...editingItem.summary, en: e.target.value } })}
-                    className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Summary (English) *</label>
+                    <textarea
+                      rows={2}
+                      required
+                      value={editingItem.summary?.en || ''}
+                      onChange={(e) => setEditingItem({ ...editingItem, summary: { ...editingItem.summary, en: e.target.value } })}
+                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Summary (Telugu)</label>
+                    <textarea
+                      rows={2}
+                      value={editingItem.summary?.te || ''}
+                      onChange={(e) => setEditingItem({ ...editingItem, summary: { ...editingItem.summary, te: e.target.value } })}
+                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                    />
+                  </div>
                 </div>
+
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Summary (Telugu)</label>
+                  <label className="block font-semibold text-slate-700 mb-1">Detailed Job Overview (Optional)</label>
                   <textarea
                     rows={2}
-                    value={editingItem.summary?.te || ''}
-                    onChange={(e) => setEditingItem({ ...editingItem, summary: { ...editingItem.summary, te: e.target.value } })}
+                    placeholder="Additional official details..."
+                    value={editingItem.description?.en || ''}
+                    onChange={(e) => setEditingItem({ ...editingItem, description: { ...editingItem.description, en: e.target.value } })}
                     className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
                   />
                 </div>
@@ -2570,22 +3138,33 @@ export default function AdminPage() {
                   label="Official Notification PDF (URL preferred)"
                 />
 
-                <div className="flex items-center justify-end gap-2 pt-2 border-t">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t">
                   <button
                     type="button"
-                    onClick={() => setIsFormOpen(false)}
-                    className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold cursor-pointer"
+                    onClick={() => setPreviewJobModal(buildAdminUpdatePayload(editingItem))}
+                    className="px-4 py-2 rounded-xl border border-[#2468B4] text-[#12345A] hover:bg-[#EAF3FF] font-bold inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    Cancel
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>Preview Before Publishing</span>
                   </button>
-                  <button
-                    type="submit"
-                    disabled={isSaving}
-                    className="px-5 py-2 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white font-semibold shadow-xs flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
-                  >
-                    {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                    <span>{isSaving ? 'Saving to Firestore...' : 'Save Notification'}</span>
-                  </button>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setIsFormOpen(false)}
+                      className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={isSaving}
+                      className="px-5 py-2 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white font-semibold shadow-xs flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                    >
+                      {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                      <span>{isSaving ? 'Saving to Firestore...' : editingItem.isDraft ? 'Save Draft' : 'Publish Notification'}</span>
+                    </button>
+                  </div>
                 </div>
               </form>
             )}
@@ -3696,6 +4275,41 @@ export default function AdminPage() {
                 className="px-5 py-2 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white text-xs font-bold transition-all shadow-xs"
               >
                 {docSaving ? 'Saving...' : 'Save Document'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Job Preview Before Publishing Modal */}
+      {previewJobModal && (
+        <div className="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
+          <div className="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2">
+                <Eye className="w-4 h-4 text-[#2468B4]" />
+                <h3 className="font-heading font-extrabold text-base text-[#182B45]">
+                  Portal Preview (Before Publishing)
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewJobModal(null)}
+                className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <JobCard item={normalizeJobRecord(previewJobModal, 'en')} layout="card" />
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setPreviewJobModal(null)}
+                className="px-4 py-2 rounded-xl bg-[#12345A] text-white text-xs font-bold cursor-pointer"
+              >
+                Close Preview
               </button>
             </div>
           </div>

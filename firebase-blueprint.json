@@ -58,10 +58,162 @@
           "maxLength": 30,
           "description": "Result declaration date"
         },
+        "department": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Recruiting department or ministry"
+        },
+        "notificationNo": {
+          "type": "string",
+          "maxLength": 150,
+          "description": "Official recruitment notification or advertisement number"
+        },
+        "recruitmentNumber": {
+          "type": "string",
+          "maxLength": 150,
+          "description": "Canonical recruitment reference number"
+        },
+        "recruitmentYear": {
+          "type": "string",
+          "maxLength": 10,
+          "description": "Recruitment year (e.g. 2026)"
+        },
+        "jobType": {
+          "type": "string",
+          "enum": ["Government", "Private"],
+          "description": "Government or Private employment type"
+        },
+        "sector": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Employment sector (Central Government, State Government, PSU, Banking, Railway, Defence, Teaching, Private Sector)"
+        },
+        "qualifications": {
+          "type": "array",
+          "description": "Canonical eligible qualification categories (10th, 12th, diploma, iti, graduate, btech, postgraduate, professional)"
+        },
+        "minimumQualification": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Minimum required canonical qualification category"
+        },
+        "streams": {
+          "type": "array",
+          "description": "Eligible subjects or academic streams"
+        },
+        "specialization": {
+          "type": "string",
+          "maxLength": 250,
+          "description": "Required specialization if applicable"
+        },
+        "certifications": {
+          "type": "array",
+          "description": "Additional required certifications"
+        },
+        "experience": {
+          "type": "string",
+          "maxLength": 150,
+          "description": "Experience requirement text"
+        },
+        "experienceLevel": {
+          "type": "string",
+          "enum": ["Freshers", "Experienced", "Any"],
+          "description": "Normalized experience level"
+        },
+        "vacancies": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Formatted total vacancies"
+        },
+        "vacanciesCount": {
+          "type": "number",
+          "description": "Numeric total vacancies count"
+        },
+        "categoryWiseVacancies": {
+          "type": "object",
+          "description": "Category-wise vacancy distribution (UR, OBC, SC, ST, EWS, PwBD, etc.)"
+        },
+        "state": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Primary job state"
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Primary job city"
+        },
+        "locations": {
+          "type": "array",
+          "description": "Job posting locations"
+        },
+        "salary": {
+          "type": "object",
+          "description": "Bilingual salary or pay scale text"
+        },
+        "salaryMin": {
+          "type": "number",
+          "description": "Minimum monthly salary in INR"
+        },
+        "salaryMax": {
+          "type": "number",
+          "description": "Maximum monthly salary in INR"
+        },
+        "ageMin": {
+          "type": "number",
+          "description": "Minimum eligible age"
+        },
+        "ageMax": {
+          "type": "number",
+          "description": "Maximum eligible age"
+        },
+        "ageRelaxation": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Category-wise age relaxation rules"
+        },
+        "examName": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Official examination name"
+        },
+        "examPattern": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Examination pattern overview"
+        },
+        "syllabus": {
+          "type": "string",
+          "maxLength": 3000,
+          "description": "Official syllabus summary"
+        },
+        "syllabusExamId": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Linked syllabus exam ID if available"
+        },
+        "requiredDocuments": {
+          "type": "array",
+          "description": "Documents required during application/verification"
+        },
+        "applicationProcedure": {
+          "type": "string",
+          "maxLength": 3000,
+          "description": "Step-by-step application instructions"
+        },
+        "skills": {
+          "type": "array",
+          "description": "Relevant skills or trades"
+        },
         "officialUrl": {
           "type": "string",
           "maxLength": 500,
           "description": "Official board notification URL"
+        },
+        "officialWebsite": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Organization official homepage URL"
         },
         "applyUrl": {
           "type": "string",
@@ -395,6 +547,23 @@
         "timestamp": { "type": "string", "maxLength": 40 }
       },
       "required": ["id", "questionId", "action", "timestamp"]
+    },
+    "UserJobProfile": {
+      "title": "UserJobProfile",
+      "description": "User-scoped saved jobs, recently viewed jobs, alert preferences, and application reminders",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "savedJobIds": { "type": "array" },
+        "recentlyViewed": { "type": "array" },
+        "reminders": { "type": "array" },
+        "preferredQualifications": { "type": "array" },
+        "preferredStates": { "type": "array" },
+        "preferredSectors": { "type": "array" },
+        "alertsEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["userId"]
     }
   },
   "firestore": {
@@ -457,6 +626,10 @@
     "/classificationAudits/{auditId}": {
       "schema": "ClassificationAudit",
       "description": "Admin classification audit trail and revert history"
+    },
+    "/userJobProfiles/{userId}": {
+      "schema": "UserJobProfile",
+      "description": "User-scoped bookmarks, recently viewed jobs, reminders, and job alert preferences"
     }
   }
 }

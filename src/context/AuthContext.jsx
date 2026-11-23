@@ -87,7 +87,7 @@ export function AuthProvider({ children }) {
       const unsubscribe = onAuthStateChanged(auth, async (user) => {
         if (user) {
           const admin = await resolveAdminStatus(user);
-          setCurrentUser(admin ? user : null);
+          setCurrentUser(user);
           setIsAdmin(admin);
         } else {
           setCurrentUser(null);
@@ -196,6 +196,38 @@ export function AuthProvider({ children }) {
     }
   };
 
+  const loginUserWithGoogle = async () => {
+    setAuthError(null);
+    if (!isFirebaseConfigured || !auth) {
+      const msg = 'Firebase Authentication is not configured.';
+      setAuthError(msg);
+      return { success: false, error: msg };
+    }
+    try {
+      const credential = await signInWithPopup(auth, googleProvider);
+      const admin = await resolveAdminStatus(credential.user);
+      setCurrentUser(credential.user);
+      setIsAdmin(admin);
+      return { success: true, user: credential.user };
+    } catch (err) {
+      const msg = err?.code === 'auth/popup-closed-by-user'
+        ? 'Sign-in window was closed before completing authentication.'
+        : 'Google sign-in failed. Please try again.';
+      setAuthError(msg);
+      logAppError({ category: 'Auth', message: err?.message || msg, component: 'loginUserWithGoogle' });
+      return { success: false, error: msg };
+    }
+  };
+
+  const logoutUser = async () => {
+    setAuthError(null);
+    if (isFirebaseConfigured && auth) {
+      await signOut(auth);
+    }
+    setCurrentUser(null);
+    setIsAdmin(false);
+  };
+
   const logoutAdmin = async () => {
     setAuthError(null);
     if (isFirebaseConfigured && auth) {
@@ -219,8 +251,10 @@ export function AuthProvider({ children }) {
         authError,
         setAuthError,
         loginWithGoogle,
+        loginUserWithGoogle,
         loginWithEmail,
         logoutAdmin,
+        logoutUser,
         isFirebaseConfigured
       }}
     >
