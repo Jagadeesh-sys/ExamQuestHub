@@ -13,7 +13,8 @@ import {
   EXAM_CATEGORIES,
   INITIAL_EXAM_SYLLABI,
   buildNormalizedSubjectsAndTopics,
-  getExamChapterCount
+  getExamChapterCount,
+  mergeSyllabiWithInitial
 } from '../data/syllabus/syllabusRegistry.js';
 import { logAppError } from '../utils/errorLogger.js';
 import {
@@ -99,34 +100,7 @@ function isDraftExam(exam) {
   return status === 'draft' || status === 'unpublished' || exam?.active === false;
 }
 
-/**
- * Merges Firestore custom/updated records with the built-in 2026 Syllabus Registry,
- * preventing duplicate IDs or examCodes while letting admin edits override built-in items.
- */
-export function mergeSyllabiWithInitial(customItems = []) {
-  const custom = Array.isArray(customItems) ? customItems : [];
-  if (custom.length === 0) return [...INITIAL_EXAM_SYLLABI];
-
-  const byId = new Map();
-  const byCode = new Map();
-
-  for (const base of INITIAL_EXAM_SYLLABI) {
-    byId.set(base.id, base);
-    if (base.examCode) byCode.set(base.examCode.toUpperCase(), base.id);
-  }
-
-  for (const item of custom) {
-    if (!item || !item.id) continue;
-    const existingByCode = item.examCode ? byCode.get(String(item.examCode).toUpperCase()) : null;
-    if (existingByCode && existingByCode !== item.id && byId.has(existingByCode)) {
-      byId.delete(existingByCode);
-    }
-    byId.set(item.id, item);
-    if (item.examCode) byCode.set(String(item.examCode).toUpperCase(), item.id);
-  }
-
-  return Array.from(byId.values());
-}
+export { mergeSyllabiWithInitial };
 
 export async function getExamCategories() {
   if (isFirebaseConfigured && db) {

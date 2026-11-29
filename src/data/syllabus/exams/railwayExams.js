@@ -555,54 +555,304 @@ export const RAILWAY_EXAMS = [
 
   buildExamSyllabus({
     id: 'rrb-station-master',
-    examCode: 'RRB-SM',
-    name: 'RRB Station Master',
-    shortName: 'RRB Station Master',
+    examCode: 'RRB-SM-2026',
+    name: 'RRB Station Master 2026',
+    shortName: 'RRB Station Master 2026',
     categoryId: 'rrb',
-    authority: 'Railway Recruitment Boards (RRBs)',
+    popular: true,
+    authority: 'Railway Recruitment Board (RRB)',
     introduction:
-      'Recruits Station Masters (Pay Level-6) under RRB NTPC Graduate Level CEN. Station Masters manage station operations, train signalling, passenger safety, and commercial supervision.',
-    qualification: 'Bachelor’s Degree in any discipline from a recognized University.',
-    ageLimit: '18 to 36 years.',
-    selectionProcess: 'CBT-1 → CBT-2 (70% Merit Weightage) → CBAT Aptitude Test (30% Merit Weightage) → Document Verification & A-2 Medical.',
+      'Complete examination overview, CBT exam pattern, subject-wise syllabus, CBAT aptitude parameters, and final selection framework for RRB Station Master Recruitment 2026.',
+    qualification: 'Graduate / Bachelor’s Degree in any discipline (confirm exact criteria in the 2026 official RRB CEN).',
+    ageLimit: 'Refer to the official 2026 RRB Station Master recruitment notification when released.',
+    examMode: 'Computer Based Test (CBT)',
+    questionType: 'Multiple Choice Questions (MCQs)',
+    selectionProcess:
+      '1. Computer Based Test (CBT) → 2. Computer Based Aptitude Test (CBAT) → 3. Document Verification → 4. Medical Examination (A-2)',
     stages: [
-      { name: 'CBT-1', mode: 'Computer Based Test', qualifyingOnly: true, description: '100 Qs in 90 mins common screening test.' },
-      { name: 'CBT-2', mode: 'Computer Based Test', qualifyingOnly: false, description: '120 Qs in 90 mins (70% weightage in final Station Master merit).' },
-      { name: 'CBAT (Psycho Test)', mode: 'Aptitude Battery', qualifyingOnly: false, description: '5 test batteries; minimum T-score 42 in each; 30% weightage in final merit.' },
-      { name: 'DV & A-2 Medical', mode: 'Offline Verification', qualifyingOnly: true, description: 'A-2 medical fitness mandatory (no glasses allowed for distant vision).' }
+      {
+        name: '1. Computer Based Test (CBT)',
+        mode: 'Computer Based Test (MCQs)',
+        qualifyingOnly: false,
+        description: '100 Questions | 100 Marks | 120 Minutes (+1 mark correct, 1/3 negative marking). Carries 70% weightage in final merit.'
+      },
+      {
+        name: '2. Computer Based Aptitude Test (CBAT)',
+        mode: 'Aptitude Test Battery',
+        qualifyingOnly: false,
+        description: 'Shortlisting up to 8× vacancies; minimum T-score of 42 in every battery; no negative marking; English & Hindi; 30% merit weightage.'
+      },
+      {
+        name: '3. Document Verification',
+        mode: 'Offline Verification',
+        qualifyingOnly: true,
+        description: 'Verification of original educational, category, and identity certificates for shortlisted candidates.'
+      },
+      {
+        name: '4. Medical Examination',
+        mode: 'Railway Medical Board (A-2)',
+        qualifyingOnly: true,
+        description: 'Mandatory A-2 Medical Standard fitness verification before final appointment.'
+      }
     ],
     examPattern: [
       {
-        stageName: 'CBT-1 (100 Qs · 100 Marks · 90 Mins) & CBT-2 (120 Qs · 120 Marks · 90 Mins)',
+        stageName: 'CBT Exam Pattern (100 Questions · 100 Marks · 120 Minutes)',
         sections: [
-          { subject: 'General Awareness (CBT-1: 40 | CBT-2: 50)', questions: 50, marks: 50 },
-          { subject: 'Mathematics (CBT-1: 30 | CBT-2: 35)', questions: 35, marks: 35 },
-          { subject: 'General Intelligence & Reasoning (CBT-1: 30 | CBT-2: 35)', questions: 35, marks: 35 }
+          { subject: 'Basic Science, Mathematical & Analytical Capability', questions: 60, marks: 60 },
+          { subject: 'Logical Capability', questions: 20, marks: 20 },
+          { subject: 'Mental Reasoning', questions: 20, marks: 20 }
+        ],
+        total: { questions: 100, marks: 100 }
+      }
+    ],
+    totalQuestions: '100 Questions',
+    totalMarks: '100 Marks',
+    duration: '120 Minutes',
+    positiveMarking: '+1 Mark for each correct answer',
+    negativeMarking: '1/3 Mark for each incorrect answer',
+    subjects: [
+      {
+        id: 'sm-basic-science-math-analytical',
+        name: 'Subject 1: Basic Science, Mathematical & Analytical Capability',
+        shortName: 'Basic Science, Math & Analytical',
+        code: 'SM-S1',
+        stageTag: '60 Questions · 60 Marks',
+        description:
+          'Covers A. Basic Science and Mathematics (Mathematics & Basic Science and Physics) and B. Data Analysis and Interpretation.',
+        chapters: [
+          {
+            id: 'sm-mathematics',
+            title: 'A. Basic Science and Mathematics — Mathematics',
+            topicType: 'official',
+            subtopics: [
+              '1. Number System',
+              '2. LCM and HCF',
+              '3. Ratio and Proportion',
+              '4. Percentage',
+              '5. Average',
+              '6. Profit and Loss',
+              '7. Simple and Compound Interest',
+              '8. Time and Work',
+              '9. Time, Speed and Distance',
+              '10. Algebra',
+              '11. Linear Equations',
+              '12. Arithmetic Progression',
+              '13. Geometry',
+              '14. Trigonometry',
+              '15. Mensuration',
+              '16. Probability',
+              '17. Statistics'
+            ]
+          },
+          {
+            id: 'sm-basic-science-physics',
+            title: 'A. Basic Science and Mathematics — Basic Science and Physics',
+            topicType: 'official',
+            subtopics: [
+              '1. Units and Measurements',
+              '2. Mass, Weight and Density',
+              '3. Work, Power and Energy',
+              '4. Kinetic Energy',
+              '5. Friction',
+              '6. Speed and Velocity',
+              '7. Relative Velocity',
+              '8. Heat and Temperature',
+              '9. Basic Electricity',
+              '10. Levers and Simple Machines'
+            ]
+          },
+          {
+            id: 'sm-data-analysis-interpretation',
+            title: 'B. Data Analysis and Interpretation',
+            topicType: 'official',
+            subtopics: [
+              '1. Data Analysis from Multiple Sources',
+              '2. Text-Based Data Analysis',
+              '3. Tabular Data Interpretation',
+              '4. Graph Interpretation',
+              '5. Charts',
+              '6. Scatter Plots',
+              '7. Pie Charts',
+              '8. Statistical Curve Distribution',
+              '9. Venn Diagrams',
+              '10. Data Sufficiency',
+              '11. Data Arrangement'
+            ]
+          },
+          {
+            id: 'sm-s1-additional-prep',
+            title: 'Additional Preparation Focus: Numerical & DI Practice Strategy',
+            topicType: 'recommended',
+            subtopics: [
+              'Additional preparation guide (not separately listed in official notification text): practice speed drills on ratio/percentage-based Tabular Data, Pie Charts, and Scatter Plots.',
+              'Revise formula applications for Work, Power & Energy, Kinetic Energy, Relative Velocity, Levers & Simple Machines, and Basic Electricity circuits.',
+              'Practice multi-step Data Sufficiency & Arithmetic Progression problems under a 60-minute pacing budget.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'sm-logical-capability',
+        name: 'Subject 2: Logical Capability',
+        shortName: 'Logical Capability',
+        code: 'SM-S2',
+        stageTag: '20 Questions · 20 Marks',
+        description: 'Covers Logical Reasoning and Reading Comprehension across diverse passage themes and analytical structures.',
+        chapters: [
+          {
+            id: 'sm-logical-reasoning',
+            title: 'Logical Reasoning',
+            topicType: 'official',
+            subtopics: [
+              '1. Binary Logic',
+              '2. Syllogism',
+              '3. Clocks',
+              '4. Calendars',
+              '5. Assumptions',
+              '6. Blood Relations',
+              '7. Family Tree',
+              '8. Logic-Based Puzzles'
+            ]
+          },
+          {
+            id: 'sm-reading-comprehension',
+            title: 'Reading Comprehension',
+            topicType: 'official',
+            subtopics: [
+              '1. History Passages',
+              '2. Society',
+              '3. Literature',
+              '4. Science',
+              '5. Environment',
+              '6. Abstract Topics',
+              '7. Mythology',
+              '8. Technology',
+              '9. Culture',
+              '10. Main Idea',
+              '11. Supporting Ideas',
+              '12. Logical Structure',
+              '13. Writing Style'
+            ]
+          },
+          {
+            id: 'sm-s2-additional-prep',
+            title: 'Additional Preparation Focus: Inference & Passage Analysis Practice',
+            topicType: 'recommended',
+            subtopics: [
+              'Additional preparation guide (not separately listed in official notification text): combine Venn diagram checks for Syllogism with conditional truth-table practice for Binary Logic.',
+              'Build stamina on Science, Environment, Abstract Topics, and History Passages focusing on Main Idea vs. Supporting Ideas and Writing Style.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'sm-mental-reasoning',
+        name: 'Subject 3: Mental Reasoning',
+        shortName: 'Mental Reasoning',
+        code: 'SM-S3',
+        stageTag: '20 Questions · 20 Marks',
+        description: 'Covers pattern recognition, sequence completion, coding-decoding, and positional arrangement.',
+        chapters: [
+          {
+            id: 'sm-mental-reasoning-core',
+            title: 'Mental Reasoning',
+            topicType: 'official',
+            subtopics: [
+              '1. Analogy',
+              '2. Number Series',
+              '3. Alphabetical Series',
+              '4. Series Completion',
+              '5. Coding and Decoding',
+              '6. Ranking Problems',
+              '7. Arrangement-Based Problems'
+            ]
+          },
+          {
+            id: 'sm-s3-additional-prep',
+            title: 'Additional Preparation Focus: High-Accuracy Pattern Drills',
+            topicType: 'recommended',
+            subtopics: [
+              'Additional preparation guide (not separately listed in official notification text): practice difference-of-difference and alternate-term patterns for Number Series.',
+              'Use reverse-alphabet positional mapping and mixed letter-shift drills to avoid 1/3 negative marking errors in Coding & Decoding.'
+            ]
+          }
         ]
       }
     ],
-    totalQuestions: 'CBT-1: 100 Qs | CBT-2: 120 Qs',
-    totalMarks: 'CBT-1: 100 | CBT-2: 120 (+ CBAT T-Score 30%)',
-    duration: '90 Minutes per CBT',
-    negativeMarking: '1/3rd mark deducted per wrong answer in CBT-1 & CBT-2; None in CBAT.',
-    subjects: [
-      fromBlueprint('general-awareness', { stageTag: 'CBT-1 & CBT-2', excludeChapterIds: ['ga-ap-gk', 'ga-telangana-gk'] }),
-      fromBlueprint('quantitative-aptitude', { stageTag: 'CBT-1 & CBT-2' }),
-      fromBlueprint('reasoning', { stageTag: 'CBT-1 & CBT-2' }),
-      fromBlueprint('general-science', { stageTag: 'Part of General Awareness' })
+    cbatDetails: {
+      summary: 'Candidates who qualify in CBT are shortlisted for the Computer Based Aptitude Test (CBAT).',
+      rules: [
+        { label: 'Shortlisting Ratio', value: 'Up to 8 times the number of vacancies' },
+        { label: 'Minimum Qualifying Score', value: 'T-score of 42 in each test battery' },
+        { label: 'Negative Marking', value: 'No negative marking in CBAT' },
+        { label: 'Language Availability', value: 'Questions and options available in English and Hindi' },
+        { label: 'Qualifying Requirement', value: 'Candidates must qualify in every test battery' }
+      ]
+    },
+    meritWeightage: [
+      { stage: 'Computer Based Test (CBT)', weightage: '70%' },
+      { stage: 'Computer Based Aptitude Test (CBAT)', weightage: '30%' }
+    ],
+    medicalStandardBadge: 'A-2',
+    importantPreparationTopics: [
+      {
+        category: 'Subject 1 — High-Weightage Focus (60% of CBT)',
+        items: [
+          'Arithmetic core (Number System, Ratio, Percentage, Profit & Loss, SI/CI, Time & Work, TSD) + Algebra, Geometry, Trigonometry, Mensuration & Statistics',
+          'Basic Physics numerical concepts: Work-Power-Energy, Kinetic Energy, Relative Velocity, Heat & Temperature, Basic Electricity, and Levers & Simple Machines',
+          'Multi-source Data Interpretation: Tabular DI, Pie Charts, Scatter Plots, Statistical Curve Distribution, Venn Diagrams, and Data Sufficiency'
+        ]
+      },
+      {
+        category: 'Subject 2 & 3 — Logical & Mental Reasoning Focus (40% of CBT)',
+        items: [
+          'Logical Reasoning: Binary Logic, Syllogism, Clocks, Calendars, Assumptions, Blood Relations/Family Tree, and Logic-Based Puzzles',
+          'Reading Comprehension: Identifying Main Idea, Supporting Ideas, Logical Structure, and Writing Style across Science, History, Society, Technology, and Abstract Passages',
+          'Mental Reasoning: Analogy, Number & Alphabetical Series Completion, Coding-Decoding, Ranking, and Arrangement-Based Problems'
+        ]
+      },
+      {
+        category: 'Stage 2 — CBAT & Medical A-2 Readiness',
+        items: [
+          'Prepare for all CBAT test batteries consistently since failing to reach a T-score of 42 in any single battery leads to disqualification',
+          'Verify A-2 Medical Fitness criteria in the official Railway Medical Manual / CEN notification prior to application'
+        ]
+      }
     ],
     practicalTechnicalTopics: [
-      'CBAT 5 Batteries: Intelligence Test, Selective Attention Test, Spatial Scanning Test, Information Ordering Test & Personality Test (Minimum 42 T-score in each battery)'
+      'CBAT Shortlisting: Up to 8 times the number of vacancies based on CBT performance.',
+      'CBAT Qualifying Rule: Minimum T-score of 42 required in EVERY test battery (no negative marking; bilingual English & Hindi).',
+      'Final Merit Weightage: 70% CBT + 30% CBAT, subject to Document Verification and Medical Standard A-2 clearance.'
     ],
     languages: RRB_LANGUAGES,
-    physicalStandards: { medicalStandard: 'A-2 Medical Standard: Distant vision 6/9, 6/9 without glasses; normal colour vision, binocular vision & field of vision.' },
-    skillTestDetails: 'CBAT carries 30% direct weightage in final merit list.',
-    interviewDetails: 'No Interview.',
-    officialNotificationRef: 'CEN 06/2025 NTPC Graduate (Station Master Cadre)',
+    physicalStandards: {
+      medicalStandard: 'A-2 Medical Standard (Verify specific visual & physical criteria against the active RRB CEN notification).'
+    },
+    skillTestDetails:
+      'Computer Based Aptitude Test (CBAT): Up to 8x vacancy shortlisting; minimum T-score of 42 in each battery; no negative marking; available in English & Hindi; 30% weightage in final merit.',
+    interviewDetails: 'No Interview. Selection proceeds through CBT → CBAT → Document Verification → Medical Examination (A-2).',
+    officialNotificationRef: 'Pending Official 2026 RRB Station Master Notification',
+    notificationNumber: 'Pending Official 2026 CEN Number (Not Yet Verified)',
+    notificationPublicationDate: 'Pending Official Publication — Verify on rrbcdg.gov.in',
     officialWebsiteUrl: 'https://rrbcdg.gov.in',
     officialNotificationUrl: 'https://rrbcdg.gov.in',
+    officialSyllabusPdfUrl: null,
+    syllabusPdfLabel: 'Official Notification PDF Pending (Verify on rrbcdg.gov.in)',
     notificationYear: 2026,
-    verificationStatus: 'Verified 2026',
+    verificationStatus: 'Provisional — Verify Notification',
+    lastVerifiedDate: 'Pending Official PDF',
+    syllabusVersion: 'v2026.2',
+    versionHistory: [
+      {
+        version: 'v2026.2',
+        year: 2026,
+        updatedAt: 'Pending Official PDF',
+        notes: 'Updated with 3-subject 100Q/120m CBT structure, CBAT 42 T-score / 8x rules, and 70/30 merit weightage — marked Provisional pending official 2026 RRB CEN PDF verification.'
+      }
+    ],
+    provisionalNote:
+      'This syllabus is presented in a structured preparation format and is NOT officially confirmed for 2026 until verified against the official RRB Station Master Recruitment Notification PDF. Do not treat notification numbers, dates, or pattern variations as final without checking the official CEN released on rrbcdg.gov.in / regional RRB portals. Additional preparation focus items are explicitly tagged separately from the syllabus topic list.',
     linkedMockCategory: 'rrb-ntpc-graduate'
   }),
 

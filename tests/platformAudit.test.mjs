@@ -330,3 +330,67 @@ test('Custom Mock Builder balances multi-subject quotas and handles sparse Hard/
   assert.equal(summary.includedExams[0].count, 2);
 });
 
+test('RRB Station Master 2026 syllabus matches exact CBT pattern, subject/topic counts, CBAT rules, merit weightage, and provisional verification safeguard', async () => {
+  const { INITIAL_EXAM_SYLLABI, mergeSyllabiWithInitial } = await import('../src/data/syllabus/syllabusRegistry.js');
+
+  const sm = INITIAL_EXAM_SYLLABI.find((e) => e.id === 'rrb-station-master');
+  assert.ok(sm, 'rrb-station-master must exist in INITIAL_EXAM_SYLLABI');
+  assert.equal(sm.name, 'RRB Station Master 2026');
+  assert.equal(sm.authority, 'Railway Recruitment Board (RRB)');
+  assert.equal(sm.examMode, 'Computer Based Test (CBT)');
+  assert.equal(sm.questionType, 'Multiple Choice Questions (MCQs)');
+  assert.equal(sm.duration, '120 Minutes');
+
+  // CBT Exam Pattern: 60 + 20 + 20 = 100
+  assert.equal(sm.examPattern.length, 1);
+  const sections = sm.examPattern[0].sections;
+  assert.equal(sections.length, 3);
+  assert.equal(sections[0].questions, 60);
+  assert.equal(sections[1].questions, 20);
+  assert.equal(sections[2].questions, 20);
+  assert.equal(sm.examPattern[0].total.questions, 100);
+  assert.equal(sm.examPattern[0].total.marks, 100);
+
+  // Subject 1, 2, 3 topic counts
+  assert.equal(sm.subjects.length, 3);
+  const s1Math = sm.subjects[0].chapters.find((c) => c.id === 'sm-mathematics');
+  const s1Phys = sm.subjects[0].chapters.find((c) => c.id === 'sm-basic-science-physics');
+  const s1Data = sm.subjects[0].chapters.find((c) => c.id === 'sm-data-analysis-interpretation');
+  const s2Logic = sm.subjects[1].chapters.find((c) => c.id === 'sm-logical-reasoning');
+  const s2Rc = sm.subjects[1].chapters.find((c) => c.id === 'sm-reading-comprehension');
+  const s3Mental = sm.subjects[2].chapters.find((c) => c.id === 'sm-mental-reasoning-core');
+
+  assert.equal(s1Math.subtopics.length, 17);
+  assert.equal(s1Phys.subtopics.length, 10);
+  assert.equal(s1Data.subtopics.length, 11);
+  assert.equal(s2Logic.subtopics.length, 8);
+  assert.equal(s2Rc.subtopics.length, 13);
+  assert.equal(s3Mental.subtopics.length, 7);
+
+  // Additional preparation chapters are clearly marked recommended (separate from provisional official list)
+  assert.ok(sm.subjects.every((s) => s.chapters.some((c) => c.topicType === 'recommended')));
+
+  // CBAT & Final Selection Weightage
+  assert.ok(sm.cbatDetails && sm.cbatDetails.rules.length === 5);
+  assert.equal(sm.medicalStandardBadge, 'A-2');
+  assert.deepEqual(sm.meritWeightage, [
+    { stage: 'Computer Based Test (CBT)', weightage: '70%' },
+    { stage: 'Computer Based Aptitude Test (CBAT)', weightage: '30%' }
+  ]);
+
+  // Provisional / anti-fabrication safeguard
+  assert.ok(sm.verificationStatus.toLowerCase().includes('provisional'));
+  assert.ok(!sm.verificationStatus.toLowerCase().includes('verified 2026'));
+  assert.equal(sm.officialSyllabusPdfUrl, null);
+  assert.ok(sm.notificationNumber && sm.notificationPublicationDate);
+
+  // Stale v2026.1 cache must not overwrite v2026.2 rrb-station-master
+  const merged = mergeSyllabiWithInitial([
+    { id: 'rrb-station-master', examCode: 'RRB-SM', syllabusVersion: 'v2026.1', verificationStatus: 'Verified 2026' }
+  ]);
+  const mergedSm = merged.find((e) => e.id === 'rrb-station-master');
+  assert.equal(mergedSm.syllabusVersion, 'v2026.2');
+  assert.equal(mergedSm.examPattern[0].total.questions, 100);
+});
+
+

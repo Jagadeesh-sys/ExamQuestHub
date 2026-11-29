@@ -145,3 +145,55 @@ export function buildNormalizedSubjectsAndTopics(exams = INITIAL_EXAM_SYLLABI) {
 
   return { examSubjects, examTopics };
 }
+
+function parseSyllabusVersion(versionStr) {
+  const match = String(versionStr || '').match(/v?(\d+)(?:\.(\d+))?/i);
+  if (!match) return [0, 0];
+  return [Number(match[1]) || 0, Number(match[2]) || 0];
+}
+
+export function isBuiltInSyllabusNewer(baseVersion, cachedVersion) {
+  const [bMajor, bMinor] = parseSyllabusVersion(baseVersion);
+  const [cMajor, cMinor] = parseSyllabusVersion(cachedVersion);
+  if (bMajor !== cMajor) return bMajor > cMajor;
+  return bMinor > cMinor;
+}
+
+/**
+ * Merges custom/updated records with the built-in 2026 Syllabus Registry,
+ * preventing duplicate IDs or examCodes while letting admin edits override built-in items
+ * unless a newer built-in syllabusVersion supersedes a stale cached snapshot.
+ */
+export function mergeSyllabiWithInitial(customItems = []) {
+  const custom = Array.isArray(customItems) ? customItems : [];
+  if (custom.length === 0) return [...INITIAL_EXAM_SYLLABI];
+
+  const byId = new Map();
+  const byCode = new Map();
+
+  for (const base of INITIAL_EXAM_SYLLABI) {
+    byId.set(base.id, base);
+    if (base.examCode) byCode.set(base.examCode.toUpperCase(), base.id);
+  }
+
+  for (const item of custom) {
+    if (!item || !item.id) continue;
+    const baseRecord = byId.get(item.id);
+    if (baseRecord && isBuiltInSyllabusNewer(baseRecord.syllabusVersion, item.syllabusVersion)) {
+      continue;
+    }
+    const existingByCode = item.examCode ? byCode.get(String(item.examCode).toUpperCase()) : null;
+    if (existingByCode && existingByCode !== item.id && byId.has(existingByCode)) {
+      const existingBase = byId.get(existingByCode);
+      if (existingBase && isBuiltInSyllabusNewer(existingBase.syllabusVersion, item.syllabusVersion)) {
+        continue;
+      }
+      byId.delete(existingByCode);
+    }
+    byId.set(item.id, item);
+    if (item.examCode) byCode.set(String(item.examCode).toUpperCase(), item.id);
+  }
+
+  return Array.from(byId.values());
+}
+
