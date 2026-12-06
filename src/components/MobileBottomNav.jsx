@@ -12,7 +12,7 @@ export default function MobileBottomNav() {
   const navItems = [
     { to: '/', label: 'Home', icon: Home, end: true },
     { to: '/mocks', label: 'Mock Tests', icon: GraduationCap },
-    { to: '/current-affairs', label: 'CA & GK', icon: BookOpen },
+    { to: '/current-affairs', label: 'Daily CA', icon: BookOpen },
     { to: '/jobs', label: 'Jobs', icon: Briefcase },
     { to: '/gk-practice', label: 'Practice', icon: Sparkles },
   ];
