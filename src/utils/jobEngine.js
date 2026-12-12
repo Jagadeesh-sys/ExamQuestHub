@@ -879,58 +879,172 @@ export function computeQualificationCounts(jobs, onlyActive = false, now = new D
   return counts;
 }
 
-/**
- * Duplicate detector: prevents duplicate jobs by matching:
- *  1. (organization, recruitmentNumber / notificationNo, recruitmentYear)
- *  2. (title, organization)
- */
-export function findDuplicateJob(existingJobs, candidate) {
-  if (!Array.isArray(existingJobs) || !candidate) return null;
-
-  const candId = candidate.id || '';
-  const candTitle = getText(candidate.title, 'en').toLowerCase().replace(/\s+/g, ' ').trim();
-  const candOrg = getText(candidate.organization, 'en').toLowerCase().replace(/\s+/g, ' ').trim();
-  const candNotif = String(candidate.recruitmentNumber || candidate.notificationNo || '')
+function normalizeComparableText(raw) {
+  return String(raw || '')
     .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9\u0C00-\u0C7F]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+function normalizeNotifNo(raw) {
+  return String(raw || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '')
+    .trim();
+}
+
+function extractParentheticalAcronyms(raw) {
+  const matches = [];
+  const str = String(raw || '');
+  const regex = /\(([^()]{2,24})\)/g;
+  let m;
+  while ((m = regex.exec(str)) !== null) {
+    const cleaned = normalizeComparableText(m[1]);
+    if (cleaned) matches.push(cleaned);
+  }
+  return matches;
+}
+
+function normalizeDeepJobUrl(raw) {
+  const val = String(raw || '').trim();
+  if (!val) return '';
+  try {
+    const u = new URL(val);
+    const path = u.pathname.replace(/\/+$/, '');
+    if (!path || path === '/') return '';
+    return `${u.hostname.toLowerCase()}${path.toLowerCase()}`;
+  } catch {
+    return '';
+  }
+}
+
+function orgsMatch(rawOrgA, rawOrgB) {
+  const a = normalizeComparableText(rawOrgA);
+  const b = normalizeComparableText(rawOrgB);
+  if (!a || !b) return false;
+  if (a === b) return true;
+  if (a.replace(/s\b/g, '') === b.replace(/s\b/g, '')) return true;
+
+  const acronymsA = extractParentheticalAcronyms(rawOrgA);
+  const acronymsB = extractParentheticalAcronyms(rawOrgB);
+  if (acronymsA.includes(b) || acronymsB.includes(a)) return true;
+
+  const minLen = Math.min(a.length, b.length);
+  if (minLen >= 14 && (a.startsWith(`${b} `) || b.startsWith(`${a} `))) {
+    return true;
+  }
+
+  return false;
+}
+
+/**
+ * Duplicate detector: prevents duplicate jobs by matching:
+ *  0. (id or slug) when uploading a new job (options.isNewUpload === true)
+ *  1. (organization, recruitmentNumber / notificationNo, recruitmentYear)
+ *  2. (title, organization) across formatting/punctuation/abbreviation variants
+ *  3. (title + applicationLastDate) for identical notifications uploaded under alias org names
+ */
+export function findDuplicateJob(existingJobs, candidate, options = {}) {
+  if (!Array.isArray(existingJobs) || !candidate) return null;
+
+  const isNewUpload = Boolean(options?.isNewUpload);
+  const candId = String(candidate.id || '').trim().toLowerCase();
+  const candSlug = String(candidate.slug || '').trim().toLowerCase();
+  const candTitleEnRaw = getText(candidate.title, 'en');
+  const candTitleTeRaw = typeof candidate.title === 'object' ? getText(candidate.title?.te, 'te') : '';
+  const candTitle = normalizeComparableText(candTitleEnRaw);
+  const candTitleTe = normalizeComparableText(candTitleTeRaw);
+  const candOrgRaw = getText(candidate.organization, 'en') || getText(candidate.organization, 'te');
+  const candNotif = normalizeNotifNo(candidate.recruitmentNumber || candidate.notificationNo);
   const candYear = String(
     candidate.recruitmentYear ||
-      (normalizeDateIST(candidate.publishedAt) || '').slice(0, 4) ||
+      (normalizeDateIST(candidate.publishedAt || getApplicationStartDate(candidate)) || '').slice(0, 4) ||
       ''
   ).trim();
+  const candLastDate = normalizeDateIST(getApplicationLastDate(candidate));
+  const candDeepUrl = normalizeDeepJobUrl(candidate.pdfUrl || candidate.applyUrl || candidate.officialUrl);
 
   return (
     existingJobs.find((existing) => {
-      if (!existing || (candId && existing.id === candId)) return false;
+      if (!existing) return false;
 
-      const exTitle = getText(existing.title, 'en').toLowerCase().replace(/\s+/g, ' ').trim();
-      const exOrg = getText(existing.organization, 'en').toLowerCase().replace(/\s+/g, ' ').trim();
-      const exNotif = String(existing.recruitmentNumber || existing.notificationNo || '')
-        .toLowerCase()
-        .replace(/\s+/g, ' ')
-        .trim();
+      const exId = String(existing.id || '').trim().toLowerCase();
+      const exSlug = String(existing.slug || '').trim().toLowerCase();
+
+      // When editing an existing item (not a new upload), allow saving changes to itself
+      if (!isNewUpload && candId && exId === candId) return false;
+
+      // Rule 0: On new uploads, exact ID or slug collisions are strictly duplicates
+      if (isNewUpload) {
+        if (candId && (exId === candId || exSlug === candId)) return true;
+        if (candSlug && (exSlug === candSlug || exId === candSlug)) return true;
+      }
+
+      const exTitleEnRaw = getText(existing.title, 'en');
+      const exTitleTeRaw = typeof existing.title === 'object' ? getText(existing.title?.te, 'te') : '';
+      const exTitle = normalizeComparableText(exTitleEnRaw);
+      const exTitleTe = normalizeComparableText(exTitleTeRaw);
+      const exOrgRaw = getText(existing.organization, 'en') || getText(existing.organization, 'te');
+      const exNotif = normalizeNotifNo(existing.recruitmentNumber || existing.notificationNo);
       const exYear = String(
         existing.recruitmentYear ||
-          (normalizeDateIST(existing.publishedAt) || '').slice(0, 4) ||
+          (normalizeDateIST(existing.publishedAt || getApplicationStartDate(existing)) || '').slice(0, 4) ||
           ''
       ).trim();
+      const exLastDate = normalizeDateIST(getApplicationLastDate(existing));
+      const exDeepUrl = normalizeDeepJobUrl(existing.pdfUrl || existing.applyUrl || existing.officialUrl);
 
-      // Rule 1: Same (organization, recruitmentNumber, recruitmentYear)
-      if (candOrg && exOrg && candOrg === exOrg && candNotif && exNotif && candNotif === exNotif) {
+      const sameOrg = orgsMatch(candOrgRaw, exOrgRaw);
+
+      // Rule 1: Same (organization, recruitmentNumber/notificationNo, recruitmentYear)
+      if (sameOrg && candNotif && exNotif && candNotif === exNotif) {
         if (!candYear || !exYear || candYear === exYear) {
           return true;
         }
       }
 
-      // Rule 2: Same (title, organization)
-      if (candTitle && exTitle && candTitle === exTitle && candOrg && exOrg && candOrg === exOrg) {
-        return true;
+      // Rule 2: Same (title, organization) with punctuation/casing/abbreviation normalization
+      const titleMatched =
+        (candTitle && exTitle && candTitle === exTitle) ||
+        (candTitleTe && exTitleTe && candTitleTe === exTitleTe);
+      if (sameOrg && titleMatched) {
+        const distinctAnnualCycle =
+          candYear && exYear && candYear !== exYear && candNotif && exNotif && candNotif !== exNotif;
+        if (!distinctAnnualCycle) {
+          return true;
+        }
+      }
+
+      // Rule 3: Identical specific title + exact same deadline or deep notification link
+      if (candTitle && exTitle && candTitle === exTitle) {
+        if (candLastDate && exLastDate && candLastDate === exLastDate && candTitle.length >= 16) {
+          return true;
+        }
+        if (candDeepUrl && exDeepUrl && candDeepUrl === exDeepUrl) {
+          return true;
+        }
       }
 
       return false;
     }) || null
   );
+}
+
+/**
+ * Removes duplicate job notifications from an array, keeping the first occurrence.
+ */
+export function deduplicateJobs(jobs) {
+  if (!Array.isArray(jobs)) return [];
+  const unique = [];
+  for (const job of jobs) {
+    if (!job || typeof job !== 'object') continue;
+    if (!findDuplicateJob(unique, job, { isNewUpload: true })) {
+      unique.push(job);
+    }
+  }
+  return unique;
 }
 
 /**

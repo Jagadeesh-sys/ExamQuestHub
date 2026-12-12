@@ -35,6 +35,7 @@ import { getDefaultImageForTopic as defaultImageForTopic, sanitizeTopicImageUrl,
 import { loadAllRRBQuestions, loadBankManifest, getVerifiedMockStats } from '../services/rrbMockService.js';
 import { classifyQuestionConceptually, extractProvenance } from '../utils/questionClassifier.js';
 import { SUBJECT_TOPIC_TREE } from '../constants/examHierarchy.js';
+import { findDuplicateJob } from '../utils/jobEngine.js';
 import {
   safeJsonParse,
   sanitizeExternalUrl,
@@ -457,8 +458,10 @@ export async function getUpdateById(id) {
   return foundLocal ? withEffectiveStatus(foundLocal) : null;
 }
 
-export async function saveUpdate(item) {
+export async function saveUpdate(item, options = {}) {
   const nowIso = new Date().toISOString();
+  const hasExplicitId = Boolean(item && item.id);
+  const isNewUpload = Boolean(options?.isNewUpload || !hasExplicitId);
   const id = safeId(item.id || `notif-${Date.now()}`, 'notif');
   const rawSlug = item.slug || (typeof item.title === 'string' ? item.title : item.title?.en || id);
   const slug = safeId(rawSlug, id);
@@ -504,6 +507,35 @@ export async function saveUpdate(item) {
     verifiedAt: isDraft(fields) ? fields.verifiedAt || null : fields.verifiedAt || nowIso
   }));
   assertInlineSize(payload);
+
+  // Enforce duplicate guard before saving to local cache or Firestore
+  let existingPool = Array.isArray(options?.existingJobs)
+    ? options.existingJobs
+    : mergeUpdatesWithInitial(cachedOrEmpty(STORAGE_KEYS.UPDATES));
+
+  if (!Array.isArray(options?.existingJobs) && !options?.skipRemoteCheck && isFirebaseConfigured && db) {
+    try {
+      const remoteItems = await fetchCollection('updates');
+      if (Array.isArray(remoteItems) && remoteItems.length > 0) {
+        existingPool = mergeUpdatesWithInitial(remoteItems);
+      }
+    } catch {
+      // Offline/cache fallback already loaded above
+    }
+  }
+
+  const duplicate = findDuplicateJob(
+    existingPool,
+    { ...payload, id: hasExplicitId ? id : '' },
+    { isNewUpload }
+  );
+  if (duplicate) {
+    const dupTitle = duplicate.title?.en || duplicate.title?.te || duplicate.title || duplicate.id;
+    const dupOrg = duplicate.organization?.en || duplicate.organization?.te || duplicate.organization || '';
+    throw new Error(
+      `Duplicate job not allowed: matches existing "${dupTitle}"${dupOrg ? ` (${dupOrg})` : ''}.`
+    );
+  }
 
   // 1. Immediately store in local cache so this browser session and all public pages reflect it instantly
   const list = cachedOrEmpty(STORAGE_KEYS.UPDATES);

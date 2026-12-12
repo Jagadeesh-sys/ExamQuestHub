@@ -16,6 +16,7 @@ import {
   searchAndFilterJobs,
   computeQualificationCounts,
   findDuplicateJob,
+  deduplicateJobs,
   getSimilarJobs
 } from '../src/utils/jobEngine.js';
 
@@ -449,4 +450,41 @@ test('Duplicate job detector catches matching org+notificationNo+year and title+
     recruitmentYear: '2027'
   });
   assert.equal(nextYear, null);
+
+  // Punctuation / spacing / org abbreviation variant must still be blocked
+  const dupByAbbrevAndPunct = findDuplicateJob(SAMPLE_JOBS, {
+    title: { en: 'Multi Tasking Staff Non-Technical and Havaldar!' },
+    organization: { en: 'SSC' },
+    recruitmentYear: '2026'
+  });
+  assert.equal(dupByAbbrevAndPunct?.id, 'job-10th-mts');
+
+  // New upload (isNewUpload: true) with colliding ID must be rejected even if title/org differ
+  const dupByIdOnUpload = findDuplicateJob(
+    SAMPLE_JOBS,
+    {
+      id: 'job-btech-isro',
+      title: { en: 'Completely Different Title 2026' },
+      organization: { en: 'ISRO' }
+    },
+    { isNewUpload: true }
+  );
+  assert.equal(dupByIdOnUpload?.id, 'job-btech-isro');
+
+  // Intra-batch upload simulation must drop duplicate entries inside the same batch
+  const batchUpload = [
+    ...SAMPLE_JOBS.slice(0, 2),
+    {
+      title: 'Multi Tasking Staff (Non-Technical) & Havaldar',
+      organization: 'Staff Selection Commission (SSC)',
+      recruitmentYear: '2026'
+    },
+    {
+      title: 'Combined Higher Secondary Level — CHSL (10+2)',
+      organization: 'SSC',
+      notificationNo: 'ADVT/SSC/CHSL/2026',
+      recruitmentYear: '2026'
+    }
+  ];
+  assert.equal(deduplicateJobs(batchUpload).length, 2);
 });

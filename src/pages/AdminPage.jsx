@@ -521,7 +521,7 @@ export default function AdminPage() {
 
     const parsed = safeJsonParse(importJson, null, 2 * 1024 * 1024);
     if (!parsed) {
-      setImportSummary({ ok: 0, failed: 0, errors: ['Invalid JSON syntax or payload exceeds 2 MB safety limit.'], items: [] });
+      setImportSummary({ ok: 0, failed: 0, errors: ['Invalid JSON syntax or payload exceeds 2 MB safety limit.'], duplicates: [], items: [] });
       return;
     }
 
@@ -538,18 +538,30 @@ export default function AdminPage() {
               : null;
 
     if (!items || items.length === 0) {
-      setImportSummary({ ok: 0, failed: 0, errors: ['Expected a non-empty array of job notifications.'], items: [] });
+      setImportSummary({ ok: 0, failed: 0, errors: ['Expected a non-empty array of job notifications.'], duplicates: [], items: [] });
       return;
     }
     if (items.length > 500) {
-      setImportSummary({ ok: 0, failed: 0, errors: ['Bulk import is capped at 500 notifications per batch.'], items: [] });
+      setImportSummary({ ok: 0, failed: 0, errors: ['Bulk import is capped at 500 notifications per batch.'], duplicates: [], items: [] });
       return;
     }
 
     setImportBusy(true);
     const errors = [];
+    const duplicates = [];
     const savedItems = [];
     let ok = 0;
+
+    // Fetch fresh database state so duplicates from other sessions or recent saves are never missed
+    let knownJobs = Array.isArray(updates) ? [...updates] : [];
+    try {
+      const freshUpdates = await getUpdates(true);
+      if (Array.isArray(freshUpdates) && freshUpdates.length > 0) {
+        knownJobs = [...freshUpdates];
+      }
+    } catch {
+      // Fallback to in-memory updates
+    }
 
     for (let i = 0; i < items.length; i += 1) {
       const item = items[i];
@@ -637,17 +649,20 @@ export default function AdminPage() {
         resultDate: normResult || undefined
       };
 
-      const duplicate = findDuplicateJob([...updates, ...savedItems], payload);
+      // Check against ALL existing DB records AND full records already accepted in this batch
+      const duplicate = findDuplicateJob(knownJobs, payload, { isNewUpload: true });
       if (duplicate) {
-        errors.push(`${label} — duplicate recruitment record detected (${enOrg} / ${payload.notificationNo || enTitle}).`);
+        const dupTitle = duplicate.title?.en || duplicate.title?.te || duplicate.title || duplicate.id;
+        duplicates.push(`${label} — duplicate skipped (matches "${dupTitle}")`);
         continue;
       }
 
       try {
         // Sequential save guarantees predictable order and triggers automatic status calculation via calculateJobStatus
         // eslint-disable-next-line no-await-in-loop
-        const saved = await saveUpdate(payload);
+        const saved = await saveUpdate(payload, { isNewUpload: true, existingJobs: knownJobs });
         ok += 1;
+        knownJobs.push(saved);
         savedItems.push({
           title: enTitle,
           status: saved.status,
@@ -656,21 +671,28 @@ export default function AdminPage() {
           firestoreSynced: saved._firestoreSynced
         });
       } catch (err) {
-        errors.push(`${label} — ${err.message}`);
+        if (String(err?.message || '').toLowerCase().includes('duplicate')) {
+          duplicates.push(`${label} — ${err.message}`);
+        } else {
+          errors.push(`${label} — ${err.message}`);
+        }
       }
     }
 
     setImportBusy(false);
-    setImportSummary({ ok, failed: errors.length, errors, items: savedItems });
+    setImportSummary({ ok, failed: errors.length, errors, duplicates, items: savedItems });
 
     if (ok > 0) {
       await loadAllAdminData();
       const anyLocalOnly = savedItems.some((entry) => entry.firestoreSynced === false);
+      const dupSuffix = duplicates.length > 0 ? ` (${duplicates.length} duplicate${duplicates.length === 1 ? '' : 's'} skipped)` : '';
       triggerToast(
         anyLocalOnly
-          ? `Imported ${ok} notification${ok === 1 ? '' : 's'} locally (some failed Firestore sync)`
-          : `Imported ${ok} notification${ok === 1 ? '' : 's'} with auto-calculated application status`
+          ? `Imported ${ok} notification${ok === 1 ? '' : 's'} locally${dupSuffix}`
+          : `Imported ${ok} notification${ok === 1 ? '' : 's'}${dupSuffix}`
       );
+    } else if (duplicates.length > 0 && errors.length === 0) {
+      triggerToast(`No new notifications imported — ${duplicates.length} duplicate${duplicates.length === 1 ? '' : 's'} blocked.`, 'error');
     }
   };
 
@@ -692,8 +714,25 @@ export default function AdminPage() {
               ? parsed.items
               : null;
     if (!list) return { valid: false, message: 'JSON is valid syntax, but could not detect an array of jobs.' };
-    return { valid: true, count: list.length };
-  }, [importJson]);
+
+    const seen = [...updates];
+    let duplicateCount = 0;
+    for (const rawItem of list) {
+      if (!rawItem || typeof rawItem !== 'object') continue;
+      if (findDuplicateJob(seen, rawItem, { isNewUpload: true })) {
+        duplicateCount += 1;
+      } else {
+        seen.push(rawItem);
+      }
+    }
+
+    return {
+      valid: true,
+      count: list.length,
+      duplicateCount,
+      newCount: Math.max(0, list.length - duplicateCount)
+    };
+  }, [importJson, updates]);
 
   const handleImportFileSelect = (e) => {
     const file = e.target.files?.[0];
@@ -2423,14 +2462,39 @@ export default function AdminPage() {
                       officialUrl: cleanOfficial
                     });
 
-                    const duplicate = findDuplicateJob(updates, payloadToSave);
+                    const isNewJob = !editingItem?.id;
+                    let latestUpdates = updates;
+                    try {
+                      const fresh = await getUpdates(true);
+                      if (Array.isArray(fresh) && fresh.length > 0) {
+                        latestUpdates = fresh;
+                      }
+                    } catch {
+                      // Use current state if refresh fails
+                    }
+
+                    const prospectiveSlug = String(payloadToSave.slug || payloadToSave.title?.en || '')
+                      .toLowerCase()
+                      .replace(/[^a-z0-9_-]/g, '-')
+                      .replace(/-+/g, '-')
+                      .replace(/(^-|-$)/g, '');
+
+                    const duplicate = findDuplicateJob(
+                      latestUpdates,
+                      { ...payloadToSave, slug: prospectiveSlug || undefined },
+                      { isNewUpload: isNewJob }
+                    );
                     if (duplicate) {
+                      const dupTitle = duplicate.title?.en || duplicate.title?.te || duplicate.title || duplicate.id;
                       throw new Error(
-                        'Duplicate prevented: A notification with the same organization + recruitment number/year (or title) already exists.'
+                        `Duplicate job prevented: matches existing "${dupTitle}" (same organization + notification number/year or title).`
                       );
                     }
 
-                    const saved = await saveUpdate(payloadToSave);
+                    const saved = await saveUpdate(payloadToSave, {
+                      isNewUpload: isNewJob,
+                      existingJobs: latestUpdates
+                    });
                     await loadAllAdminData();
                     setIsFormOpen(false);
                     triggerToast(
@@ -3797,12 +3861,19 @@ export default function AdminPage() {
               />
 
               {/* Live JSON Validator Status Bar */}
-              <div className="mt-1 flex items-center justify-between text-xs">
+              <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs">
                 {importParseStatus ? (
                   importParseStatus.valid ? (
-                    <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold text-[11px]">
-                      <Check className="w-3.5 h-3.5 text-emerald-600" />
-                      Valid JSON syntax: {importParseStatus.count} job notification{importParseStatus.count === 1 ? '' : 's'} ready for import
+                    <span className="inline-flex flex-wrap items-center gap-1.5 text-[11px]">
+                      <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
+                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        Valid JSON: {importParseStatus.count} notification{importParseStatus.count === 1 ? '' : 's'}
+                      </span>
+                      {importParseStatus.duplicateCount > 0 && (
+                        <span className="text-amber-700 font-semibold tabular-nums">
+                          ({importParseStatus.duplicateCount} duplicate{importParseStatus.duplicateCount === 1 ? '' : 's'} will be skipped)
+                        </span>
+                      )}
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 text-amber-700 font-medium text-[11px] truncate max-w-md">
@@ -3813,7 +3884,7 @@ export default function AdminPage() {
                 ) : (
                   <span className="text-slate-400 text-[11px]">Paste JSON above or click a sample button</span>
                 )}
-                <span className="text-[11px] text-slate-400">
+                <span className="text-[11px] text-slate-400 tabular-nums">
                   {importJson.trim().length ? `${importJson.trim().length} chars` : ''}
                 </span>
               </div>
@@ -3825,7 +3896,9 @@ export default function AdminPage() {
                 className={`p-3.5 rounded-2xl border text-xs space-y-2 ${
                   importSummary.ok > 0
                     ? 'bg-emerald-50/90 border-emerald-200 text-emerald-900'
-                    : 'bg-red-50 border-red-200 text-red-700'
+                    : importSummary.duplicates?.length > 0 && importSummary.errors.length === 0
+                      ? 'bg-amber-50 border-amber-200 text-amber-900'
+                      : 'bg-red-50 border-red-200 text-red-700'
                 }`}
               >
                 <div className="flex items-center justify-between font-bold">
@@ -3833,10 +3906,15 @@ export default function AdminPage() {
                     {importSummary.ok > 0 ? (
                       <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                     ) : (
-                      <AlertTriangle className="w-4 h-4 text-red-600" />
+                      <AlertTriangle className={`w-4 h-4 ${importSummary.duplicates?.length > 0 && importSummary.errors.length === 0 ? 'text-amber-600' : 'text-red-600'}`} />
                     )}
-                    {importSummary.ok} notification{importSummary.ok === 1 ? '' : 's'} imported successfully
-                    {importSummary.failed > 0 ? `, ${importSummary.failed} failed` : ''}
+                    <span className="tabular-nums">
+                      {importSummary.ok} notification{importSummary.ok === 1 ? '' : 's'} imported
+                      {importSummary.duplicates?.length > 0
+                        ? `, ${importSummary.duplicates.length} duplicate${importSummary.duplicates.length === 1 ? '' : 's'} skipped`
+                        : ''}
+                      {importSummary.failed > 0 ? `, ${importSummary.failed} failed` : ''}
+                    </span>
                   </p>
                 </div>
 
@@ -3861,6 +3939,22 @@ export default function AdminPage() {
                         </div>
                       ))}
                     </div>
+                  </div>
+                )}
+
+                {/* Display skipped duplicates */}
+                {Array.isArray(importSummary.duplicates) && importSummary.duplicates.length > 0 && (
+                  <div className="space-y-1 pt-1 border-t border-amber-200">
+                    <p className="font-bold text-amber-900 text-[11px]">
+                      Duplicates Blocked ({importSummary.duplicates.length}):
+                    </p>
+                    <ul className="space-y-0.5 max-h-32 overflow-y-auto font-mono text-[11px] text-amber-800">
+                      {importSummary.duplicates.map((msg, i) => (
+                        <li key={i} className="break-words">
+                          • {msg}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 )}
 
@@ -3900,7 +3994,9 @@ export default function AdminPage() {
                   {importBusy
                     ? 'Importing...'
                     : importParseStatus?.valid
-                      ? `Import ${importParseStatus.count} Notification${importParseStatus.count === 1 ? '' : 's'}`
+                      ? importParseStatus.duplicateCount > 0
+                        ? `Import ${importParseStatus.newCount} New (${importParseStatus.duplicateCount} Duplicate${importParseStatus.duplicateCount === 1 ? '' : 's'} Skipped)`
+                        : `Import ${importParseStatus.count} Notification${importParseStatus.count === 1 ? '' : 's'}`
                       : 'Import Notifications'}
                 </span>
               </button>
