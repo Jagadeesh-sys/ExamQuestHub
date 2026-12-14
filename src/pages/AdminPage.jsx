@@ -13,6 +13,7 @@ import {
   Search,
   ExternalLink,
   RotateCcw,
+  RefreshCw,
   BookOpen,
   Globe2,
   HelpCircle,
@@ -433,10 +434,22 @@ export default function AdminPage() {
       if (Array.isArray(loadedShifts) && loadedShifts.length > 0) {
         setShifts(loadedShifts);
       }
+      return true;
     } catch (e) {
       console.error('Error loading admin dataset:', e);
+      return false;
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleManualReload = async () => {
+    if (loading) return;
+    const ok = await loadAllAdminData();
+    if (ok) {
+      triggerToast('Latest details reloaded from server.');
+    } else {
+      triggerToast('Failed to reload details from server.', 'error');
     }
   };
 
@@ -1229,7 +1242,19 @@ export default function AdminPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            disabled={loading}
+            onClick={handleManualReload}
+            aria-label="Reload data from server"
+            title="Reload latest details from server"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#DCE6F3] bg-[#F6F8FC] hover:bg-[#EAF3FF] hover:border-[#2468B4]/40 text-[#12345A] text-xs font-bold transition-colors disabled:opacity-75 cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 text-[#2468B4] ${loading ? 'animate-spin' : ''}`} />
+            <span>{loading ? 'Reloading...' : 'Reload'}</span>
+          </button>
+
           {!isFirebaseConfigured && (
           <button
             type="button"
@@ -1252,6 +1277,20 @@ export default function AdminPage() {
           </button>
         </div>
       </div>
+
+      {loading && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#F4F8FD] border border-[#DCE6F3] text-xs font-semibold text-[#12345A]"
+        >
+          <span
+            aria-hidden="true"
+            className="w-4 h-4 shrink-0 rounded-full border-2 border-[#C7DAEF] border-t-[#2468B4] animate-spin"
+          />
+          <span>Fetching details from server...</span>
+        </div>
+      )}
 
       {/* Firebase Status Banner */}
       <FirebaseBanner forceShow={false} />
@@ -1622,6 +1661,17 @@ export default function AdminPage() {
             });
 
             if (filteredUpdates.length === 0) {
+              if (loading) {
+                return (
+                  <div className="py-12 text-center bg-[#F6F8FC] rounded-2xl border border-[#DCE6F3]">
+                    <div
+                      aria-hidden="true"
+                      className="w-8 h-8 border-[3px] border-[#DCE6F3] border-t-[#2468B4] rounded-full animate-spin mx-auto mb-3"
+                    />
+                    <p className="text-xs font-semibold text-[#12345A]">Fetching notifications from server...</p>
+                  </div>
+                );
+              }
               return (
                 <div className="py-12 text-center bg-[#F6F8FC] rounded-2xl border border-dashed border-slate-200">
                   <Clock className="w-8 h-8 text-slate-400 mx-auto mb-2" />
