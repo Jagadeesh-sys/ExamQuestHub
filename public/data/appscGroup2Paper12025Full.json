@@ -3300,16 +3300,6 @@
       "originalOrder": 37,
       "eligibleExams": [
         "appsc-group2-mains-p1",
-        "rrb-ntpc-ug-cbt1",
-        "rrb-ntpc-ug-cbt2",
-        "rrb-ntpc-grad-cbt1",
-        "rrb-ntpc-grad-cbt2",
-        "rrb-group-d-cbt",
-        "ssc-cgl-tier1",
-        "ssc-cgl-tier2",
-        "ssc-chsl-tier1",
-        "ssc-chsl-tier2",
-        "ssc-mts-cbe",
         "appsc-group2-prelims"
       ],
       "qualityFlags": []
@@ -3654,16 +3644,6 @@
       "originalOrder": 41,
       "eligibleExams": [
         "appsc-group2-mains-p1",
-        "rrb-ntpc-ug-cbt1",
-        "rrb-ntpc-ug-cbt2",
-        "rrb-ntpc-grad-cbt1",
-        "rrb-ntpc-grad-cbt2",
-        "rrb-group-d-cbt",
-        "ssc-cgl-tier1",
-        "ssc-cgl-tier2",
-        "ssc-chsl-tier1",
-        "ssc-chsl-tier2",
-        "ssc-mts-cbe",
         "appsc-group2-prelims"
       ],
       "qualityFlags": []
@@ -5019,16 +4999,6 @@
       "originalOrder": 56,
       "eligibleExams": [
         "appsc-group2-mains-p1",
-        "rrb-ntpc-ug-cbt1",
-        "rrb-ntpc-ug-cbt2",
-        "rrb-ntpc-grad-cbt1",
-        "rrb-ntpc-grad-cbt2",
-        "rrb-group-d-cbt",
-        "ssc-cgl-tier1",
-        "ssc-cgl-tier2",
-        "ssc-chsl-tier1",
-        "ssc-chsl-tier2",
-        "ssc-mts-cbe",
         "appsc-group2-prelims"
       ],
       "qualityFlags": []
@@ -13504,5 +13474,5 @@
     }
   ],
   "taxonomyVersion": "2.0.0",
-  "normalizedAt": "2026-11-21T09:03:45.276Z"
+  "normalizedAt": "2026-12-14T12:38:16.583Z"
 }

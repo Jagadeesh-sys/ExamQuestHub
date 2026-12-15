@@ -7817,9 +7817,9 @@
       "subject": "Current Affairs",
       "subjectId": "current-affairs",
       "categoryId": "gk",
-      "topicId": "national-affairs",
-      "topic": "National Current Affairs",
-      "subtopic": "National Current Affairs",
+      "topicId": "sports-awards-ca",
+      "topic": "Sports & Awards CA",
+      "subtopic": "Sports & Awards CA",
       "pdfSubtopic": "9th Asian Winter Games 2025",
       "question": {
         "en": "Consider the following statements regarding the 9th Asian Winter Games :\nI. The 9th Asian Winter Games 2025 are set to be held at Beijing, China.\nII. The official slogan of the 9th Asian Winter Games 2025 is ‘Dream of Winter, Love Among Asia’.\nIII. The names of the two tiger mascots of the 9th Asian Winter Games 2025 are Yingying and Nini.\nIV. On January 11th, 2024 the emblem of the 9th Asian Winter Games 2025 ‘Breakthrough’ was officially announced.\nWhich of the given above statements are correct ?",
@@ -7856,7 +7856,7 @@
       "createdAt": "2026-11-17T11:52:35.419Z",
       "classificationStatus": "SUGGESTED_REVIEW",
       "secondaryTags": [],
-      "classificationConfidence": 90,
+      "classificationConfidence": 94,
       "classificationTier": "REVIEW",
       "classificationReasoning": "Matched dated current affairs / recent policy event",
       "provenance": {
@@ -7907,9 +7907,9 @@
       "subject": "Current Affairs",
       "subjectId": "current-affairs",
       "categoryId": "gk",
-      "topicId": "national-affairs",
-      "topic": "National Current Affairs",
-      "subtopic": "National Current Affairs",
+      "topicId": "international-affairs",
+      "topic": "International Current Affairs",
+      "subtopic": "International Current Affairs",
       "pdfSubtopic": "WHO Public Health Certifications",
       "question": {
         "en": "Which country was certified as Malaria-free by the World Health Organization (WHO) in 2024 ?",
@@ -7946,7 +7946,7 @@
       "createdAt": "2026-11-17T11:52:35.419Z",
       "classificationStatus": "SUGGESTED_REVIEW",
       "secondaryTags": [],
-      "classificationConfidence": 90,
+      "classificationConfidence": 92,
       "classificationTier": "REVIEW",
       "classificationReasoning": "Matched dated current affairs / recent policy event",
       "provenance": {
@@ -8196,9 +8196,9 @@
       "subject": "Current Affairs",
       "subjectId": "current-affairs",
       "categoryId": "gk",
-      "topicId": "national-affairs",
-      "topic": "National Current Affairs",
-      "subtopic": "National Current Affairs",
+      "topicId": "sports-awards-ca",
+      "topic": "Sports & Awards CA",
+      "subtopic": "Sports & Awards CA",
       "pdfSubtopic": "National Sports & Arjuna Awards 2023",
       "question": {
         "en": "Match the following List I with List II with regard to Arjuna Awards 2023 :\nList I (Name)\na. Ritu Negi\nb. Sheetal Devi\nc. Naorem Roshibina Devi\nd. Diksha Dagar\ne. Harinder Pal Singh Sandhu\nList II (Sports Discipline)\nI. Golf\nII. Kabaddi\nIII. Squash\nIV. Para-Archery\nV. Wushu\nCodes :",
@@ -8235,7 +8235,7 @@
       "createdAt": "2026-11-17T11:52:35.419Z",
       "classificationStatus": "SUGGESTED_REVIEW",
       "secondaryTags": [],
-      "classificationConfidence": 90,
+      "classificationConfidence": 94,
       "classificationTier": "REVIEW",
       "classificationReasoning": "Matched dated current affairs / recent policy event",
       "provenance": {
@@ -8395,9 +8395,9 @@
       "subject": "Current Affairs",
       "subjectId": "current-affairs",
       "categoryId": "gk",
-      "topicId": "national-affairs",
-      "topic": "National Current Affairs",
-      "subtopic": "National Current Affairs",
+      "topicId": "international-affairs",
+      "topic": "International Current Affairs",
+      "subtopic": "International Current Affairs",
       "pdfSubtopic": "International Days & Themes 2024",
       "question": {
         "en": "What is the theme of ‘International Day of Education 2024’ ?",
@@ -8434,7 +8434,7 @@
       "createdAt": "2026-11-17T11:52:35.419Z",
       "classificationStatus": "SUGGESTED_REVIEW",
       "secondaryTags": [],
-      "classificationConfidence": 90,
+      "classificationConfidence": 92,
       "classificationTier": "REVIEW",
       "classificationReasoning": "Matched dated current affairs / recent policy event",
       "provenance": {
@@ -10224,9 +10224,9 @@
       "subject": "Current Affairs",
       "subjectId": "current-affairs",
       "categoryId": "gk",
-      "topicId": "national-affairs",
-      "topic": "National Current Affairs",
-      "subtopic": "National Current Affairs",
+      "topicId": "international-affairs",
+      "topic": "International Current Affairs",
+      "subtopic": "International Current Affairs",
       "pdfSubtopic": "Indira Gandhi Peace Prize 2023",
       "question": {
         "en": "Consider the following statements about the Indira Gandhi Prize for Peace, Disarmament and Development for 2023 :\nI. Daniel Barenboim was announced as winner of the Indira Gandhi Prize 2023 for his efforts to solve economic crisis and his contribution in the development of Sri Lanka.\nII. Ali Abu Awwad was announced as winner of the Indira Gandhi Prize 2023 for his efforts towards a non-violent resolution of the Israel-Palestine conflict.\nIII. The International Jury of the Indira Gandhi Prize for Peace, Disarmament and Development for 2023 was chaired by former Chief Justice of India, R.M. Lodha.\nWhich among the above given statements are incorrect ?",
@@ -10263,7 +10263,7 @@
       "createdAt": "2026-11-17T11:52:35.419Z",
       "classificationStatus": "SUGGESTED_REVIEW",
       "secondaryTags": [],
-      "classificationConfidence": 90,
+      "classificationConfidence": 92,
       "classificationTier": "REVIEW",
       "classificationReasoning": "Matched dated current affairs / recent policy event",
       "provenance": {
@@ -10792,8 +10792,8 @@
       "subject": "Reasoning",
       "subjectId": "reasoning",
       "categoryId": "reasoning",
-      "topicId": "alphabet-series",
-      "topic": "Alphabet Series",
+      "topicId": "series-coding-decoding",
+      "topic": "Series, Coding-Decoding & Operations",
       "subtopic": "Alphanumeric Symbol Series",
       "pdfSubtopic": "Alphanumeric Symbol Series",
       "question": {
@@ -10948,11 +10948,11 @@
           "reason": "Matched quantitative problem/mathematical expression"
         }
       ],
-      "classificationStatus": "SUGGESTED_REVIEW",
+      "classificationStatus": "MANUAL_REVIEW",
       "secondaryTags": [],
-      "classificationConfidence": 88,
-      "classificationTier": "REVIEW",
-      "classificationReasoning": "Matched quantitative problem/mathematical expression",
+      "classificationConfidence": 76,
+      "classificationTier": "MANUAL_REVIEW",
+      "classificationReasoning": "APPSC Mental Ability section fallback (ambiguous stem)",
       "provenance": {
         "originExamId": "appsc-group-2",
         "originExamName": "APPSC Group-2 Prelims (2024)",
@@ -10980,7 +10980,17 @@
         "ssc-chsl-tier2",
         "ssc-mts-cbe"
       ],
-      "qualityFlags": []
+      "qualityFlags": [
+        "LOW_CONFIDENCE_CLASSIFICATION"
+      ],
+      "suggestedClassification": {
+        "subject": "Reasoning",
+        "subjectId": "reasoning",
+        "topicId": "series-coding-decoding",
+        "subtopic": "Mental Ability & Logic",
+        "confidence": 76,
+        "reason": "APPSC Mental Ability section fallback (ambiguous stem)"
+      }
     },
     {
       "id": "appsc-group2-2024-prelims-q123",
@@ -11101,8 +11111,8 @@
       "subject": "Reasoning",
       "subjectId": "reasoning",
       "categoryId": "reasoning",
-      "topicId": "puzzles",
-      "topic": "Puzzles",
+      "topicId": "puzzles-seating",
+      "topic": "Puzzles & Seating Arrangement",
       "subtopic": "Team Selection & Constraint Puzzle",
       "pdfSubtopic": "Team Selection & Constraint Puzzle",
       "question": {
@@ -11166,17 +11176,7 @@
       },
       "originalOrder": 124,
       "eligibleExams": [
-        "appsc-group2-prelims",
-        "rrb-ntpc-ug-cbt1",
-        "rrb-ntpc-ug-cbt2",
-        "rrb-ntpc-grad-cbt1",
-        "rrb-ntpc-grad-cbt2",
-        "rrb-group-d-cbt",
-        "ssc-cgl-tier1",
-        "ssc-cgl-tier2",
-        "ssc-chsl-tier1",
-        "ssc-chsl-tier2",
-        "ssc-mts-cbe"
+        "appsc-group2-prelims"
       ],
       "qualityFlags": [
         "LOW_CONFIDENCE_CLASSIFICATION"
@@ -11201,8 +11201,8 @@
       "subject": "Reasoning",
       "subjectId": "reasoning",
       "categoryId": "reasoning",
-      "topicId": "puzzles",
-      "topic": "Puzzles",
+      "topicId": "puzzles-seating",
+      "topic": "Puzzles & Seating Arrangement",
       "subtopic": "Team Selection & Constraint Puzzle",
       "pdfSubtopic": "Team Selection & Constraint Puzzle",
       "question": {
@@ -11266,17 +11266,7 @@
       },
       "originalOrder": 125,
       "eligibleExams": [
-        "appsc-group2-prelims",
-        "rrb-ntpc-ug-cbt1",
-        "rrb-ntpc-ug-cbt2",
-        "rrb-ntpc-grad-cbt1",
-        "rrb-ntpc-grad-cbt2",
-        "rrb-group-d-cbt",
-        "ssc-cgl-tier1",
-        "ssc-cgl-tier2",
-        "ssc-chsl-tier1",
-        "ssc-chsl-tier2",
-        "ssc-mts-cbe"
+        "appsc-group2-prelims"
       ],
       "qualityFlags": [
         "LOW_CONFIDENCE_CLASSIFICATION"
@@ -11301,8 +11291,8 @@
       "subject": "Reasoning",
       "subjectId": "reasoning",
       "categoryId": "reasoning",
-      "topicId": "direction-sense",
-      "topic": "Direction Sense",
+      "topicId": "blood-relations-directions",
+      "topic": "Blood Relations & Direction Sense",
       "subtopic": "Coded Direction Sense & Pythagoras",
       "pdfSubtopic": "Coded Direction Sense & Pythagoras",
       "question": {
@@ -11401,8 +11391,8 @@
       "subject": "Reasoning",
       "subjectId": "reasoning",
       "categoryId": "reasoning",
-      "topicId": "puzzles",
-      "topic": "Puzzles",
+      "topicId": "puzzles-seating",
+      "topic": "Puzzles & Seating Arrangement",
       "subtopic": "Calendar & Leap Year Cycle",
       "pdfSubtopic": "Calendar & Leap Year Cycle",
       "question": {
@@ -11681,8 +11671,8 @@
       "subject": "Reasoning",
       "subjectId": "reasoning",
       "categoryId": "reasoning",
-      "topicId": "puzzles",
-      "topic": "Puzzles",
+      "topicId": "puzzles-seating",
+      "topic": "Puzzles & Seating Arrangement",
       "subtopic": "Time Zone & Clock Reasoning",
       "pdfSubtopic": "Time Zone & Clock Reasoning",
       "question": {
@@ -12131,8 +12121,8 @@
       "subject": "Reasoning",
       "subjectId": "reasoning",
       "categoryId": "reasoning",
-      "topicId": "direction-sense",
-      "topic": "Direction Sense",
+      "topicId": "blood-relations-directions",
+      "topic": "Blood Relations & Direction Sense",
       "subtopic": "Coordinate Path & Relative Direction",
       "pdfSubtopic": "Coordinate Path & Relative Direction",
       "question": {
@@ -12321,9 +12311,9 @@
       "subject": "Quantitative Aptitude",
       "subjectId": "quantitative-aptitude",
       "categoryId": "quant",
-      "topicId": "percentage",
-      "topic": "Percentage",
-      "subtopic": "Income, Expenditure & Savings",
+      "topicId": "percentage-profit-loss",
+      "topic": "Percentage, Profit & Loss & Interest",
+      "subtopic": "Percentage",
       "pdfSubtopic": "Income, Expenditure & Savings",
       "question": {
         "en": "Suneetha is working as a Deputy Collector and gets a monthly salary of ₹ 74,000. She used to spend it on three heads : i.e., Personal and family expenses (P), Medical (M) and Charity (C) and rest were her savings. P was 70% of her salary, M was 20% of P and C was 15% of M. When she gets a salary hike, her salary is 60% higher than in the past. She maintained the same percentage of P, but M became 25% of P and C became 20% of M. The difference between the two savings is :",
@@ -12358,7 +12348,7 @@
       "paperUrl": "/assets/aistudio/APPSC-Group-II-Preliminary-Exam-Official-Paper-Held-On_-25-Feb-2024_3a12a02d.pdf",
       "paperFileName": "APPSC-Group-II-Preliminary-Exam-Official-Paper-Held-On_-25-Feb-2024.pdf",
       "createdAt": "2026-11-17T11:52:35.419Z",
-      "classificationStatus": "MANUAL_REVIEW",
+      "classificationStatus": "AUTO_VERIFIED",
       "suggestedClassification": {
         "subject": "Reasoning",
         "subjectId": "reasoning",
@@ -12368,9 +12358,9 @@
         "reason": "APPSC Mental Ability section fallback (ambiguous stem)"
       },
       "secondaryTags": [],
-      "classificationConfidence": 76,
-      "classificationTier": "MANUAL_REVIEW",
-      "classificationReasoning": "APPSC Mental Ability section fallback (ambiguous stem)",
+      "classificationConfidence": 96,
+      "classificationTier": "HIGH",
+      "classificationReasoning": "Matched quantitative problem/mathematical expression",
       "provenance": {
         "originExamId": "appsc-group-2",
         "originExamName": "APPSC Group-2 Prelims (2024)",
@@ -12398,9 +12388,7 @@
         "ssc-chsl-tier2",
         "ssc-mts-cbe"
       ],
-      "qualityFlags": [
-        "LOW_CONFIDENCE_CLASSIFICATION"
-      ]
+      "qualityFlags": []
     },
     {
       "id": "appsc-group2-2024-prelims-q138",
@@ -12548,11 +12536,11 @@
       "paperUrl": "/assets/aistudio/APPSC-Group-II-Preliminary-Exam-Official-Paper-Held-On_-25-Feb-2024_3a12a02d.pdf",
       "paperFileName": "APPSC-Group-II-Preliminary-Exam-Official-Paper-Held-On_-25-Feb-2024.pdf",
       "createdAt": "2026-11-17T11:52:35.419Z",
-      "classificationStatus": "SUGGESTED_REVIEW",
+      "classificationStatus": "MANUAL_REVIEW",
       "secondaryTags": [],
-      "classificationConfidence": 88,
-      "classificationTier": "REVIEW",
-      "classificationReasoning": "Matched quantitative problem/mathematical expression",
+      "classificationConfidence": 76,
+      "classificationTier": "MANUAL_REVIEW",
+      "classificationReasoning": "APPSC Mental Ability section fallback (ambiguous stem)",
       "provenance": {
         "originExamId": "appsc-group-2",
         "originExamName": "APPSC Group-2 Prelims (2024)",
@@ -12580,7 +12568,17 @@
         "ssc-chsl-tier2",
         "ssc-mts-cbe"
       ],
-      "qualityFlags": []
+      "qualityFlags": [
+        "LOW_CONFIDENCE_CLASSIFICATION"
+      ],
+      "suggestedClassification": {
+        "subject": "Reasoning",
+        "subjectId": "reasoning",
+        "topicId": "series-coding-decoding",
+        "subtopic": "Mental Ability & Logic",
+        "confidence": 76,
+        "reason": "APPSC Mental Ability section fallback (ambiguous stem)"
+      }
     },
     {
       "id": "appsc-group2-2024-prelims-q140",
@@ -12598,12 +12596,12 @@
       "questionNumber": 140,
       "sectionNumber": 5,
       "sectionName": "Mental Ability",
-      "subject": "Reasoning",
-      "subjectId": "reasoning",
-      "categoryId": "reasoning",
-      "topicId": "puzzles",
-      "topic": "Puzzles",
-      "subtopic": "Visual Grid & Word-Country Puzzle",
+      "subject": "General Knowledge",
+      "subjectId": "general-knowledge",
+      "categoryId": "gk",
+      "topicId": "geography",
+      "topic": "Geography",
+      "subtopic": "Geography",
       "pdfSubtopic": "Visual Grid & Word-Country Puzzle",
       "question": {
         "en": "Arun finds the letters to be placed in the place of ‘?’ and ‘!’ in the figure given and by combining and arranging those four letters in the figure given, he finds the name of a country. The Capital city of that country is :",
@@ -12639,7 +12637,7 @@
       "paperFileName": "APPSC-Group-II-Preliminary-Exam-Official-Paper-Held-On_-25-Feb-2024.pdf",
       "createdAt": "2026-11-17T11:52:35.419Z",
       "imageUrl": "/assets/appsc-2024/q140-diagram.svg",
-      "classificationStatus": "MANUAL_REVIEW",
+      "classificationStatus": "AUTO_VERIFIED",
       "suggestedClassification": {
         "subject": "Reasoning",
         "subjectId": "reasoning",
@@ -12649,9 +12647,9 @@
         "reason": "APPSC Mental Ability section fallback (ambiguous stem)"
       },
       "secondaryTags": [],
-      "classificationConfidence": 76,
-      "classificationTier": "MANUAL_REVIEW",
-      "classificationReasoning": "APPSC Mental Ability section fallback (ambiguous stem)",
+      "classificationConfidence": 95,
+      "classificationTier": "HIGH",
+      "classificationReasoning": "Matched General Knowledge (geography) concept",
       "provenance": {
         "originExamId": "appsc-group-2",
         "originExamName": "APPSC Group-2 Prelims (2024)",
@@ -12679,8 +12677,25 @@
         "ssc-chsl-tier2",
         "ssc-mts-cbe"
       ],
-      "qualityFlags": [
-        "LOW_CONFIDENCE_CLASSIFICATION"
+      "qualityFlags": [],
+      "classificationHistory": [
+        {
+          "at": "2026-12-14T12:34:06.598Z",
+          "from": {
+            "subject": "Reasoning",
+            "subjectId": "reasoning",
+            "topicId": "puzzles",
+            "subtopic": "Visual Grid & Word-Country Puzzle"
+          },
+          "to": {
+            "subject": "General Knowledge",
+            "subjectId": "general-knowledge",
+            "topicId": "geography",
+            "subtopic": "Geography"
+          },
+          "confidence": 95,
+          "reason": "Matched General Knowledge (geography) concept"
+        }
       ]
     },
     {
@@ -12938,11 +12953,11 @@
           "reason": "Matched quantitative problem/mathematical expression"
         }
       ],
-      "classificationStatus": "SUGGESTED_REVIEW",
+      "classificationStatus": "MANUAL_REVIEW",
       "secondaryTags": [],
-      "classificationConfidence": 88,
-      "classificationTier": "REVIEW",
-      "classificationReasoning": "Matched quantitative problem/mathematical expression",
+      "classificationConfidence": 76,
+      "classificationTier": "MANUAL_REVIEW",
+      "classificationReasoning": "APPSC Mental Ability section fallback (ambiguous stem)",
       "provenance": {
         "originExamId": "appsc-group-2",
         "originExamName": "APPSC Group-2 Prelims (2024)",
@@ -12970,7 +12985,17 @@
         "ssc-chsl-tier2",
         "ssc-mts-cbe"
       ],
-      "qualityFlags": []
+      "qualityFlags": [
+        "LOW_CONFIDENCE_CLASSIFICATION"
+      ],
+      "suggestedClassification": {
+        "subject": "Reasoning",
+        "subjectId": "reasoning",
+        "topicId": "series-coding-decoding",
+        "subtopic": "Mental Ability & Logic",
+        "confidence": 76,
+        "reason": "APPSC Mental Ability section fallback (ambiguous stem)"
+      }
     },
     {
       "id": "appsc-group2-2024-prelims-q144",
@@ -12991,9 +13016,9 @@
       "subject": "Quantitative Aptitude",
       "subjectId": "quantitative-aptitude",
       "categoryId": "quant",
-      "topicId": "algebra-trigonometry",
-      "topic": "Algebra & Trigonometry",
-      "subtopic": "Trigonometry & Heights/Distances",
+      "topicId": "percentage-profit-loss",
+      "topic": "Percentage, Profit & Loss & Interest",
+      "subtopic": "Profit, Loss & Discount",
       "pdfSubtopic": "Cost Price, Markup & Overall Loss",
       "question": {
         "en": "Priyanka brought 20 plates and 12 teacups. She marked up the plates by 15% on the cost price of each and the teacups by ₹ 20 on the cost price of each. She sold 75% of the plates and 8 teacups and made a profit of ₹ 385. If the cost of a teacup is 60% the cost of a plate and she got no returns on unsold items, what was her overall profit or loss ?",
@@ -13171,8 +13196,8 @@
       "subject": "Reasoning",
       "subjectId": "reasoning",
       "categoryId": "reasoning",
-      "topicId": "non-verbal",
-      "topic": "Non-Verbal Reasoning",
+      "topicId": "non-verbal-reasoning",
+      "topic": "Non-Verbal & Visual Reasoning",
       "subtopic": "Counting Geometric Figures",
       "pdfSubtopic": "Counting Geometric Figures",
       "question": {
@@ -13272,8 +13297,8 @@
       "subject": "Reasoning",
       "subjectId": "reasoning",
       "categoryId": "reasoning",
-      "topicId": "non-verbal",
-      "topic": "Non-Verbal Reasoning",
+      "topicId": "non-verbal-reasoning",
+      "topic": "Non-Verbal & Visual Reasoning",
       "subtopic": "Embedded Figure Identification",
       "pdfSubtopic": "Embedded Figure Identification",
       "question": {
@@ -13464,8 +13489,8 @@
       "subject": "Reasoning",
       "subjectId": "reasoning",
       "categoryId": "reasoning",
-      "topicId": "syllogism",
-      "topic": "Syllogism",
+      "topicId": "syllogism-conclusions",
+      "topic": "Syllogism, Venn Diagrams & Logic",
       "subtopic": "Statement & Conclusions",
       "pdfSubtopic": "Statement & Conclusions",
       "question": {
@@ -13561,12 +13586,12 @@
       "questionNumber": 150,
       "sectionNumber": 5,
       "sectionName": "Mental Ability",
-      "subject": "Reasoning",
-      "subjectId": "reasoning",
-      "categoryId": "reasoning",
-      "topicId": "syllogism",
-      "topic": "Syllogism",
-      "subtopic": "Statement & Assumptions",
+      "subject": "General Knowledge",
+      "subjectId": "general-knowledge",
+      "categoryId": "gk",
+      "topicId": "environment-ecology",
+      "topic": "Environment & Ecology",
+      "subtopic": "Environment & Ecology",
       "pdfSubtopic": "Statement & Assumptions",
       "question": {
         "en": "Statement : The civic authority has decided that all the factories located inside the city limits be shifted outside to reduce the level of environmental pollution in the city.\nAssumption I : The pollution level in the city in future may reduce after these factories are shifted outside the city limits.\nAssumption II : Enough usable land is available outside the city limit for these factories.\nAssumption III : Many of these factories may shift to some other smaller towns to remain profitable.",
@@ -13601,7 +13626,7 @@
       "paperUrl": "/assets/aistudio/APPSC-Group-II-Preliminary-Exam-Official-Paper-Held-On_-25-Feb-2024_3a12a02d.pdf",
       "paperFileName": "APPSC-Group-II-Preliminary-Exam-Official-Paper-Held-On_-25-Feb-2024.pdf",
       "createdAt": "2026-11-17T11:52:35.419Z",
-      "classificationStatus": "MANUAL_REVIEW",
+      "classificationStatus": "AUTO_VERIFIED",
       "suggestedClassification": {
         "subject": "Reasoning",
         "subjectId": "reasoning",
@@ -13611,9 +13636,9 @@
         "reason": "APPSC Mental Ability section fallback (ambiguous stem)"
       },
       "secondaryTags": [],
-      "classificationConfidence": 76,
-      "classificationTier": "MANUAL_REVIEW",
-      "classificationReasoning": "APPSC Mental Ability section fallback (ambiguous stem)",
+      "classificationConfidence": 95,
+      "classificationTier": "HIGH",
+      "classificationReasoning": "Matched General Knowledge (environment-ecology) concept",
       "provenance": {
         "originExamId": "appsc-group-2",
         "originExamName": "APPSC Group-2 Prelims (2024)",
@@ -13641,11 +13666,28 @@
         "ssc-chsl-tier2",
         "ssc-mts-cbe"
       ],
-      "qualityFlags": [
-        "LOW_CONFIDENCE_CLASSIFICATION"
+      "qualityFlags": [],
+      "classificationHistory": [
+        {
+          "at": "2026-12-14T12:34:06.600Z",
+          "from": {
+            "subject": "Reasoning",
+            "subjectId": "reasoning",
+            "topicId": "syllogism",
+            "subtopic": "Statement & Assumptions"
+          },
+          "to": {
+            "subject": "General Knowledge",
+            "subjectId": "general-knowledge",
+            "topicId": "environment-ecology",
+            "subtopic": "Environment & Ecology"
+          },
+          "confidence": 95,
+          "reason": "Matched General Knowledge (environment-ecology) concept"
+        }
       ]
     }
   ],
   "taxonomyVersion": "2.0.0",
-  "normalizedAt": "2026-11-21T09:03:45.265Z"
+  "normalizedAt": "2026-12-14T12:38:16.568Z"
 }

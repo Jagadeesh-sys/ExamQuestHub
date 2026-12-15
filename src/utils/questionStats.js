@@ -6,10 +6,11 @@
 import { classifyQuestion, SUBJECT_TOPIC_TAXONOMY } from '../constants/mockTaxonomy.js';
 import { FULL_MOCK_SERIES, SECTIONAL_TESTS, SUBJECT_MOCK_TESTS } from '../data/fullMockSeriesData.js';
 import { MOCK_TESTS_METADATA } from '../data/mockTestsMetadata.js';
+import { isPlayableQuestion } from '../services/questionSelectionEngine.js';
 import { safeJsonParse } from './security.js';
 
-export const MOCK_STATS_STORAGE_KEY = 'eqh_db_mock_stats_v10';
-export const MOCK_STATS_VERSION = 10;
+export const MOCK_STATS_STORAGE_KEY = 'eqh_db_mock_stats_v11';
+export const MOCK_STATS_VERSION = 11;
 
 export const TOTAL_TOPIC_UNITS = Object.values(SUBJECT_TOPIC_TAXONOMY || {}).reduce(
   (acc, sub) => acc + (Array.isArray(sub?.topics) ? sub.topics.length : 0),
@@ -119,7 +120,7 @@ export function computeUnifiedStats(questions = [], shifts = [], options = {}) {
   let otherUploaded = 0;
 
   const subjectCounts = {
-    all: list.length,
+    all: 0,
     'general-knowledge': 0,
     'current-affairs': 0,
     'quantitative-aptitude': 0,
@@ -223,8 +224,11 @@ export function computeUnifiedStats(questions = [], shifts = [], options = {}) {
       otherUploaded++;
     }
 
+    if (!isPlayableQuestion(q)) continue;
+
     const c = classifyQuestion(q);
     const sid = subjectCounts[c.subjectId] !== undefined ? c.subjectId : 'general-knowledge';
+    subjectCounts.all++;
     subjectCounts[sid]++;
 
     const displaySub = getDisplaySubjectName(sid);

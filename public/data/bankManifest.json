@@ -1,101 +1,90 @@
 {
   "version": 2,
-  "generatedAt": "2026-11-21T09:03:43.505Z",
+  "generatedAt": "2026-12-14T12:38:13.527Z",
   "stats": {
-    "totalQuestions": 19858,
+    "totalQuestions": 18900,
     "rawPaperTotal": 21546,
-    "verifiedQuestions": 19858,
+    "verifiedQuestions": 18900,
     "importantQuestions": 0,
     "totalShifts": 214,
     "totalSubtopics": 43,
-    "totalMockTests": 314,
-    "underGraduate": 5332,
-    "graduate": 6588,
-    "graduate2024": 4368,
-    "graduate2026": 2220,
-    "groupD2025": 4798,
-    "sscCgl": 2199,
-    "sscCgl2020": 2099,
+    "totalMockTests": 316,
+    "underGraduate": 5310,
+    "graduate": 6553,
+    "graduate2024": 4341,
+    "graduate2026": 2212,
+    "groupD2025": 4584,
+    "sscCgl": 1512,
+    "sscCgl2020": 1412,
     "sscCgl2026": 100,
     "appscGroup2": 446,
     "appsc2024Prelims": 146,
     "currentAffairsBankQuestions": 495,
     "subjectCounts": {
-      "all": 19858,
-      "quantitative-aptitude": 4699,
-      "reasoning": 5035,
-      "current-affairs": 2775,
-      "general-knowledge": 5280,
-      "general-science": 1377,
-      "computer-science": 142,
+      "all": 18900,
+      "quantitative-aptitude": 3682,
+      "reasoning": 5339,
+      "current-affairs": 2722,
+      "general-knowledge": 4939,
+      "computer-science": 253,
+      "general-science": 1415,
       "english-language": 550
     },
     "topicCounts": {
-      "quantitative-aptitude::ratio-proportion-mixtures": 513,
-      "quantitative-aptitude::number-system": 2093,
-      "quantitative-aptitude::percentage-profit-loss": 995,
-      "quantitative-aptitude::data-interpretation": 111,
-      "quantitative-aptitude::mensuration-geometry": 360,
-      "quantitative-aptitude::algebra-trigonometry": 368,
-      "reasoning::series-coding-decoding": 3443,
-      "reasoning::syllogism-conclusions": 658,
-      "reasoning::puzzles-seating": 329,
-      "reasoning::analogies-classification": 112,
-      "reasoning::blood-relations-directions": 477,
-      "current-affairs::national-affairs": 2117,
-      "general-knowledge::static-gk": 3825,
-      "general-knowledge::indian-history": 329,
-      "general-knowledge::indian-polity": 552,
-      "general-knowledge::geography": 274,
-      "current-affairs::economy-banking-ca": 122,
-      "general-science::chemistry": 148,
-      "computer-science::computer-fundamentals": 68,
-      "general-science::physics": 1102,
-      "current-affairs::defence-summits-ca": 132,
-      "general-knowledge::indian-economy": 169,
-      "quantitative-aptitude::time-speed-distance-work": 253,
-      "current-affairs::science-tech-ca": 86,
-      "current-affairs::sports-awards-ca": 193,
-      "general-knowledge::government-schemes": 95,
-      "general-knowledge::environment-ecology": 25,
-      "current-affairs::international-affairs": 125,
-      "computer-science::digital-logic": 10,
-      "general-science::biology": 126,
-      "computer-science::operating-systems": 54,
+      "quantitative-aptitude::ratio-proportion-mixtures": 518,
+      "quantitative-aptitude::number-system": 903,
+      "quantitative-aptitude::percentage-profit-loss": 1163,
+      "quantitative-aptitude::data-interpretation": 201,
+      "quantitative-aptitude::mensuration-geometry": 424,
+      "quantitative-aptitude::time-speed-distance-work": 398,
+      "reasoning::analogies-classification": 1065,
+      "reasoning::series-coding-decoding": 2401,
+      "reasoning::syllogism-conclusions": 747,
+      "reasoning::puzzles-seating": 741,
+      "current-affairs::national-affairs": 1501,
+      "general-knowledge::indian-economy": 220,
+      "general-knowledge::geography": 403,
+      "general-knowledge::indian-history": 395,
+      "general-knowledge::static-gk": 3131,
+      "current-affairs::sports-awards-ca": 385,
+      "computer-science::computer-fundamentals": 167,
+      "general-knowledge::indian-polity": 629,
+      "current-affairs::economy-banking-ca": 177,
+      "general-science::chemistry": 333,
+      "reasoning::blood-relations-directions": 378,
+      "current-affairs::defence-summits-ca": 176,
+      "current-affairs::science-tech-ca": 166,
+      "general-science::physics": 760,
+      "general-science::biology": 322,
+      "current-affairs::international-affairs": 317,
+      "general-knowledge::government-schemes": 113,
+      "quantitative-aptitude::algebra-trigonometry": 75,
+      "general-knowledge::environment-ecology": 48,
+      "computer-science::digital-logic": 13,
+      "computer-science::operating-systems": 64,
       "computer-science::computer-networks": 4,
-      "computer-science::data-structures-algorithms": 2,
-      "reasoning::non-verbal-reasoning": 4,
-      "general-knowledge::economy-banking-ca": 4,
-      "general-knowledge::number-system": 2,
-      "quantitative-aptitude::static-gk": 4,
-      "general-knowledge::national-affairs": 5,
-      "quantitative-aptitude::national-affairs": 1,
-      "general-science::static-gk": 1,
-      "computer-science::programming-oop": 2,
+      "computer-science::data-structures-algorithms": 3,
+      "reasoning::non-verbal-reasoning": 7,
+      "computer-science::programming-oop": 1,
       "english-language::grammar-error-spotting": 179,
       "english-language::idioms-phrases": 45,
       "english-language::vocabulary": 90,
       "english-language::one-word-substitution": 87,
       "english-language::sentence-rearrangement": 42,
       "english-language::reading-comprehension": 107,
-      "computer-science::software-engineering": 2,
-      "reasoning::alphabet-series": 1,
-      "reasoning::puzzles": 5,
-      "reasoning::direction-sense": 2,
-      "quantitative-aptitude::percentage": 1,
-      "reasoning::non-verbal": 2,
-      "reasoning::syllogism": 2
+      "computer-science::software-engineering": 1
     }
   },
   "confidenceTiers": {
-    "HIGH": 12971,
-    "REVIEW": 6820,
-    "MANUAL_REVIEW": 67
+    "HIGH": 13023,
+    "REVIEW": 5860,
+    "MANUAL_REVIEW": 17
   },
   "qualityFlagsBreakdown": {
     "EMPTY_QUESTION_TEXT": 651,
-    "LOW_CONFIDENCE_CLASSIFICATION": 945,
+    "LOW_CONFIDENCE_CLASSIFICATION": 1853,
     "MISSING_OPTIONS": 542,
+    "PLACEHOLDER_OR_STUB_TEXT": 912,
     "DUPLICATE_QUESTION": 5,
     "MISSING_IMAGE_ASSET": 163,
     "DUPLICATE_OPTIONS": 13,
@@ -105,39 +94,39 @@
     {
       "fileName": "rrbNtpcUg2024Full.json",
       "totalRecords": 5700,
-      "reclassified": 883,
-      "manualReviewQueue": 381,
+      "reclassified": 9,
+      "manualReviewQueue": 388,
       "duplicatesFlagged": 2,
-      "incompleteFlagged": 381
+      "incompleteFlagged": 388
     },
     {
       "fileName": "rrbNtpcGraduate2024Full.json",
       "totalRecords": 4700,
-      "reclassified": 1750,
-      "manualReviewQueue": 363,
+      "reclassified": 34,
+      "manualReviewQueue": 362,
       "duplicatesFlagged": 0,
-      "incompleteFlagged": 357
+      "incompleteFlagged": 359
     },
     {
       "fileName": "rrbNtpcGraduate2025Full.json",
       "totalRecords": 2400,
-      "reclassified": 854,
+      "reclassified": 2,
       "manualReviewQueue": 188,
       "duplicatesFlagged": 0,
-      "incompleteFlagged": 186
+      "incompleteFlagged": 188
     },
     {
       "fileName": "sscCgl2020Full.json",
       "totalRecords": 2100,
-      "reclassified": 124,
-      "manualReviewQueue": 0,
+      "reclassified": 0,
+      "manualReviewQueue": 687,
       "duplicatesFlagged": 1,
-      "incompleteFlagged": 0
+      "incompleteFlagged": 687
     },
     {
       "fileName": "sscCgl2026Full.json",
       "totalRecords": 1400,
-      "reclassified": 70,
+      "reclassified": 0,
       "manualReviewQueue": 0,
       "duplicatesFlagged": 1300,
       "incompleteFlagged": 0
@@ -145,15 +134,15 @@
     {
       "fileName": "rrbGroupD2025Full.json",
       "totalRecords": 4800,
-      "reclassified": 54,
-      "manualReviewQueue": 0,
+      "reclassified": 6,
+      "manualReviewQueue": 214,
       "duplicatesFlagged": 2,
-      "incompleteFlagged": 0
+      "incompleteFlagged": 214
     },
     {
       "fileName": "appscGroup2Prelims2024Full.json",
       "totalRecords": 146,
-      "reclassified": 19,
+      "reclassified": 0,
       "manualReviewQueue": 13,
       "duplicatesFlagged": 0,
       "incompleteFlagged": 0
@@ -169,8 +158,8 @@
     {
       "fileName": "appscGroup2Paper22025Full.json",
       "totalRecords": 150,
-      "reclassified": 3,
-      "manualReviewQueue": 0,
+      "reclassified": 0,
+      "manualReviewQueue": 1,
       "duplicatesFlagged": 0,
       "incompleteFlagged": 0
     }
@@ -186,13 +175,14 @@
       "examDate": "07 Aug 2025",
       "shiftNumber": 1,
       "totalQuestions": 100,
-      "flaggedCount": 6,
-      "manualReviewCount": 6,
+      "flaggedCount": 7,
+      "manualReviewCount": 7,
       "subjectDistribution": {
         "quantitative-aptitude": 30,
         "reasoning": 30,
         "current-affairs": 9,
-        "general-knowledge": 30,
+        "general-knowledge": 29,
+        "computer-science": 1,
         "general-science": 1
       }
     },
@@ -212,9 +202,9 @@
         "quantitative-aptitude": 30,
         "reasoning": 30,
         "current-affairs": 12,
-        "general-knowledge": 26,
+        "general-knowledge": 25,
         "computer-science": 1,
-        "general-science": 1
+        "general-science": 2
       }
     },
     {
@@ -233,7 +223,9 @@
         "quantitative-aptitude": 31,
         "reasoning": 30,
         "general-knowledge": 26,
-        "current-affairs": 13
+        "current-affairs": 11,
+        "computer-science": 1,
+        "general-science": 1
       }
     },
     {
@@ -249,10 +241,10 @@
       "flaggedCount": 9,
       "manualReviewCount": 9,
       "subjectDistribution": {
-        "quantitative-aptitude": 32,
+        "quantitative-aptitude": 31,
         "reasoning": 30,
         "general-knowledge": 25,
-        "current-affairs": 12,
+        "current-affairs": 13,
         "general-science": 1
       }
     },
@@ -289,12 +281,12 @@
       "flaggedCount": 8,
       "manualReviewCount": 8,
       "subjectDistribution": {
-        "quantitative-aptitude": 31,
+        "quantitative-aptitude": 30,
         "reasoning": 30,
-        "current-affairs": 11,
-        "general-knowledge": 26,
-        "computer-science": 1,
-        "general-science": 1
+        "current-affairs": 12,
+        "general-knowledge": 24,
+        "general-science": 3,
+        "computer-science": 1
       }
     },
     {
@@ -313,7 +305,8 @@
         "quantitative-aptitude": 30,
         "reasoning": 30,
         "general-knowledge": 28,
-        "current-affairs": 12
+        "current-affairs": 11,
+        "general-science": 1
       }
     },
     {
@@ -348,10 +341,10 @@
       "flaggedCount": 6,
       "manualReviewCount": 6,
       "subjectDistribution": {
-        "quantitative-aptitude": 32,
+        "quantitative-aptitude": 31,
         "reasoning": 30,
         "general-knowledge": 27,
-        "current-affairs": 11
+        "current-affairs": 12
       }
     },
     {
@@ -369,8 +362,8 @@
       "subjectDistribution": {
         "quantitative-aptitude": 31,
         "reasoning": 30,
-        "general-knowledge": 29,
-        "current-affairs": 10
+        "general-knowledge": 28,
+        "current-affairs": 11
       }
     },
     {
@@ -388,8 +381,8 @@
       "subjectDistribution": {
         "quantitative-aptitude": 30,
         "reasoning": 30,
-        "general-knowledge": 26,
-        "current-affairs": 13,
+        "general-knowledge": 28,
+        "current-affairs": 11,
         "general-science": 1
       }
     },
@@ -409,7 +402,8 @@
         "quantitative-aptitude": 30,
         "reasoning": 30,
         "general-knowledge": 28,
-        "current-affairs": 12
+        "current-affairs": 11,
+        "general-science": 1
       }
     },
     {
@@ -422,8 +416,8 @@
       "examDate": "13 Aug 2025",
       "shiftNumber": 13,
       "totalQuestions": 100,
-      "flaggedCount": 5,
-      "manualReviewCount": 5,
+      "flaggedCount": 6,
+      "manualReviewCount": 6,
       "subjectDistribution": {
         "quantitative-aptitude": 30,
         "reasoning": 30,
@@ -441,8 +435,8 @@
       "examDate": "13 Aug 2025",
       "shiftNumber": 14,
       "totalQuestions": 100,
-      "flaggedCount": 4,
-      "manualReviewCount": 4,
+      "flaggedCount": 5,
+      "manualReviewCount": 5,
       "subjectDistribution": {
         "quantitative-aptitude": 31,
         "reasoning": 30,
@@ -465,8 +459,8 @@
       "subjectDistribution": {
         "quantitative-aptitude": 30,
         "reasoning": 30,
-        "current-affairs": 15,
-        "general-knowledge": 24,
+        "current-affairs": 13,
+        "general-knowledge": 26,
         "general-science": 1
       }
     },
@@ -486,8 +480,9 @@
         "quantitative-aptitude": 30,
         "reasoning": 30,
         "general-knowledge": 28,
-        "current-affairs": 10,
-        "general-science": 2
+        "current-affairs": 8,
+        "general-science": 3,
+        "computer-science": 1
       }
     },
     {
@@ -503,11 +498,11 @@
       "flaggedCount": 4,
       "manualReviewCount": 4,
       "subjectDistribution": {
-        "quantitative-aptitude": 31,
+        "quantitative-aptitude": 30,
         "reasoning": 30,
-        "current-affairs": 11,
+        "current-affairs": 10,
         "computer-science": 2,
-        "general-knowledge": 25,
+        "general-knowledge": 27,
         "general-science": 1
       }
     },
@@ -524,10 +519,10 @@
       "flaggedCount": 7,
       "manualReviewCount": 7,
       "subjectDistribution": {
-        "quantitative-aptitude": 31,
+        "quantitative-aptitude": 30,
         "reasoning": 30,
-        "general-knowledge": 28,
-        "current-affairs": 9,
+        "general-knowledge": 31,
+        "current-affairs": 7,
         "computer-science": 1,
         "general-science": 1
       }
@@ -547,8 +542,9 @@
       "subjectDistribution": {
         "quantitative-aptitude": 30,
         "reasoning": 30,
-        "general-knowledge": 29,
+        "general-knowledge": 28,
         "current-affairs": 10,
+        "computer-science": 1,
         "general-science": 1
       }
     },
@@ -583,13 +579,13 @@
       "examDate": "18 Aug 2025",
       "shiftNumber": 21,
       "totalQuestions": 100,
-      "flaggedCount": 6,
-      "manualReviewCount": 6,
+      "flaggedCount": 7,
+      "manualReviewCount": 7,
       "subjectDistribution": {
-        "quantitative-aptitude": 34,
+        "quantitative-aptitude": 30,
         "reasoning": 30,
-        "general-knowledge": 26,
-        "current-affairs": 8,
+        "general-knowledge": 29,
+        "current-affairs": 9,
         "computer-science": 2
       }
     },
@@ -608,8 +604,9 @@
       "subjectDistribution": {
         "quantitative-aptitude": 30,
         "reasoning": 30,
-        "current-affairs": 9,
-        "general-knowledge": 31
+        "current-affairs": 8,
+        "general-knowledge": 31,
+        "computer-science": 1
       }
     },
     {
@@ -625,9 +622,9 @@
       "flaggedCount": 9,
       "manualReviewCount": 9,
       "subjectDistribution": {
-        "quantitative-aptitude": 31,
+        "quantitative-aptitude": 30,
         "reasoning": 30,
-        "current-affairs": 10,
+        "current-affairs": 11,
         "general-knowledge": 27,
         "computer-science": 1,
         "general-science": 1
@@ -646,10 +643,10 @@
       "flaggedCount": 3,
       "manualReviewCount": 3,
       "subjectDistribution": {
-        "quantitative-aptitude": 32,
+        "quantitative-aptitude": 31,
         "reasoning": 30,
         "current-affairs": 11,
-        "general-knowledge": 26,
+        "general-knowledge": 27,
         "computer-science": 1
       }
     },
@@ -666,9 +663,9 @@
       "flaggedCount": 6,
       "manualReviewCount": 6,
       "subjectDistribution": {
-        "quantitative-aptitude": 31,
+        "quantitative-aptitude": 30,
         "reasoning": 30,
-        "general-knowledge": 28,
+        "general-knowledge": 29,
         "current-affairs": 10,
         "general-science": 1
       }
@@ -686,10 +683,11 @@
       "flaggedCount": 6,
       "manualReviewCount": 6,
       "subjectDistribution": {
-        "quantitative-aptitude": 31,
+        "quantitative-aptitude": 30,
         "reasoning": 30,
-        "general-knowledge": 30,
-        "current-affairs": 9
+        "general-knowledge": 29,
+        "current-affairs": 10,
+        "general-science": 1
       }
     },
     {
@@ -708,8 +706,9 @@
         "quantitative-aptitude": 30,
         "reasoning": 30,
         "computer-science": 1,
-        "general-knowledge": 27,
-        "current-affairs": 12
+        "general-knowledge": 26,
+        "current-affairs": 12,
+        "general-science": 1
       }
     },
     {
@@ -765,9 +764,9 @@
       "flaggedCount": 7,
       "manualReviewCount": 7,
       "subjectDistribution": {
-        "quantitative-aptitude": 32,
+        "quantitative-aptitude": 30,
         "reasoning": 30,
-        "current-affairs": 6,
+        "current-affairs": 8,
         "general-knowledge": 31,
         "computer-science": 1
       }
@@ -785,10 +784,11 @@
       "flaggedCount": 7,
       "manualReviewCount": 7,
       "subjectDistribution": {
-        "quantitative-aptitude": 31,
+        "quantitative-aptitude": 30,
         "reasoning": 30,
-        "current-affairs": 11,
-        "general-knowledge": 28
+        "current-affairs": 10,
+        "general-knowledge": 29,
+        "general-science": 1
       }
     },
     {
@@ -841,13 +841,13 @@
       "examDate": "28 Aug 2025",
       "shiftNumber": 34,
       "totalQuestions": 100,
-      "flaggedCount": 6,
-      "manualReviewCount": 5,
+      "flaggedCount": 7,
+      "manualReviewCount": 6,
       "subjectDistribution": {
         "quantitative-aptitude": 30,
         "reasoning": 30,
-        "current-affairs": 9,
-        "general-knowledge": 27,
+        "current-affairs": 10,
+        "general-knowledge": 26,
         "computer-science": 1,
         "general-science": 3
       }
@@ -865,9 +865,9 @@
       "flaggedCount": 4,
       "manualReviewCount": 4,
       "subjectDistribution": {
-        "quantitative-aptitude": 32,
+        "quantitative-aptitude": 30,
         "reasoning": 30,
-        "general-knowledge": 26,
+        "general-knowledge": 28,
         "computer-science": 1,
         "current-affairs": 11
       }
@@ -885,9 +885,10 @@
       "flaggedCount": 10,
       "manualReviewCount": 10,
       "subjectDistribution": {
-        "quantitative-aptitude": 32,
+        "quantitative-aptitude": 31,
         "reasoning": 30,
         "current-affairs": 10,
+        "general-science": 1,
         "general-knowledge": 27,
         "computer-science": 1
       }
@@ -902,15 +903,15 @@
       "examDate": "29 Aug 2025",
       "shiftNumber": 37,
       "totalQuestions": 100,
-      "flaggedCount": 6,
-      "manualReviewCount": 6,
+      "flaggedCount": 7,
+      "manualReviewCount": 7,
       "subjectDistribution": {
-        "quantitative-aptitude": 33,
+        "quantitative-aptitude": 31,
         "reasoning": 30,
-        "general-knowledge": 24,
+        "computer-science": 2,
         "general-science": 1,
-        "current-affairs": 11,
-        "computer-science": 1
+        "general-knowledge": 26,
+        "current-affairs": 10
       }
     },
     {
@@ -926,11 +927,11 @@
       "flaggedCount": 5,
       "manualReviewCount": 5,
       "subjectDistribution": {
-        "quantitative-aptitude": 31,
+        "quantitative-aptitude": 30,
         "reasoning": 30,
         "current-affairs": 8,
         "general-knowledge": 28,
-        "general-science": 1,
+        "general-science": 2,
         "computer-science": 2
       }
     },
@@ -944,12 +945,12 @@
       "examDate": "29 Aug 2025",
       "shiftNumber": 39,
       "totalQuestions": 100,
-      "flaggedCount": 8,
-      "manualReviewCount": 8,
+      "flaggedCount": 9,
+      "manualReviewCount": 9,
       "subjectDistribution": {
-        "quantitative-aptitude": 31,
+        "quantitative-aptitude": 30,
         "reasoning": 30,
-        "general-knowledge": 25,
+        "general-knowledge": 26,
         "current-affairs": 13,
         "general-science": 1
       }
@@ -969,8 +970,8 @@
       "subjectDistribution": {
         "quantitative-aptitude": 30,
         "reasoning": 30,
-        "current-affairs": 12,
-        "general-knowledge": 27,
+        "current-affairs": 11,
+        "general-knowledge": 28,
         "computer-science": 1
       }
     },
@@ -1007,10 +1008,10 @@
       "flaggedCount": 8,
       "manualReviewCount": 8,
       "subjectDistribution": {
-        "quantitative-aptitude": 33,
+        "quantitative-aptitude": 31,
         "reasoning": 30,
-        "current-affairs": 14,
-        "general-knowledge": 21,
+        "current-affairs": 13,
+        "general-knowledge": 24,
         "general-science": 1,
         "computer-science": 1
       }
@@ -1030,8 +1031,10 @@
       "subjectDistribution": {
         "quantitative-aptitude": 30,
         "reasoning": 30,
-        "general-knowledge": 28,
-        "current-affairs": 12
+        "general-knowledge": 26,
+        "current-affairs": 12,
+        "computer-science": 1,
+        "general-science": 1
       }
     },
     {
@@ -1050,7 +1053,8 @@
         "quantitative-aptitude": 30,
         "reasoning": 30,
         "general-knowledge": 29,
-        "current-affairs": 11
+        "current-affairs": 10,
+        "computer-science": 1
       }
     },
     {
@@ -1066,11 +1070,12 @@
       "flaggedCount": 5,
       "manualReviewCount": 5,
       "subjectDistribution": {
-        "quantitative-aptitude": 31,
+        "quantitative-aptitude": 30,
         "reasoning": 30,
-        "general-knowledge": 26,
-        "current-affairs": 10,
-        "general-science": 3
+        "general-knowledge": 25,
+        "current-affairs": 11,
+        "general-science": 3,
+        "computer-science": 1
       }
     },
     {
@@ -1086,10 +1091,11 @@
       "flaggedCount": 6,
       "manualReviewCount": 6,
       "subjectDistribution": {
-        "quantitative-aptitude": 31,
+        "quantitative-aptitude": 30,
         "reasoning": 30,
-        "general-knowledge": 28,
-        "current-affairs": 11
+        "general-knowledge": 27,
+        "current-affairs": 11,
+        "general-science": 2
       }
     },
     {
@@ -1107,9 +1113,9 @@
       "subjectDistribution": {
         "quantitative-aptitude": 30,
         "reasoning": 30,
-        "general-knowledge": 24,
+        "general-knowledge": 25,
         "general-science": 2,
-        "current-affairs": 12,
+        "current-affairs": 11,
         "computer-science": 2
       }
     },
@@ -1126,10 +1132,11 @@
       "flaggedCount": 8,
       "manualReviewCount": 8,
       "subjectDistribution": {
-        "quantitative-aptitude": 32,
+        "quantitative-aptitude": 31,
         "reasoning": 30,
-        "general-knowledge": 27,
-        "current-affairs": 11
+        "general-knowledge": 26,
+        "current-affairs": 12,
+        "computer-science": 1
       }
     },
     {
@@ -1187,8 +1194,8 @@
       "subjectDistribution": {
         "quantitative-aptitude": 30,
         "reasoning": 30,
-        "general-science": 1,
-        "general-knowledge": 27,
+        "general-science": 2,
+        "general-knowledge": 26,
         "current-affairs": 11,
         "computer-science": 1
       }
@@ -1206,11 +1213,12 @@
       "flaggedCount": 7,
       "manualReviewCount": 7,
       "subjectDistribution": {
-        "quantitative-aptitude": 31,
+        "quantitative-aptitude": 30,
         "reasoning": 30,
         "general-science": 2,
-        "general-knowledge": 26,
-        "current-affairs": 11
+        "general-knowledge": 28,
+        "current-affairs": 9,
+        "computer-science": 1
       }
     },
     {
@@ -1226,9 +1234,9 @@
       "flaggedCount": 4,
       "manualReviewCount": 4,
       "subjectDistribution": {
-        "quantitative-aptitude": 32,
+        "quantitative-aptitude": 30,
         "reasoning": 30,
-        "current-affairs": 14,
+        "current-affairs": 16,
         "general-knowledge": 24
       }
     },
@@ -1247,8 +1255,9 @@
       "subjectDistribution": {
         "quantitative-aptitude": 30,
         "reasoning": 30,
-        "general-knowledge": 31,
-        "current-affairs": 9
+        "general-knowledge": 30,
+        "current-affairs": 9,
+        "computer-science": 1
       }
     },
     {
@@ -1264,9 +1273,9 @@
       "flaggedCount": 7,
       "manualReviewCount": 7,
       "subjectDistribution": {
-        "quantitative-aptitude": 32,
+        "quantitative-aptitude": 31,
         "reasoning": 31,
-        "current-affairs": 10,
+        "current-affairs": 11,
         "general-knowledge": 24,
         "computer-science": 1,
         "general-science": 2
@@ -1287,9 +1296,9 @@
       "subjectDistribution": {
         "quantitative-aptitude": 30,
         "reasoning": 30,
+        "current-affairs": 9,
         "general-knowledge": 30,
-        "computer-science": 1,
-        "current-affairs": 9
+        "computer-science": 1
       }
     },
     {
@@ -1327,10 +1336,10 @@
       "manualReviewCount": 6,
       "subjectDistribution": {
         "quantitative-aptitude": 25,
-        "reasoning": 22,
-        "general-knowledge": 41,
-        "current-affairs": 10,
-        "computer-science": 2
+        "reasoning": 27,
+        "general-knowledge": 34,
+        "current-affairs": 11,
+        "computer-science": 3
       }
     },
     {
@@ -1346,11 +1355,11 @@
       "flaggedCount": 5,
       "manualReviewCount": 4,
       "subjectDistribution": {
-        "quantitative-aptitude": 30,
-        "general-knowledge": 37,
-        "reasoning": 18,
+        "quantitative-aptitude": 22,
+        "general-knowledge": 36,
+        "reasoning": 24,
         "current-affairs": 13,
-        "computer-science": 2
+        "computer-science": 5
       }
     },
     {
@@ -1366,10 +1375,12 @@
       "flaggedCount": 7,
       "manualReviewCount": 7,
       "subjectDistribution": {
-        "reasoning": 17,
-        "current-affairs": 12,
-        "general-knowledge": 43,
-        "quantitative-aptitude": 28
+        "reasoning": 23,
+        "current-affairs": 11,
+        "general-knowledge": 35,
+        "quantitative-aptitude": 26,
+        "computer-science": 3,
+        "general-science": 2
       }
     },
     {
@@ -1385,11 +1396,11 @@
       "flaggedCount": 7,
       "manualReviewCount": 7,
       "subjectDistribution": {
-        "general-knowledge": 45,
-        "quantitative-aptitude": 23,
-        "reasoning": 19,
+        "quantitative-aptitude": 22,
         "current-affairs": 11,
-        "computer-science": 1,
+        "reasoning": 24,
+        "general-knowledge": 39,
+        "computer-science": 3,
         "general-science": 1
       }
     },
@@ -1406,11 +1417,11 @@
       "flaggedCount": 9,
       "manualReviewCount": 8,
       "subjectDistribution": {
-        "general-knowledge": 44,
-        "quantitative-aptitude": 25,
-        "reasoning": 16,
+        "general-knowledge": 39,
+        "quantitative-aptitude": 22,
+        "reasoning": 22,
         "current-affairs": 10,
-        "computer-science": 3,
+        "computer-science": 5,
         "general-science": 2
       }
     },
@@ -1427,11 +1438,12 @@
       "flaggedCount": 8,
       "manualReviewCount": 8,
       "subjectDistribution": {
-        "general-knowledge": 40,
-        "reasoning": 21,
-        "quantitative-aptitude": 25,
-        "current-affairs": 12,
-        "computer-science": 2
+        "general-knowledge": 34,
+        "reasoning": 27,
+        "quantitative-aptitude": 23,
+        "current-affairs": 10,
+        "computer-science": 5,
+        "general-science": 1
       }
     },
     {
@@ -1447,11 +1459,12 @@
       "flaggedCount": 8,
       "manualReviewCount": 7,
       "subjectDistribution": {
-        "general-knowledge": 43,
-        "quantitative-aptitude": 28,
-        "reasoning": 17,
+        "general-knowledge": 37,
+        "reasoning": 26,
+        "quantitative-aptitude": 21,
+        "computer-science": 5,
         "current-affairs": 10,
-        "computer-science": 2
+        "general-science": 1
       }
     },
     {
@@ -1467,9 +1480,10 @@
       "flaggedCount": 5,
       "manualReviewCount": 5,
       "subjectDistribution": {
-        "general-knowledge": 47,
-        "reasoning": 19,
-        "quantitative-aptitude": 22,
+        "computer-science": 4,
+        "reasoning": 25,
+        "general-knowledge": 39,
+        "quantitative-aptitude": 20,
         "current-affairs": 11,
         "general-science": 1
       }
@@ -1487,11 +1501,11 @@
       "flaggedCount": 5,
       "manualReviewCount": 5,
       "subjectDistribution": {
-        "reasoning": 17,
-        "quantitative-aptitude": 26,
+        "reasoning": 24,
+        "general-knowledge": 38,
+        "quantitative-aptitude": 23,
         "current-affairs": 12,
-        "general-knowledge": 43,
-        "computer-science": 2
+        "computer-science": 3
       }
     },
     {
@@ -1507,12 +1521,12 @@
       "flaggedCount": 6,
       "manualReviewCount": 5,
       "subjectDistribution": {
-        "quantitative-aptitude": 25,
-        "reasoning": 19,
-        "general-knowledge": 41,
+        "quantitative-aptitude": 24,
+        "reasoning": 26,
+        "general-knowledge": 32,
         "current-affairs": 11,
         "general-science": 1,
-        "computer-science": 3
+        "computer-science": 6
       }
     },
     {
@@ -1528,10 +1542,10 @@
       "flaggedCount": 10,
       "manualReviewCount": 9,
       "subjectDistribution": {
-        "general-knowledge": 43,
-        "reasoning": 19,
-        "quantitative-aptitude": 25,
-        "computer-science": 3,
+        "quantitative-aptitude": 19,
+        "reasoning": 26,
+        "general-knowledge": 41,
+        "computer-science": 4,
         "current-affairs": 10
       }
     },
@@ -1548,10 +1562,10 @@
       "flaggedCount": 7,
       "manualReviewCount": 7,
       "subjectDistribution": {
-        "current-affairs": 10,
-        "reasoning": 23,
-        "quantitative-aptitude": 20,
-        "general-knowledge": 41,
+        "current-affairs": 11,
+        "reasoning": 27,
+        "quantitative-aptitude": 18,
+        "general-knowledge": 38,
         "computer-science": 5,
         "general-science": 1
       }
@@ -1570,10 +1584,10 @@
       "manualReviewCount": 7,
       "subjectDistribution": {
         "current-affairs": 9,
-        "reasoning": 17,
-        "quantitative-aptitude": 27,
-        "general-knowledge": 46,
-        "computer-science": 1
+        "reasoning": 25,
+        "quantitative-aptitude": 21,
+        "general-knowledge": 43,
+        "computer-science": 2
       }
     },
     {
@@ -1589,11 +1603,11 @@
       "flaggedCount": 7,
       "manualReviewCount": 6,
       "subjectDistribution": {
-        "quantitative-aptitude": 28,
-        "reasoning": 17,
-        "general-knowledge": 44,
-        "current-affairs": 9,
-        "computer-science": 1,
+        "quantitative-aptitude": 27,
+        "reasoning": 23,
+        "general-knowledge": 35,
+        "current-affairs": 10,
+        "computer-science": 4,
         "general-science": 1
       }
     },
@@ -1610,11 +1624,12 @@
       "flaggedCount": 7,
       "manualReviewCount": 7,
       "subjectDistribution": {
-        "computer-science": 1,
-        "general-knowledge": 51,
-        "quantitative-aptitude": 21,
+        "computer-science": 2,
+        "general-knowledge": 45,
+        "reasoning": 23,
         "current-affairs": 11,
-        "reasoning": 16
+        "quantitative-aptitude": 17,
+        "general-science": 2
       }
     },
     {
@@ -1630,11 +1645,11 @@
       "flaggedCount": 6,
       "manualReviewCount": 6,
       "subjectDistribution": {
-        "general-knowledge": 44,
-        "quantitative-aptitude": 26,
-        "reasoning": 16,
-        "current-affairs": 10,
-        "computer-science": 2,
+        "general-knowledge": 37,
+        "quantitative-aptitude": 20,
+        "reasoning": 25,
+        "current-affairs": 11,
+        "computer-science": 5,
         "general-science": 2
       }
     },
@@ -1651,11 +1666,12 @@
       "flaggedCount": 6,
       "manualReviewCount": 6,
       "subjectDistribution": {
-        "reasoning": 19,
-        "general-knowledge": 44,
-        "quantitative-aptitude": 24,
-        "current-affairs": 12,
-        "computer-science": 1
+        "reasoning": 25,
+        "general-knowledge": 39,
+        "quantitative-aptitude": 20,
+        "current-affairs": 11,
+        "general-science": 1,
+        "computer-science": 4
       }
     },
     {
@@ -1671,12 +1687,12 @@
       "flaggedCount": 5,
       "manualReviewCount": 5,
       "subjectDistribution": {
-        "quantitative-aptitude": 25,
-        "general-knowledge": 41,
-        "reasoning": 19,
+        "quantitative-aptitude": 22,
+        "general-knowledge": 37,
+        "reasoning": 25,
         "current-affairs": 12,
         "general-science": 1,
-        "computer-science": 2
+        "computer-science": 3
       }
     },
     {
@@ -1689,13 +1705,15 @@
       "examDate": "16/06/2025",
       "shiftNumber": 26,
       "totalQuestions": 100,
-      "flaggedCount": 9,
-      "manualReviewCount": 9,
+      "flaggedCount": 8,
+      "manualReviewCount": 8,
       "subjectDistribution": {
-        "general-knowledge": 47,
-        "reasoning": 19,
-        "quantitative-aptitude": 22,
-        "current-affairs": 12
+        "general-knowledge": 38,
+        "reasoning": 27,
+        "quantitative-aptitude": 20,
+        "current-affairs": 11,
+        "computer-science": 3,
+        "general-science": 1
       }
     },
     {
@@ -1711,12 +1729,12 @@
       "flaggedCount": 6,
       "manualReviewCount": 6,
       "subjectDistribution": {
-        "general-knowledge": 40,
-        "current-affairs": 10,
-        "reasoning": 19,
-        "quantitative-aptitude": 26,
+        "general-knowledge": 38,
+        "current-affairs": 9,
+        "reasoning": 26,
+        "quantitative-aptitude": 21,
         "general-science": 1,
-        "computer-science": 4
+        "computer-science": 5
       }
     },
     {
@@ -1732,12 +1750,12 @@
       "flaggedCount": 8,
       "manualReviewCount": 7,
       "subjectDistribution": {
-        "reasoning": 18,
+        "reasoning": 27,
         "general-science": 1,
-        "quantitative-aptitude": 23,
-        "general-knowledge": 48,
-        "current-affairs": 9,
-        "computer-science": 1
+        "quantitative-aptitude": 19,
+        "general-knowledge": 43,
+        "current-affairs": 8,
+        "computer-science": 2
       }
     },
     {
@@ -1753,11 +1771,11 @@
       "flaggedCount": 8,
       "manualReviewCount": 8,
       "subjectDistribution": {
-        "general-knowledge": 46,
-        "quantitative-aptitude": 25,
-        "reasoning": 17,
+        "reasoning": 24,
+        "quantitative-aptitude": 24,
+        "general-knowledge": 38,
         "current-affairs": 10,
-        "computer-science": 2
+        "computer-science": 4
       }
     },
     {
@@ -1773,11 +1791,12 @@
       "flaggedCount": 12,
       "manualReviewCount": 11,
       "subjectDistribution": {
-        "quantitative-aptitude": 23,
-        "reasoning": 21,
+        "quantitative-aptitude": 22,
+        "reasoning": 26,
         "current-affairs": 11,
-        "general-knowledge": 44,
-        "computer-science": 1
+        "general-knowledge": 37,
+        "computer-science": 2,
+        "general-science": 2
       }
     },
     {
@@ -1793,12 +1812,12 @@
       "flaggedCount": 6,
       "manualReviewCount": 6,
       "subjectDistribution": {
-        "general-knowledge": 38,
-        "quantitative-aptitude": 29,
-        "reasoning": 18,
+        "reasoning": 26,
+        "general-knowledge": 33,
+        "quantitative-aptitude": 24,
+        "computer-science": 4,
         "current-affairs": 11,
-        "general-science": 2,
-        "computer-science": 2
+        "general-science": 2
       }
     },
     {
@@ -1814,11 +1833,11 @@
       "flaggedCount": 11,
       "manualReviewCount": 11,
       "subjectDistribution": {
-        "reasoning": 18,
-        "general-knowledge": 44,
-        "current-affairs": 12,
-        "quantitative-aptitude": 24,
-        "computer-science": 1,
+        "reasoning": 25,
+        "general-knowledge": 40,
+        "current-affairs": 11,
+        "computer-science": 4,
+        "quantitative-aptitude": 19,
         "general-science": 1
       }
     },
@@ -1835,10 +1854,11 @@
       "flaggedCount": 6,
       "manualReviewCount": 6,
       "subjectDistribution": {
-        "general-knowledge": 43,
+        "general-knowledge": 39,
         "current-affairs": 12,
-        "quantitative-aptitude": 26,
-        "reasoning": 18,
+        "quantitative-aptitude": 20,
+        "reasoning": 26,
+        "computer-science": 2,
         "general-science": 1
       }
     },
@@ -1855,11 +1875,11 @@
       "flaggedCount": 8,
       "manualReviewCount": 8,
       "subjectDistribution": {
-        "quantitative-aptitude": 24,
-        "general-knowledge": 42,
-        "reasoning": 17,
-        "current-affairs": 12,
-        "computer-science": 3,
+        "reasoning": 26,
+        "general-knowledge": 37,
+        "quantitative-aptitude": 18,
+        "computer-science": 4,
+        "current-affairs": 13,
         "general-science": 2
       }
     },
@@ -1876,12 +1896,12 @@
       "flaggedCount": 12,
       "manualReviewCount": 11,
       "subjectDistribution": {
-        "general-knowledge": 47,
-        "reasoning": 19,
-        "quantitative-aptitude": 22,
+        "general-knowledge": 40,
+        "reasoning": 27,
+        "computer-science": 5,
+        "quantitative-aptitude": 18,
         "current-affairs": 9,
-        "general-science": 1,
-        "computer-science": 2
+        "general-science": 1
       }
     },
     {
@@ -1897,11 +1917,12 @@
       "flaggedCount": 7,
       "manualReviewCount": 7,
       "subjectDistribution": {
-        "quantitative-aptitude": 24,
-        "general-knowledge": 44,
-        "current-affairs": 11,
-        "reasoning": 20,
-        "computer-science": 1
+        "general-knowledge": 42,
+        "quantitative-aptitude": 18,
+        "current-affairs": 10,
+        "reasoning": 26,
+        "computer-science": 3,
+        "general-science": 1
       }
     },
     {
@@ -1918,9 +1939,10 @@
       "manualReviewCount": 10,
       "subjectDistribution": {
         "current-affairs": 11,
-        "quantitative-aptitude": 23,
-        "general-knowledge": 44,
-        "reasoning": 21,
+        "quantitative-aptitude": 18,
+        "general-knowledge": 40,
+        "reasoning": 28,
+        "computer-science": 2,
         "general-science": 1
       }
     },
@@ -1937,12 +1959,12 @@
       "flaggedCount": 10,
       "manualReviewCount": 10,
       "subjectDistribution": {
-        "general-knowledge": 46,
-        "reasoning": 18,
-        "current-affairs": 12,
-        "quantitative-aptitude": 21,
-        "general-science": 1,
-        "computer-science": 2
+        "general-knowledge": 37,
+        "reasoning": 25,
+        "current-affairs": 13,
+        "computer-science": 4,
+        "quantitative-aptitude": 19,
+        "general-science": 2
       }
     },
     {
@@ -1958,12 +1980,12 @@
       "flaggedCount": 6,
       "manualReviewCount": 6,
       "subjectDistribution": {
-        "reasoning": 18,
-        "general-knowledge": 43,
+        "reasoning": 28,
+        "general-knowledge": 33,
         "current-affairs": 11,
-        "quantitative-aptitude": 25,
-        "computer-science": 2,
-        "general-science": 1
+        "quantitative-aptitude": 21,
+        "computer-science": 5,
+        "general-science": 2
       }
     },
     {
@@ -1979,12 +2001,12 @@
       "flaggedCount": 9,
       "manualReviewCount": 9,
       "subjectDistribution": {
-        "general-knowledge": 45,
-        "reasoning": 20,
-        "current-affairs": 12,
-        "quantitative-aptitude": 21,
-        "general-science": 1,
-        "computer-science": 1
+        "computer-science": 5,
+        "reasoning": 26,
+        "general-knowledge": 42,
+        "current-affairs": 10,
+        "quantitative-aptitude": 15,
+        "general-science": 2
       }
     },
     {
@@ -2000,11 +2022,11 @@
       "flaggedCount": 10,
       "manualReviewCount": 10,
       "subjectDistribution": {
-        "general-knowledge": 49,
-        "quantitative-aptitude": 17,
+        "reasoning": 26,
+        "quantitative-aptitude": 19,
         "current-affairs": 12,
-        "reasoning": 20,
-        "computer-science": 2
+        "general-knowledge": 40,
+        "computer-science": 3
       }
     },
     {
@@ -2020,11 +2042,12 @@
       "flaggedCount": 8,
       "manualReviewCount": 8,
       "subjectDistribution": {
-        "general-knowledge": 46,
-        "quantitative-aptitude": 18,
-        "general-science": 1,
-        "reasoning": 23,
-        "current-affairs": 12
+        "general-knowledge": 38,
+        "reasoning": 29,
+        "quantitative-aptitude": 15,
+        "general-science": 2,
+        "current-affairs": 12,
+        "computer-science": 4
       }
     },
     {
@@ -2040,11 +2063,12 @@
       "flaggedCount": 7,
       "manualReviewCount": 7,
       "subjectDistribution": {
-        "quantitative-aptitude": 21,
+        "quantitative-aptitude": 20,
         "current-affairs": 10,
-        "general-knowledge": 47,
-        "reasoning": 20,
-        "computer-science": 2
+        "general-knowledge": 39,
+        "reasoning": 27,
+        "computer-science": 3,
+        "general-science": 1
       }
     },
     {
@@ -2060,10 +2084,11 @@
       "flaggedCount": 8,
       "manualReviewCount": 8,
       "subjectDistribution": {
-        "reasoning": 21,
-        "general-knowledge": 43,
-        "quantitative-aptitude": 26,
-        "computer-science": 1,
+        "reasoning": 25,
+        "computer-science": 4,
+        "general-knowledge": 37,
+        "quantitative-aptitude": 24,
+        "general-science": 1,
         "current-affairs": 9
       }
     },
@@ -2081,10 +2106,11 @@
       "manualReviewCount": 12,
       "subjectDistribution": {
         "current-affairs": 9,
-        "general-knowledge": 49,
-        "quantitative-aptitude": 22,
-        "reasoning": 19,
-        "computer-science": 1
+        "general-knowledge": 41,
+        "quantitative-aptitude": 18,
+        "reasoning": 27,
+        "computer-science": 4,
+        "general-science": 1
       }
     },
     {
@@ -2100,11 +2126,12 @@
       "flaggedCount": 10,
       "manualReviewCount": 10,
       "subjectDistribution": {
-        "general-knowledge": 47,
-        "quantitative-aptitude": 19,
-        "general-science": 2,
-        "reasoning": 20,
-        "current-affairs": 12
+        "general-knowledge": 39,
+        "quantitative-aptitude": 16,
+        "computer-science": 4,
+        "general-science": 3,
+        "reasoning": 27,
+        "current-affairs": 11
       }
     },
     {
@@ -2120,11 +2147,11 @@
       "flaggedCount": 10,
       "manualReviewCount": 10,
       "subjectDistribution": {
-        "general-knowledge": 43,
-        "quantitative-aptitude": 24,
+        "general-knowledge": 39,
+        "quantitative-aptitude": 19,
         "current-affairs": 13,
-        "reasoning": 19,
-        "computer-science": 1
+        "reasoning": 27,
+        "computer-science": 2
       }
     },
     {
@@ -2140,11 +2167,11 @@
       "flaggedCount": 10,
       "manualReviewCount": 10,
       "subjectDistribution": {
-        "general-knowledge": 46,
-        "reasoning": 20,
-        "current-affairs": 8,
-        "quantitative-aptitude": 24,
-        "computer-science": 2
+        "general-knowledge": 39,
+        "reasoning": 27,
+        "current-affairs": 9,
+        "quantitative-aptitude": 22,
+        "computer-science": 3
       }
     },
     {
@@ -2160,10 +2187,10 @@
       "flaggedCount": 9,
       "manualReviewCount": 9,
       "subjectDistribution": {
-        "computer-science": 1,
-        "general-knowledge": 49,
-        "reasoning": 19,
-        "quantitative-aptitude": 20,
+        "computer-science": 4,
+        "general-knowledge": 40,
+        "quantitative-aptitude": 21,
+        "reasoning": 24,
         "current-affairs": 10,
         "general-science": 1
       }
@@ -2181,11 +2208,12 @@
       "flaggedCount": 7,
       "manualReviewCount": 7,
       "subjectDistribution": {
-        "quantitative-aptitude": 23,
-        "general-knowledge": 45,
-        "reasoning": 21,
+        "quantitative-aptitude": 25,
+        "reasoning": 23,
+        "general-knowledge": 38,
         "current-affairs": 10,
-        "computer-science": 1
+        "general-science": 1,
+        "computer-science": 3
       }
     },
     {
@@ -2201,12 +2229,12 @@
       "flaggedCount": 7,
       "manualReviewCount": 7,
       "subjectDistribution": {
-        "general-knowledge": 45,
-        "current-affairs": 9,
-        "reasoning": 21,
-        "quantitative-aptitude": 23,
-        "computer-science": 1,
-        "general-science": 1
+        "general-knowledge": 39,
+        "current-affairs": 8,
+        "reasoning": 26,
+        "quantitative-aptitude": 21,
+        "general-science": 2,
+        "computer-science": 4
       }
     },
     {
@@ -2222,11 +2250,11 @@
       "flaggedCount": 10,
       "manualReviewCount": 10,
       "subjectDistribution": {
-        "reasoning": 20,
-        "quantitative-aptitude": 21,
-        "general-knowledge": 47,
-        "current-affairs": 10,
-        "computer-science": 1,
+        "reasoning": 26,
+        "quantitative-aptitude": 20,
+        "general-knowledge": 38,
+        "current-affairs": 11,
+        "computer-science": 4,
         "general-science": 1
       }
     },
@@ -2243,11 +2271,11 @@
       "flaggedCount": 5,
       "manualReviewCount": 5,
       "subjectDistribution": {
-        "reasoning": 19,
-        "general-knowledge": 45,
-        "current-affairs": 12,
+        "general-knowledge": 41,
+        "computer-science": 3,
+        "current-affairs": 11,
         "quantitative-aptitude": 21,
-        "computer-science": 1,
+        "reasoning": 22,
         "general-science": 2
       }
     },
@@ -2264,11 +2292,12 @@
       "flaggedCount": 10,
       "manualReviewCount": 10,
       "subjectDistribution": {
-        "general-knowledge": 44,
-        "quantitative-aptitude": 22,
-        "reasoning": 20,
-        "current-affairs": 12,
-        "computer-science": 2
+        "general-knowledge": 39,
+        "quantitative-aptitude": 20,
+        "reasoning": 25,
+        "current-affairs": 11,
+        "computer-science": 4,
+        "general-science": 1
       }
     },
     {
@@ -2284,10 +2313,11 @@
       "flaggedCount": 7,
       "manualReviewCount": 7,
       "subjectDistribution": {
-        "general-knowledge": 48,
-        "reasoning": 19,
-        "quantitative-aptitude": 23,
-        "current-affairs": 10
+        "general-knowledge": 42,
+        "reasoning": 25,
+        "quantitative-aptitude": 22,
+        "current-affairs": 10,
+        "general-science": 1
       }
     },
     {
@@ -2303,11 +2333,11 @@
       "flaggedCount": 6,
       "manualReviewCount": 6,
       "subjectDistribution": {
-        "general-knowledge": 48,
+        "general-knowledge": 44,
         "general-science": 2,
-        "quantitative-aptitude": 24,
+        "quantitative-aptitude": 19,
+        "reasoning": 27,
         "current-affairs": 7,
-        "reasoning": 18,
         "computer-science": 1
       }
     },
@@ -2324,10 +2354,10 @@
       "flaggedCount": 9,
       "manualReviewCount": 9,
       "subjectDistribution": {
-        "reasoning": 18,
-        "general-knowledge": 51,
-        "quantitative-aptitude": 21,
-        "current-affairs": 10
+        "reasoning": 22,
+        "general-knowledge": 54,
+        "quantitative-aptitude": 16,
+        "current-affairs": 8
       }
     },
     {
@@ -2343,10 +2373,10 @@
       "flaggedCount": 7,
       "manualReviewCount": 7,
       "subjectDistribution": {
-        "general-knowledge": 49,
-        "current-affairs": 11,
-        "reasoning": 16,
-        "quantitative-aptitude": 22,
+        "general-knowledge": 46,
+        "current-affairs": 10,
+        "reasoning": 25,
+        "quantitative-aptitude": 17,
         "computer-science": 1,
         "general-science": 1
       }
@@ -2364,10 +2394,11 @@
       "flaggedCount": 7,
       "manualReviewCount": 7,
       "subjectDistribution": {
-        "reasoning": 16,
-        "general-knowledge": 50,
+        "reasoning": 25,
+        "general-knowledge": 49,
         "current-affairs": 8,
-        "quantitative-aptitude": 25,
+        "quantitative-aptitude": 16,
+        "general-science": 1,
         "computer-science": 1
       }
     },
@@ -2384,11 +2415,11 @@
       "flaggedCount": 8,
       "manualReviewCount": 8,
       "subjectDistribution": {
-        "general-knowledge": 51,
-        "reasoning": 19,
-        "quantitative-aptitude": 20,
-        "current-affairs": 9,
-        "computer-science": 1
+        "reasoning": 27,
+        "general-knowledge": 43,
+        "quantitative-aptitude": 19,
+        "current-affairs": 8,
+        "computer-science": 3
       }
     },
     {
@@ -2404,12 +2435,12 @@
       "flaggedCount": 10,
       "manualReviewCount": 10,
       "subjectDistribution": {
-        "reasoning": 19,
-        "general-knowledge": 48,
-        "quantitative-aptitude": 20,
-        "computer-science": 4,
-        "current-affairs": 7,
-        "general-science": 2
+        "reasoning": 24,
+        "general-knowledge": 41,
+        "quantitative-aptitude": 21,
+        "computer-science": 3,
+        "general-science": 3,
+        "current-affairs": 8
       }
     },
     {
@@ -2425,10 +2456,10 @@
       "flaggedCount": 6,
       "manualReviewCount": 5,
       "subjectDistribution": {
-        "reasoning": 17,
-        "general-knowledge": 58,
+        "reasoning": 24,
+        "general-knowledge": 53,
         "quantitative-aptitude": 14,
-        "current-affairs": 8,
+        "current-affairs": 6,
         "general-science": 2,
         "computer-science": 1
       }
@@ -2446,10 +2477,11 @@
       "flaggedCount": 12,
       "manualReviewCount": 12,
       "subjectDistribution": {
-        "general-knowledge": 56,
-        "current-affairs": 8,
-        "reasoning": 17,
-        "quantitative-aptitude": 18,
+        "reasoning": 26,
+        "current-affairs": 6,
+        "general-science": 1,
+        "general-knowledge": 50,
+        "quantitative-aptitude": 16,
         "computer-science": 1
       }
     },
@@ -2466,11 +2498,11 @@
       "flaggedCount": 7,
       "manualReviewCount": 7,
       "subjectDistribution": {
-        "quantitative-aptitude": 18,
-        "reasoning": 17,
+        "quantitative-aptitude": 15,
+        "reasoning": 24,
         "general-science": 1,
-        "general-knowledge": 56,
-        "current-affairs": 6,
+        "general-knowledge": 51,
+        "current-affairs": 7,
         "computer-science": 2
       }
     },
@@ -2487,11 +2519,11 @@
       "flaggedCount": 5,
       "manualReviewCount": 5,
       "subjectDistribution": {
-        "general-knowledge": 46,
-        "current-affairs": 11,
-        "quantitative-aptitude": 24,
-        "reasoning": 18,
-        "computer-science": 1
+        "general-knowledge": 41,
+        "current-affairs": 9,
+        "quantitative-aptitude": 21,
+        "reasoning": 27,
+        "computer-science": 2
       }
     },
     {
@@ -2507,9 +2539,9 @@
       "flaggedCount": 8,
       "manualReviewCount": 8,
       "subjectDistribution": {
-        "general-knowledge": 51,
-        "reasoning": 17,
-        "quantitative-aptitude": 21,
+        "reasoning": 26,
+        "general-knowledge": 44,
+        "quantitative-aptitude": 19,
         "computer-science": 2,
         "current-affairs": 8,
         "general-science": 1
@@ -2529,10 +2561,11 @@
       "manualReviewCount": 7,
       "subjectDistribution": {
         "current-affairs": 8,
-        "general-knowledge": 48,
-        "quantitative-aptitude": 21,
-        "reasoning": 19,
-        "computer-science": 4
+        "reasoning": 24,
+        "quantitative-aptitude": 19,
+        "general-knowledge": 45,
+        "computer-science": 3,
+        "general-science": 1
       }
     },
     {
@@ -2548,10 +2581,10 @@
       "flaggedCount": 10,
       "manualReviewCount": 10,
       "subjectDistribution": {
-        "current-affairs": 6,
-        "reasoning": 17,
-        "quantitative-aptitude": 16,
-        "general-knowledge": 58,
+        "current-affairs": 7,
+        "reasoning": 23,
+        "quantitative-aptitude": 15,
+        "general-knowledge": 52,
         "computer-science": 2,
         "general-science": 1
       }
@@ -2569,10 +2602,10 @@
       "flaggedCount": 8,
       "manualReviewCount": 8,
       "subjectDistribution": {
-        "general-knowledge": 51,
-        "current-affairs": 9,
-        "reasoning": 18,
-        "quantitative-aptitude": 20,
+        "reasoning": 26,
+        "general-knowledge": 48,
+        "current-affairs": 8,
+        "quantitative-aptitude": 16,
         "computer-science": 1,
         "general-science": 1
       }
@@ -2590,11 +2623,12 @@
       "flaggedCount": 6,
       "manualReviewCount": 6,
       "subjectDistribution": {
-        "quantitative-aptitude": 22,
-        "general-knowledge": 50,
+        "quantitative-aptitude": 17,
+        "general-knowledge": 46,
+        "reasoning": 25,
         "current-affairs": 9,
-        "reasoning": 18,
-        "general-science": 1
+        "general-science": 2,
+        "computer-science": 1
       }
     },
     {
@@ -2611,10 +2645,10 @@
       "manualReviewCount": 7,
       "subjectDistribution": {
         "general-science": 1,
-        "reasoning": 18,
-        "general-knowledge": 51,
-        "current-affairs": 11,
-        "quantitative-aptitude": 19
+        "reasoning": 23,
+        "general-knowledge": 48,
+        "quantitative-aptitude": 21,
+        "current-affairs": 7
       }
     },
     {
@@ -2630,10 +2664,10 @@
       "flaggedCount": 5,
       "manualReviewCount": 5,
       "subjectDistribution": {
-        "general-knowledge": 48,
-        "current-affairs": 8,
-        "quantitative-aptitude": 20,
-        "reasoning": 20,
+        "quantitative-aptitude": 18,
+        "reasoning": 27,
+        "general-knowledge": 44,
+        "current-affairs": 7,
         "general-science": 2,
         "computer-science": 2
       }
@@ -2651,8 +2685,8 @@
       "flaggedCount": 8,
       "manualReviewCount": 8,
       "subjectDistribution": {
-        "general-knowledge": 53,
-        "reasoning": 19,
+        "reasoning": 25,
+        "general-knowledge": 47,
         "quantitative-aptitude": 16,
         "general-science": 1,
         "current-affairs": 8,
@@ -2673,11 +2707,11 @@
       "manualReviewCount": 10,
       "subjectDistribution": {
         "computer-science": 1,
-        "general-knowledge": 49,
-        "reasoning": 19,
+        "general-knowledge": 48,
+        "reasoning": 24,
         "current-affairs": 9,
-        "quantitative-aptitude": 20,
-        "general-science": 2
+        "quantitative-aptitude": 15,
+        "general-science": 3
       }
     },
     {
@@ -2693,12 +2727,12 @@
       "flaggedCount": 8,
       "manualReviewCount": 8,
       "subjectDistribution": {
-        "quantitative-aptitude": 24,
-        "reasoning": 17,
+        "quantitative-aptitude": 21,
+        "reasoning": 24,
         "current-affairs": 7,
-        "general-knowledge": 50,
+        "general-knowledge": 44,
         "computer-science": 1,
-        "general-science": 1
+        "general-science": 3
       }
     },
     {
@@ -2714,11 +2748,11 @@
       "flaggedCount": 9,
       "manualReviewCount": 9,
       "subjectDistribution": {
-        "reasoning": 18,
-        "quantitative-aptitude": 23,
-        "general-knowledge": 49,
-        "computer-science": 1,
-        "current-affairs": 9
+        "reasoning": 24,
+        "quantitative-aptitude": 21,
+        "general-knowledge": 45,
+        "computer-science": 2,
+        "current-affairs": 8
       }
     },
     {
@@ -2734,9 +2768,9 @@
       "flaggedCount": 12,
       "manualReviewCount": 12,
       "subjectDistribution": {
-        "general-knowledge": 53,
-        "reasoning": 17,
-        "quantitative-aptitude": 19,
+        "general-knowledge": 48,
+        "reasoning": 24,
+        "quantitative-aptitude": 17,
         "current-affairs": 9,
         "computer-science": 2
       }
@@ -2754,10 +2788,10 @@
       "flaggedCount": 7,
       "manualReviewCount": 7,
       "subjectDistribution": {
-        "quantitative-aptitude": 23,
-        "general-knowledge": 49,
+        "quantitative-aptitude": 19,
+        "general-knowledge": 48,
         "current-affairs": 9,
-        "reasoning": 16,
+        "reasoning": 21,
         "general-science": 2,
         "computer-science": 1
       }
@@ -2772,12 +2806,11 @@
       "examDate": "13/08/2021",
       "shiftNumber": 1,
       "totalQuestions": 100,
-      "flaggedCount": 0,
-      "manualReviewCount": 0,
+      "flaggedCount": 32,
+      "manualReviewCount": 32,
       "subjectDistribution": {
         "reasoning": 25,
-        "general-knowledge": 20,
-        "current-affairs": 1,
+        "general-knowledge": 21,
         "general-science": 4,
         "quantitative-aptitude": 25,
         "english-language": 25
@@ -2793,13 +2826,12 @@
       "examDate": "13/08/2021",
       "shiftNumber": 2,
       "totalQuestions": 100,
-      "flaggedCount": 0,
-      "manualReviewCount": 0,
+      "flaggedCount": 32,
+      "manualReviewCount": 32,
       "subjectDistribution": {
         "reasoning": 25,
-        "general-knowledge": 22,
+        "general-knowledge": 24,
         "general-science": 1,
-        "current-affairs": 2,
         "quantitative-aptitude": 25,
         "english-language": 25
       }
@@ -2814,13 +2846,12 @@
       "examDate": "13/08/2021",
       "shiftNumber": 3,
       "totalQuestions": 100,
-      "flaggedCount": 0,
-      "manualReviewCount": 0,
+      "flaggedCount": 31,
+      "manualReviewCount": 31,
       "subjectDistribution": {
         "reasoning": 25,
-        "general-knowledge": 22,
-        "quantitative-aptitude": 26,
-        "current-affairs": 2,
+        "general-knowledge": 25,
+        "quantitative-aptitude": 25,
         "english-language": 25
       }
     },
@@ -2834,14 +2865,13 @@
       "examDate": "16/08/2021",
       "shiftNumber": 4,
       "totalQuestions": 100,
-      "flaggedCount": 0,
-      "manualReviewCount": 0,
+      "flaggedCount": 32,
+      "manualReviewCount": 32,
       "subjectDistribution": {
         "reasoning": 25,
-        "current-affairs": 2,
-        "general-knowledge": 19,
+        "general-knowledge": 22,
         "general-science": 3,
-        "quantitative-aptitude": 26,
+        "quantitative-aptitude": 25,
         "english-language": 25
       }
     },
@@ -2855,13 +2885,12 @@
       "examDate": "16/08/2021",
       "shiftNumber": 5,
       "totalQuestions": 100,
-      "flaggedCount": 0,
-      "manualReviewCount": 0,
+      "flaggedCount": 32,
+      "manualReviewCount": 32,
       "subjectDistribution": {
         "reasoning": 25,
-        "general-science": 2,
+        "general-science": 3,
         "general-knowledge": 22,
-        "current-affairs": 1,
         "quantitative-aptitude": 25,
         "english-language": 25
       }
@@ -2876,14 +2905,13 @@
       "examDate": "16/08/2021",
       "shiftNumber": 6,
       "totalQuestions": 100,
-      "flaggedCount": 0,
-      "manualReviewCount": 0,
+      "flaggedCount": 32,
+      "manualReviewCount": 32,
       "subjectDistribution": {
         "reasoning": 25,
-        "computer-science": 1,
         "general-knowledge": 22,
+        "general-science": 2,
         "quantitative-aptitude": 26,
-        "general-science": 1,
         "english-language": 25
       }
     },
@@ -2897,8 +2925,8 @@
       "examDate": "17/08/2021",
       "shiftNumber": 7,
       "totalQuestions": 100,
-      "flaggedCount": 0,
-      "manualReviewCount": 0,
+      "flaggedCount": 35,
+      "manualReviewCount": 35,
       "subjectDistribution": {
         "reasoning": 25,
         "general-knowledge": 24,
@@ -2916,12 +2944,11 @@
       "examDate": "17/08/2021",
       "shiftNumber": 8,
       "totalQuestions": 100,
-      "flaggedCount": 0,
-      "manualReviewCount": 0,
+      "flaggedCount": 32,
+      "manualReviewCount": 32,
       "subjectDistribution": {
         "reasoning": 25,
-        "general-knowledge": 24,
-        "current-affairs": 1,
+        "general-knowledge": 25,
         "quantitative-aptitude": 25,
         "english-language": 25
       }
@@ -2936,12 +2963,11 @@
       "examDate": "17/08/2021",
       "shiftNumber": 9,
       "totalQuestions": 100,
-      "flaggedCount": 0,
-      "manualReviewCount": 0,
+      "flaggedCount": 34,
+      "manualReviewCount": 34,
       "subjectDistribution": {
         "reasoning": 25,
-        "general-knowledge": 24,
-        "current-affairs": 1,
+        "general-knowledge": 25,
         "quantitative-aptitude": 25,
         "english-language": 25
       }
@@ -2956,12 +2982,12 @@
       "examDate": "18/08/2021",
       "shiftNumber": 10,
       "totalQuestions": 100,
-      "flaggedCount": 0,
-      "manualReviewCount": 0,
+      "flaggedCount": 32,
+      "manualReviewCount": 32,
       "subjectDistribution": {
         "reasoning": 25,
-        "general-knowledge": 21,
-        "current-affairs": 4,
+        "general-knowledge": 24,
+        "general-science": 1,
         "quantitative-aptitude": 25,
         "english-language": 25
       }
@@ -2976,12 +3002,11 @@
       "examDate": "18/08/2021",
       "shiftNumber": 11,
       "totalQuestions": 100,
-      "flaggedCount": 0,
-      "manualReviewCount": 0,
+      "flaggedCount": 32,
+      "manualReviewCount": 32,
       "subjectDistribution": {
         "reasoning": 25,
-        "general-knowledge": 24,
-        "current-affairs": 1,
+        "general-knowledge": 25,
         "quantitative-aptitude": 25,
         "english-language": 25
       }
@@ -2996,13 +3021,12 @@
       "examDate": "18/08/2021",
       "shiftNumber": 12,
       "totalQuestions": 100,
-      "flaggedCount": 0,
-      "manualReviewCount": 0,
+      "flaggedCount": 34,
+      "manualReviewCount": 34,
       "subjectDistribution": {
         "reasoning": 25,
         "general-knowledge": 23,
-        "current-affairs": 1,
-        "general-science": 1,
+        "general-science": 2,
         "quantitative-aptitude": 25,
         "english-language": 25
       }
@@ -3017,8 +3041,8 @@
       "examDate": "20/08/2021",
       "shiftNumber": 13,
       "totalQuestions": 100,
-      "flaggedCount": 0,
-      "manualReviewCount": 0,
+      "flaggedCount": 34,
+      "manualReviewCount": 34,
       "subjectDistribution": {
         "reasoning": 25,
         "general-knowledge": 25,
@@ -3036,12 +3060,11 @@
       "examDate": "20/08/2021",
       "shiftNumber": 14,
       "totalQuestions": 100,
-      "flaggedCount": 0,
-      "manualReviewCount": 0,
+      "flaggedCount": 32,
+      "manualReviewCount": 32,
       "subjectDistribution": {
         "reasoning": 25,
-        "general-knowledge": 24,
-        "current-affairs": 1,
+        "general-knowledge": 25,
         "quantitative-aptitude": 25,
         "english-language": 25
       }
@@ -3056,12 +3079,11 @@
       "examDate": "20/08/2021",
       "shiftNumber": 15,
       "totalQuestions": 100,
-      "flaggedCount": 0,
-      "manualReviewCount": 0,
+      "flaggedCount": 34,
+      "manualReviewCount": 34,
       "subjectDistribution": {
         "reasoning": 25,
-        "general-knowledge": 23,
-        "current-affairs": 2,
+        "general-knowledge": 25,
         "quantitative-aptitude": 25,
         "english-language": 25
       }
@@ -3076,12 +3098,11 @@
       "examDate": "23/08/2021",
       "shiftNumber": 16,
       "totalQuestions": 100,
-      "flaggedCount": 1,
-      "manualReviewCount": 0,
+      "flaggedCount": 33,
+      "manualReviewCount": 32,
       "subjectDistribution": {
         "reasoning": 25,
-        "general-knowledge": 22,
-        "current-affairs": 2,
+        "general-knowledge": 24,
         "general-science": 1,
         "quantitative-aptitude": 25,
         "english-language": 25
@@ -3097,12 +3118,11 @@
       "examDate": "23/08/2021",
       "shiftNumber": 17,
       "totalQuestions": 100,
-      "flaggedCount": 0,
-      "manualReviewCount": 0,
+      "flaggedCount": 32,
+      "manualReviewCount": 32,
       "subjectDistribution": {
         "reasoning": 25,
-        "general-knowledge": 20,
-        "current-affairs": 5,
+        "general-knowledge": 25,
         "quantitative-aptitude": 25,
         "english-language": 25
       }
@@ -3117,14 +3137,13 @@
       "examDate": "23/08/2021",
       "shiftNumber": 18,
       "totalQuestions": 100,
-      "flaggedCount": 1,
-      "manualReviewCount": 0,
+      "flaggedCount": 36,
+      "manualReviewCount": 35,
       "subjectDistribution": {
         "reasoning": 25,
-        "general-knowledge": 22,
-        "quantitative-aptitude": 26,
-        "current-affairs": 1,
-        "general-science": 1,
+        "general-knowledge": 23,
+        "general-science": 2,
+        "quantitative-aptitude": 25,
         "english-language": 25
       }
     },
@@ -3138,12 +3157,12 @@
       "examDate": "24/08/2021",
       "shiftNumber": 19,
       "totalQuestions": 100,
-      "flaggedCount": 0,
-      "manualReviewCount": 0,
+      "flaggedCount": 34,
+      "manualReviewCount": 34,
       "subjectDistribution": {
         "reasoning": 25,
-        "current-affairs": 5,
-        "general-knowledge": 20,
+        "general-knowledge": 24,
+        "general-science": 1,
         "quantitative-aptitude": 25,
         "english-language": 25
       }
@@ -3158,13 +3177,12 @@
       "examDate": "24/08/2021",
       "shiftNumber": 20,
       "totalQuestions": 100,
-      "flaggedCount": 0,
-      "manualReviewCount": 0,
+      "flaggedCount": 32,
+      "manualReviewCount": 32,
       "subjectDistribution": {
         "reasoning": 25,
-        "general-knowledge": 23,
+        "general-knowledge": 24,
         "general-science": 1,
-        "current-affairs": 1,
         "quantitative-aptitude": 25,
         "english-language": 25
       }
@@ -3179,12 +3197,12 @@
       "examDate": "24/08/2021",
       "shiftNumber": 21,
       "totalQuestions": 100,
-      "flaggedCount": 0,
-      "manualReviewCount": 0,
+      "flaggedCount": 32,
+      "manualReviewCount": 32,
       "subjectDistribution": {
         "reasoning": 25,
-        "general-knowledge": 23,
-        "current-affairs": 2,
+        "general-knowledge": 24,
+        "general-science": 1,
         "quantitative-aptitude": 25,
         "english-language": 25
       }
@@ -3203,8 +3221,8 @@
       "manualReviewCount": 0,
       "subjectDistribution": {
         "reasoning": 25,
-        "general-knowledge": 22,
-        "current-affairs": 2,
+        "general-knowledge": 23,
+        "current-affairs": 1,
         "general-science": 1,
         "quantitative-aptitude": 25,
         "english-language": 25
@@ -3224,8 +3242,8 @@
       "manualReviewCount": 0,
       "subjectDistribution": {
         "reasoning": 25,
-        "general-knowledge": 22,
-        "current-affairs": 2,
+        "general-knowledge": 23,
+        "current-affairs": 1,
         "general-science": 1,
         "quantitative-aptitude": 25,
         "english-language": 25
@@ -3245,8 +3263,8 @@
       "manualReviewCount": 0,
       "subjectDistribution": {
         "reasoning": 25,
-        "general-knowledge": 22,
-        "current-affairs": 2,
+        "general-knowledge": 23,
+        "current-affairs": 1,
         "general-science": 1,
         "quantitative-aptitude": 25,
         "english-language": 25
@@ -3266,9 +3284,9 @@
       "manualReviewCount": 0,
       "subjectDistribution": {
         "reasoning": 25,
-        "general-knowledge": 22,
+        "general-knowledge": 23,
         "general-science": 1,
-        "current-affairs": 2,
+        "current-affairs": 1,
         "quantitative-aptitude": 25,
         "english-language": 25
       }
@@ -3287,9 +3305,9 @@
       "manualReviewCount": 0,
       "subjectDistribution": {
         "reasoning": 25,
-        "general-knowledge": 22,
+        "general-knowledge": 23,
         "general-science": 1,
-        "current-affairs": 2,
+        "current-affairs": 1,
         "quantitative-aptitude": 25,
         "english-language": 25
       }
@@ -3308,9 +3326,9 @@
       "manualReviewCount": 0,
       "subjectDistribution": {
         "reasoning": 25,
-        "general-knowledge": 22,
+        "general-knowledge": 23,
         "general-science": 1,
-        "current-affairs": 2,
+        "current-affairs": 1,
         "quantitative-aptitude": 25,
         "english-language": 25
       }
@@ -3329,9 +3347,9 @@
       "manualReviewCount": 0,
       "subjectDistribution": {
         "reasoning": 25,
-        "general-knowledge": 22,
+        "general-knowledge": 23,
         "general-science": 1,
-        "current-affairs": 2,
+        "current-affairs": 1,
         "quantitative-aptitude": 25,
         "english-language": 25
       }
@@ -3350,8 +3368,8 @@
       "manualReviewCount": 0,
       "subjectDistribution": {
         "reasoning": 25,
-        "general-knowledge": 22,
-        "current-affairs": 2,
+        "general-knowledge": 23,
+        "current-affairs": 1,
         "general-science": 1,
         "quantitative-aptitude": 25,
         "english-language": 25
@@ -3371,8 +3389,8 @@
       "manualReviewCount": 0,
       "subjectDistribution": {
         "reasoning": 25,
-        "general-knowledge": 22,
-        "current-affairs": 2,
+        "general-knowledge": 23,
+        "current-affairs": 1,
         "general-science": 1,
         "quantitative-aptitude": 25,
         "english-language": 25
@@ -3392,8 +3410,8 @@
       "manualReviewCount": 0,
       "subjectDistribution": {
         "reasoning": 25,
-        "current-affairs": 2,
-        "general-knowledge": 22,
+        "general-knowledge": 23,
+        "current-affairs": 1,
         "general-science": 1,
         "quantitative-aptitude": 25,
         "english-language": 25
@@ -3413,8 +3431,8 @@
       "manualReviewCount": 0,
       "subjectDistribution": {
         "reasoning": 25,
-        "general-knowledge": 22,
-        "current-affairs": 2,
+        "general-knowledge": 23,
+        "current-affairs": 1,
         "general-science": 1,
         "quantitative-aptitude": 25,
         "english-language": 25
@@ -3434,8 +3452,8 @@
       "manualReviewCount": 0,
       "subjectDistribution": {
         "reasoning": 25,
-        "current-affairs": 2,
-        "general-knowledge": 22,
+        "current-affairs": 1,
+        "general-knowledge": 23,
         "general-science": 1,
         "quantitative-aptitude": 25,
         "english-language": 25
@@ -3455,9 +3473,9 @@
       "manualReviewCount": 0,
       "subjectDistribution": {
         "reasoning": 25,
-        "general-knowledge": 22,
+        "general-knowledge": 23,
         "general-science": 1,
-        "current-affairs": 2,
+        "current-affairs": 1,
         "quantitative-aptitude": 25,
         "english-language": 25
       }
@@ -3476,9 +3494,9 @@
       "manualReviewCount": 0,
       "subjectDistribution": {
         "reasoning": 25,
-        "general-knowledge": 22,
+        "general-knowledge": 23,
         "general-science": 1,
-        "current-affairs": 2,
+        "current-affairs": 1,
         "quantitative-aptitude": 25,
         "english-language": 25
       }
@@ -3494,7 +3512,7 @@
       "shiftNumber": 1,
       "totalQuestions": 100,
       "flaggedCount": 4,
-      "manualReviewCount": 0,
+      "manualReviewCount": 4,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 25,
@@ -3513,8 +3531,8 @@
       "examDate": "03 Aug 2026",
       "shiftNumber": 2,
       "totalQuestions": 100,
-      "flaggedCount": 2,
-      "manualReviewCount": 0,
+      "flaggedCount": 3,
+      "manualReviewCount": 3,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 26,
@@ -3533,13 +3551,14 @@
       "examDate": "03 Aug 2026",
       "shiftNumber": 3,
       "totalQuestions": 100,
-      "flaggedCount": 3,
-      "manualReviewCount": 0,
+      "flaggedCount": 7,
+      "manualReviewCount": 6,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 26,
         "reasoning": 30,
-        "current-affairs": 19
+        "current-affairs": 18,
+        "general-knowledge": 1
       }
     },
     {
@@ -3552,8 +3571,8 @@
       "examDate": "04 Aug 2026",
       "shiftNumber": 4,
       "totalQuestions": 100,
-      "flaggedCount": 1,
-      "manualReviewCount": 0,
+      "flaggedCount": 4,
+      "manualReviewCount": 4,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 25,
@@ -3571,8 +3590,8 @@
       "examDate": "04 Aug 2026",
       "shiftNumber": 5,
       "totalQuestions": 100,
-      "flaggedCount": 3,
-      "manualReviewCount": 0,
+      "flaggedCount": 6,
+      "manualReviewCount": 5,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 25,
@@ -3591,13 +3610,13 @@
       "examDate": "04 Aug 2026",
       "shiftNumber": 6,
       "totalQuestions": 100,
-      "flaggedCount": 2,
-      "manualReviewCount": 0,
+      "flaggedCount": 3,
+      "manualReviewCount": 2,
       "subjectDistribution": {
         "general-science": 25,
-        "quantitative-aptitude": 25,
+        "quantitative-aptitude": 26,
         "reasoning": 30,
-        "current-affairs": 20
+        "current-affairs": 19
       }
     },
     {
@@ -3610,8 +3629,8 @@
       "examDate": "05 Aug 2026",
       "shiftNumber": 7,
       "totalQuestions": 100,
-      "flaggedCount": 3,
-      "manualReviewCount": 0,
+      "flaggedCount": 4,
+      "manualReviewCount": 3,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 25,
@@ -3629,13 +3648,13 @@
       "examDate": "05 Aug 2026",
       "shiftNumber": 8,
       "totalQuestions": 100,
-      "flaggedCount": 2,
-      "manualReviewCount": 0,
+      "flaggedCount": 3,
+      "manualReviewCount": 3,
       "subjectDistribution": {
         "general-science": 25,
-        "quantitative-aptitude": 25,
+        "quantitative-aptitude": 26,
         "reasoning": 30,
-        "current-affairs": 19,
+        "current-affairs": 18,
         "general-knowledge": 1
       }
     },
@@ -3649,13 +3668,14 @@
       "examDate": "05 Aug 2026",
       "shiftNumber": 9,
       "totalQuestions": 100,
-      "flaggedCount": 6,
-      "manualReviewCount": 0,
+      "flaggedCount": 7,
+      "manualReviewCount": 6,
       "subjectDistribution": {
         "general-science": 25,
-        "quantitative-aptitude": 26,
+        "quantitative-aptitude": 25,
         "reasoning": 30,
-        "current-affairs": 19
+        "current-affairs": 19,
+        "general-knowledge": 1
       }
     },
     {
@@ -3668,8 +3688,8 @@
       "examDate": "06 Aug 2026",
       "shiftNumber": 10,
       "totalQuestions": 100,
-      "flaggedCount": 2,
-      "manualReviewCount": 0,
+      "flaggedCount": 5,
+      "manualReviewCount": 5,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 25,
@@ -3688,13 +3708,13 @@
       "examDate": "06 Aug 2026",
       "shiftNumber": 11,
       "totalQuestions": 100,
-      "flaggedCount": 3,
-      "manualReviewCount": 0,
+      "flaggedCount": 5,
+      "manualReviewCount": 5,
       "subjectDistribution": {
         "general-science": 25,
-        "quantitative-aptitude": 26,
+        "quantitative-aptitude": 25,
         "reasoning": 30,
-        "current-affairs": 19
+        "current-affairs": 20
       }
     },
     {
@@ -3707,8 +3727,8 @@
       "examDate": "06 Aug 2026",
       "shiftNumber": 12,
       "totalQuestions": 100,
-      "flaggedCount": 2,
-      "manualReviewCount": 0,
+      "flaggedCount": 4,
+      "manualReviewCount": 4,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 25,
@@ -3727,8 +3747,8 @@
       "examDate": "09 Aug 2026",
       "shiftNumber": 13,
       "totalQuestions": 100,
-      "flaggedCount": 2,
-      "manualReviewCount": 0,
+      "flaggedCount": 3,
+      "manualReviewCount": 3,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 25,
@@ -3747,13 +3767,13 @@
       "examDate": "09 Aug 2026",
       "shiftNumber": 14,
       "totalQuestions": 100,
-      "flaggedCount": 2,
-      "manualReviewCount": 0,
+      "flaggedCount": 4,
+      "manualReviewCount": 4,
       "subjectDistribution": {
         "general-science": 25,
-        "quantitative-aptitude": 26,
+        "quantitative-aptitude": 25,
         "reasoning": 30,
-        "current-affairs": 19
+        "current-affairs": 20
       }
     },
     {
@@ -3766,13 +3786,14 @@
       "examDate": "09 Aug 2026",
       "shiftNumber": 15,
       "totalQuestions": 100,
-      "flaggedCount": 1,
-      "manualReviewCount": 0,
+      "flaggedCount": 2,
+      "manualReviewCount": 2,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 25,
         "reasoning": 30,
-        "current-affairs": 20
+        "current-affairs": 18,
+        "general-knowledge": 2
       }
     },
     {
@@ -3785,8 +3806,8 @@
       "examDate": "10 Aug 2026",
       "shiftNumber": 16,
       "totalQuestions": 100,
-      "flaggedCount": 4,
-      "manualReviewCount": 0,
+      "flaggedCount": 6,
+      "manualReviewCount": 6,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 26,
@@ -3804,13 +3825,13 @@
       "examDate": "10 Aug 2026",
       "shiftNumber": 17,
       "totalQuestions": 100,
-      "flaggedCount": 5,
-      "manualReviewCount": 0,
+      "flaggedCount": 6,
+      "manualReviewCount": 5,
       "subjectDistribution": {
         "general-science": 25,
-        "quantitative-aptitude": 26,
+        "quantitative-aptitude": 25,
         "reasoning": 30,
-        "current-affairs": 19
+        "current-affairs": 20
       }
     },
     {
@@ -3823,8 +3844,8 @@
       "examDate": "10 Aug 2026",
       "shiftNumber": 18,
       "totalQuestions": 100,
-      "flaggedCount": 1,
-      "manualReviewCount": 0,
+      "flaggedCount": 3,
+      "manualReviewCount": 3,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 26,
@@ -3843,13 +3864,13 @@
       "examDate": "11 Aug 2026",
       "shiftNumber": 19,
       "totalQuestions": 100,
-      "flaggedCount": 3,
-      "manualReviewCount": 0,
+      "flaggedCount": 5,
+      "manualReviewCount": 5,
       "subjectDistribution": {
         "general-science": 25,
-        "quantitative-aptitude": 26,
+        "quantitative-aptitude": 25,
         "reasoning": 30,
-        "current-affairs": 19
+        "current-affairs": 20
       }
     },
     {
@@ -3862,13 +3883,13 @@
       "examDate": "11 Aug 2026",
       "shiftNumber": 20,
       "totalQuestions": 100,
-      "flaggedCount": 2,
-      "manualReviewCount": 0,
+      "flaggedCount": 5,
+      "manualReviewCount": 5,
       "subjectDistribution": {
         "general-science": 25,
-        "quantitative-aptitude": 26,
+        "quantitative-aptitude": 25,
         "reasoning": 30,
-        "current-affairs": 18,
+        "current-affairs": 19,
         "general-knowledge": 1
       }
     },
@@ -3883,7 +3904,7 @@
       "shiftNumber": 21,
       "totalQuestions": 100,
       "flaggedCount": 4,
-      "manualReviewCount": 0,
+      "manualReviewCount": 3,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 25,
@@ -3902,8 +3923,8 @@
       "examDate": "12 Aug 2026",
       "shiftNumber": 22,
       "totalQuestions": 100,
-      "flaggedCount": 6,
-      "manualReviewCount": 0,
+      "flaggedCount": 9,
+      "manualReviewCount": 9,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 26,
@@ -3922,12 +3943,12 @@
       "shiftNumber": 23,
       "totalQuestions": 100,
       "flaggedCount": 4,
-      "manualReviewCount": 0,
+      "manualReviewCount": 4,
       "subjectDistribution": {
         "general-science": 25,
-        "quantitative-aptitude": 26,
+        "quantitative-aptitude": 25,
         "reasoning": 30,
-        "current-affairs": 18,
+        "current-affairs": 19,
         "general-knowledge": 1
       }
     },
@@ -3941,8 +3962,8 @@
       "examDate": "12 Aug 2026",
       "shiftNumber": 24,
       "totalQuestions": 100,
-      "flaggedCount": 4,
-      "manualReviewCount": 0,
+      "flaggedCount": 6,
+      "manualReviewCount": 6,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 25,
@@ -3961,7 +3982,7 @@
       "shiftNumber": 25,
       "totalQuestions": 100,
       "flaggedCount": 4,
-      "manualReviewCount": 0,
+      "manualReviewCount": 4,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 25,
@@ -3981,7 +4002,7 @@
       "shiftNumber": 26,
       "totalQuestions": 100,
       "flaggedCount": 2,
-      "manualReviewCount": 0,
+      "manualReviewCount": 1,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 26,
@@ -4001,13 +4022,12 @@
       "shiftNumber": 27,
       "totalQuestions": 100,
       "flaggedCount": 4,
-      "manualReviewCount": 0,
+      "manualReviewCount": 4,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 25,
         "reasoning": 30,
-        "current-affairs": 19,
-        "computer-science": 1
+        "current-affairs": 20
       }
     },
     {
@@ -4020,14 +4040,14 @@
       "examDate": "14 Aug 2026",
       "shiftNumber": 28,
       "totalQuestions": 100,
-      "flaggedCount": 3,
-      "manualReviewCount": 0,
+      "flaggedCount": 5,
+      "manualReviewCount": 4,
       "subjectDistribution": {
         "general-science": 25,
-        "quantitative-aptitude": 26,
+        "quantitative-aptitude": 25,
         "reasoning": 30,
-        "current-affairs": 17,
-        "computer-science": 2
+        "current-affairs": 19,
+        "computer-science": 1
       }
     },
     {
@@ -4040,13 +4060,13 @@
       "examDate": "14 Aug 2026",
       "shiftNumber": 29,
       "totalQuestions": 100,
-      "flaggedCount": 2,
-      "manualReviewCount": 0,
+      "flaggedCount": 4,
+      "manualReviewCount": 4,
       "subjectDistribution": {
         "general-science": 25,
-        "quantitative-aptitude": 26,
+        "quantitative-aptitude": 25,
         "reasoning": 30,
-        "current-affairs": 19
+        "current-affairs": 20
       }
     },
     {
@@ -4059,8 +4079,8 @@
       "examDate": "14 Aug 2026",
       "shiftNumber": 30,
       "totalQuestions": 100,
-      "flaggedCount": 3,
-      "manualReviewCount": 0,
+      "flaggedCount": 6,
+      "manualReviewCount": 6,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 25,
@@ -4079,13 +4099,13 @@
       "examDate": "17 Aug 2026",
       "shiftNumber": 31,
       "totalQuestions": 100,
-      "flaggedCount": 3,
-      "manualReviewCount": 0,
+      "flaggedCount": 5,
+      "manualReviewCount": 4,
       "subjectDistribution": {
         "general-science": 25,
-        "quantitative-aptitude": 26,
+        "quantitative-aptitude": 25,
         "reasoning": 30,
-        "current-affairs": 19
+        "current-affairs": 20
       }
     },
     {
@@ -4099,7 +4119,7 @@
       "shiftNumber": 32,
       "totalQuestions": 100,
       "flaggedCount": 3,
-      "manualReviewCount": 0,
+      "manualReviewCount": 3,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 25,
@@ -4118,8 +4138,8 @@
       "examDate": "17 Aug 2026",
       "shiftNumber": 33,
       "totalQuestions": 100,
-      "flaggedCount": 3,
-      "manualReviewCount": 0,
+      "flaggedCount": 5,
+      "manualReviewCount": 4,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 26,
@@ -4139,14 +4159,13 @@
       "shiftNumber": 34,
       "totalQuestions": 100,
       "flaggedCount": 3,
-      "manualReviewCount": 0,
+      "manualReviewCount": 3,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 25,
         "reasoning": 30,
-        "current-affairs": 18,
-        "general-knowledge": 1,
-        "computer-science": 1
+        "current-affairs": 19,
+        "general-knowledge": 1
       }
     },
     {
@@ -4159,8 +4178,8 @@
       "examDate": "18 Aug 2026",
       "shiftNumber": 35,
       "totalQuestions": 100,
-      "flaggedCount": 2,
-      "manualReviewCount": 0,
+      "flaggedCount": 4,
+      "manualReviewCount": 4,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 25,
@@ -4179,14 +4198,13 @@
       "examDate": "18 Aug 2026",
       "shiftNumber": 36,
       "totalQuestions": 100,
-      "flaggedCount": 6,
-      "manualReviewCount": 0,
+      "flaggedCount": 8,
+      "manualReviewCount": 8,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 25,
         "reasoning": 30,
-        "current-affairs": 18,
-        "computer-science": 2
+        "current-affairs": 20
       }
     },
     {
@@ -4199,8 +4217,8 @@
       "examDate": "19 Aug 2026",
       "shiftNumber": 37,
       "totalQuestions": 100,
-      "flaggedCount": 1,
-      "manualReviewCount": 0,
+      "flaggedCount": 3,
+      "manualReviewCount": 3,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 25,
@@ -4220,12 +4238,13 @@
       "shiftNumber": 38,
       "totalQuestions": 100,
       "flaggedCount": 7,
-      "manualReviewCount": 0,
+      "manualReviewCount": 6,
       "subjectDistribution": {
         "general-science": 25,
-        "quantitative-aptitude": 26,
+        "quantitative-aptitude": 25,
         "reasoning": 30,
-        "current-affairs": 19
+        "current-affairs": 19,
+        "general-knowledge": 1
       }
     },
     {
@@ -4239,13 +4258,12 @@
       "shiftNumber": 39,
       "totalQuestions": 100,
       "flaggedCount": 4,
-      "manualReviewCount": 0,
+      "manualReviewCount": 2,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 25,
         "reasoning": 30,
-        "current-affairs": 19,
-        "general-knowledge": 1
+        "current-affairs": 20
       }
     },
     {
@@ -4258,8 +4276,8 @@
       "examDate": "20 Aug 2026",
       "shiftNumber": 40,
       "totalQuestions": 100,
-      "flaggedCount": 6,
-      "manualReviewCount": 0,
+      "flaggedCount": 9,
+      "manualReviewCount": 9,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 25,
@@ -4279,7 +4297,7 @@
       "shiftNumber": 41,
       "totalQuestions": 100,
       "flaggedCount": 6,
-      "manualReviewCount": 0,
+      "manualReviewCount": 5,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 25,
@@ -4297,8 +4315,8 @@
       "examDate": "20 Aug 2026",
       "shiftNumber": 42,
       "totalQuestions": 100,
-      "flaggedCount": 5,
-      "manualReviewCount": 0,
+      "flaggedCount": 6,
+      "manualReviewCount": 5,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 25,
@@ -4316,14 +4334,13 @@
       "examDate": "21 Aug 2026",
       "shiftNumber": 43,
       "totalQuestions": 100,
-      "flaggedCount": 4,
-      "manualReviewCount": 0,
+      "flaggedCount": 5,
+      "manualReviewCount": 5,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 25,
         "reasoning": 30,
-        "current-affairs": 17,
-        "computer-science": 1,
+        "current-affairs": 18,
         "general-knowledge": 2
       }
     },
@@ -4338,12 +4355,12 @@
       "shiftNumber": 44,
       "totalQuestions": 100,
       "flaggedCount": 4,
-      "manualReviewCount": 0,
+      "manualReviewCount": 3,
       "subjectDistribution": {
         "general-science": 25,
-        "quantitative-aptitude": 26,
+        "quantitative-aptitude": 25,
         "reasoning": 30,
-        "current-affairs": 19
+        "current-affairs": 20
       }
     },
     {
@@ -4357,7 +4374,7 @@
       "shiftNumber": 45,
       "totalQuestions": 100,
       "flaggedCount": 6,
-      "manualReviewCount": 0,
+      "manualReviewCount": 5,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 25,
@@ -4375,8 +4392,8 @@
       "examDate": "25 Aug 2026",
       "shiftNumber": 46,
       "totalQuestions": 100,
-      "flaggedCount": 5,
-      "manualReviewCount": 0,
+      "flaggedCount": 7,
+      "manualReviewCount": 7,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 25,
@@ -4394,8 +4411,8 @@
       "examDate": "25 Aug 2026",
       "shiftNumber": 47,
       "totalQuestions": 100,
-      "flaggedCount": 3,
-      "manualReviewCount": 0,
+      "flaggedCount": 4,
+      "manualReviewCount": 3,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 25,
@@ -4414,8 +4431,8 @@
       "examDate": "25 Aug 2026",
       "shiftNumber": 48,
       "totalQuestions": 100,
-      "flaggedCount": 6,
-      "manualReviewCount": 0,
+      "flaggedCount": 7,
+      "manualReviewCount": 7,
       "subjectDistribution": {
         "general-science": 25,
         "quantitative-aptitude": 25,
@@ -4437,9 +4454,9 @@
       "flaggedCount": 13,
       "manualReviewCount": 13,
       "subjectDistribution": {
-        "general-knowledge": 103,
+        "general-knowledge": 105,
         "current-affairs": 14,
-        "reasoning": 16,
+        "reasoning": 14,
         "quantitative-aptitude": 13
       }
     },
@@ -4469,13 +4486,12 @@
       "examDate": "23 Feb 2025",
       "shiftNumber": 1,
       "totalQuestions": 150,
-      "flaggedCount": 0,
-      "manualReviewCount": 0,
+      "flaggedCount": 1,
+      "manualReviewCount": 1,
       "subjectDistribution": {
-        "general-knowledge": 75,
-        "general-science": 72,
-        "quantitative-aptitude": 2,
-        "current-affairs": 1
+        "general-knowledge": 90,
+        "general-science": 59,
+        "quantitative-aptitude": 1
       }
     }
   ],

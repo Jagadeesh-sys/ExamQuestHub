@@ -15,9 +15,94 @@ import {
   getQuestionText
 } from '../src/utils/questionClassifier.js';
 import { MOCK_QUESTIONS_DATABASE } from '../src/data/mockTestsData.js';
-import { SUBJECT_TOPIC_TREE } from '../src/constants/examHierarchy.js';
+import { CANONICAL_SUBJECTS, SUBJECT_TOPIC_TREE } from '../src/constants/examHierarchy.js';
 import { FULL_MOCK_SERIES, SECTIONAL_TESTS, SUBJECT_MOCK_TESTS } from '../src/data/fullMockSeriesData.js';
 import { MOCK_TESTS_METADATA } from '../src/data/mockTestsMetadata.js';
+
+const SUBJECT_NAME_BY_ID = Object.fromEntries(CANONICAL_SUBJECTS.map((s) => [s.id, s.name]));
+const LEGACY_CATEGORY_BY_SUBJECT_ID = {
+  'general-knowledge': 'gk',
+  'current-affairs': 'ca',
+  'quantitative-aptitude': 'quant',
+  reasoning: 'reasoning',
+  'general-science': 'general-science',
+  'english-language': 'english',
+  'computer-science': 'cse'
+};
+
+const TOPIC_ALIAS_MAP = {
+  geometry: 'mensuration-geometry',
+  mensuration: 'mensuration-geometry',
+  percentage: 'percentage-profit-loss',
+  'profit-loss': 'percentage-profit-loss',
+  interest: 'percentage-profit-loss',
+  'ratio-proportion': 'ratio-proportion-mixtures',
+  average: 'ratio-proportion-mixtures',
+  'time-work': 'time-speed-distance-work',
+  'time-speed-distance': 'time-speed-distance-work',
+  algebra: 'algebra-trigonometry',
+  trigonometry: 'algebra-trigonometry',
+  simplification: 'number-system',
+  'indian-geography': 'geography',
+  'indian-society': 'government-schemes',
+  'art-culture': 'static-gk',
+  'awards-honours': 'static-gk',
+  'books-authors': 'static-gk',
+  'important-days': 'static-gk',
+  sports: 'static-gk',
+  organisations: 'static-gk',
+  'human-body': 'biology',
+  diseases: 'biology',
+  'scientific-instruments': 'physics',
+  'inventions-discoveries': 'physics',
+  'science-technology': 'science-tech-ca',
+  fundamentals: 'computer-fundamentals',
+  networks: 'computer-networks',
+  programming: 'programming-oop',
+  'data-structures': 'data-structures-algorithms',
+  'cyber-security': 'software-engineering',
+  'web-tech': 'computer-networks',
+  'international-summits': 'international-affairs',
+  'economy-banking': 'economy-banking-ca',
+  'defence-space': 'defence-summits-ca',
+  'sports-events': 'sports-awards-ca',
+  'awards-appointments': 'sports-awards-ca',
+  'science-environment': 'science-tech-ca',
+  grammar: 'grammar-error-spotting',
+  'error-detection': 'grammar-error-spotting',
+  'sentence-improvement': 'grammar-error-spotting',
+  voice: 'grammar-error-spotting',
+  speech: 'grammar-error-spotting',
+  'fill-in-the-blanks': 'grammar-error-spotting',
+  'synonyms-antonyms': 'vocabulary',
+  'cloze-test': 'reading-comprehension',
+  analogy: 'analogies-classification',
+  classification: 'analogies-classification',
+  'number-series': 'series-coding-decoding',
+  'alphabet-series': 'series-coding-decoding',
+  'coding-decoding': 'series-coding-decoding',
+  'mathematical-operations': 'series-coding-decoding',
+  'blood-relations': 'blood-relations-directions',
+  'direction-sense': 'blood-relations-directions',
+  ranking: 'blood-relations-directions',
+  syllogism: 'syllogism-conclusions',
+  'venn-diagrams': 'syllogism-conclusions',
+  'seating-arrangement': 'puzzles-seating',
+  puzzles: 'puzzles-seating',
+  'non-verbal': 'non-verbal-reasoning'
+};
+
+function resolveValidTopicIdForSubject(subjectId, rawTopicId, fallbackTopicId = null) {
+  const treeTopics = SUBJECT_TOPIC_TREE[subjectId] || [];
+  const cleanRaw = String(rawTopicId || '').toLowerCase().trim();
+  const aliased = TOPIC_ALIAS_MAP[cleanRaw] || cleanRaw;
+  const direct = treeTopics.find((t) => t.id === aliased || t.id === cleanRaw);
+  if (direct) return direct.id;
+  const fbClean = String(fallbackTopicId || '').toLowerCase().trim();
+  const fbMatch = treeTopics.find((t) => t.id === fbClean);
+  if (fbMatch) return fbMatch.id;
+  return treeTopics[0]?.id || 'static-gk';
+}
 
 const TOTAL_TOPIC_UNITS = Object.values(SUBJECT_TOPIC_TREE).reduce(
   (acc, list) => acc + (Array.isArray(list) ? list.length : 0),
@@ -172,7 +257,11 @@ async function run() {
         }
       }
 
-      if (flags.includes('EMPTY_QUESTION_TEXT') || flags.includes('MISSING_OPTIONS')) {
+      if (
+        flags.includes('EMPTY_QUESTION_TEXT') ||
+        flags.includes('MISSING_OPTIONS') ||
+        flags.includes('PLACEHOLDER_OR_STUB_TEXT')
+      ) {
         fileIncomplete++;
       }
 
@@ -187,8 +276,9 @@ async function run() {
       };
       const prevCanonicalSubId = canonicalBeforeMap[q.subject] || 'general-knowledge';
       const prevTopicId = q.topicId || '';
+      const clsCanonicalTopicId = resolveValidTopicIdForSubject(cls.subjectId, cls.topicId);
       const subjectActuallyChanged = prevCanonicalSubId !== cls.subjectId;
-      const metadataDifferent = q.subjectId !== cls.subjectId || prevTopicId !== cls.topicId || q.subject !== cls.subjectName;
+      const metadataDifferent = q.subjectId !== cls.subjectId || prevTopicId !== clsCanonicalTopicId || q.subject !== cls.subjectName;
 
       if (cls.confidence >= 80) {
         if (subjectActuallyChanged) {
@@ -209,7 +299,7 @@ async function run() {
               to: {
                 subject: cls.subjectName,
                 subjectId: cls.subjectId,
-                topicId: cls.topicId,
+                topicId: clsCanonicalTopicId,
                 subtopic: cls.subtopic
               },
               confidence: cls.confidence,
@@ -221,20 +311,32 @@ async function run() {
         q.subject = cls.subjectName;
         q.subjectId = cls.subjectId;
         q.categoryId = cls.categoryId;
-        q.topicId = cls.topicId;
+        q.topicId = clsCanonicalTopicId;
         q.topic = cls.topicName;
         q.subtopic = cls.subtopic;
         q.classificationStatus = cls.classificationStatus;
       } else {
-        // Low confidence (<80%): NEVER auto-assign silently; preserve original canonical subject & queue for Admin Review
+        // Low confidence (<80%): NEVER store NONE/uncanonical/cross-subject topics; preserve valid canonical pair & queue for Admin Review
         fileManualQueue++;
         auditSummary.lowConfidenceManualQueueCount++;
-        q.subjectId = canonicalBeforeMap[q.subject] ? prevCanonicalSubId : cls.subjectId;
+        const preservedSubId = canonicalBeforeMap[q.subject] ? prevCanonicalSubId : cls.subjectId;
+        const safeTopicId = resolveValidTopicIdForSubject(
+          preservedSubId,
+          q.topicId,
+          cls.subjectId === preservedSubId ? clsCanonicalTopicId : null
+        );
+        const topicMeta = (SUBJECT_TOPIC_TREE[preservedSubId] || []).find((t) => t.id === safeTopicId);
+        q.subjectId = preservedSubId;
+        q.subject = SUBJECT_NAME_BY_ID[preservedSubId] || cls.subjectName;
+        q.categoryId = LEGACY_CATEGORY_BY_SUBJECT_ID[preservedSubId] || cls.categoryId;
+        q.topicId = safeTopicId;
+        q.topic = topicMeta?.name || cls.topicName;
+        q.subtopic = q.subtopic && q.subtopic !== 'NONE' ? q.subtopic : (topicMeta?.name || cls.subtopic);
         q.classificationStatus = 'MANUAL_REVIEW';
         q.suggestedClassification = {
           subject: cls.subjectName,
           subjectId: cls.subjectId,
-          topicId: cls.topicId,
+          topicId: clsCanonicalTopicId,
           subtopic: cls.subtopic,
           confidence: cls.confidence,
           reason: cls.reasoning
@@ -253,8 +355,12 @@ async function run() {
         q.duplicateGroupId = duplicateOf;
       }
 
-      // Collect unique-question manifest statistics matching runtime deduplication
-      const isBroken = flags.includes('EMPTY_QUESTION_TEXT') || getOptionTexts(q).filter(Boolean).length < 2;
+      // Collect unique-question playable manifest statistics matching runtime isPlayableQuestion
+      const isBroken =
+        flags.includes('EMPTY_QUESTION_TEXT') ||
+        flags.includes('PLACEHOLDER_OR_STUB_TEXT') ||
+        flags.includes('MISSING_OPTIONS') ||
+        getOptionTexts(q).filter(Boolean).length < 4;
       if (!isBroken && !uniqueQuestionIds.has(q.id) && (!sig || !uniqueSignatures.has(sig))) {
         uniqueQuestionIds.add(q.id);
         if (sig) uniqueSignatures.add(sig);
@@ -262,7 +368,7 @@ async function run() {
         auditSummary.confidenceTiers[cls.confidenceTier] = (auditSummary.confidenceTiers[cls.confidenceTier] || 0) + 1;
         const effectiveSubId = q.subjectId || cls.subjectId;
         auditSummary.subjectCountsAfter[effectiveSubId] = (auditSummary.subjectCountsAfter[effectiveSubId] || 0) + 1;
-        const effectiveTopicId = q.topicId || cls.topicId;
+        const effectiveTopicId = resolveValidTopicIdForSubject(effectiveSubId, q.topicId || cls.topicId);
         const topicKey = `${effectiveSubId}::${effectiveTopicId}`;
         auditSummary.topicCounts[topicKey] = (auditSummary.topicCounts[topicKey] || 0) + 1;
 
@@ -348,16 +454,26 @@ async function run() {
     }
   }
 
-  // Incorporate Current Affairs monthly MCQs into manifest counts
+  // Incorporate Current Affairs monthly MCQs into manifest counts with conceptual subtopics
   for (const caList of Object.values(MOCK_QUESTIONS_DATABASE || {})) {
     if (!Array.isArray(caList)) continue;
     for (const caQ of caList) {
       if (!caQ || !caQ.id || uniqueQuestionIds.has(caQ.id)) continue;
       uniqueQuestionIds.add(caQ.id);
+      const caCls = classifyQuestionConceptually({
+        id: caQ.id,
+        question: { en: caQ.question },
+        options: {
+          en: [caQ.options?.A || '', caQ.options?.B || '', caQ.options?.C || '', caQ.options?.D || '']
+        },
+        subtopic: caQ.topic,
+        _sourceOrigin: 'current-affairs'
+      });
+      const caTopicId = resolveValidTopicIdForSubject('current-affairs', caCls.topicId, 'national-affairs');
       auditSummary.uniqueValidTotal++;
       auditSummary.examBreakdown.currentAffairsCompendium++;
       auditSummary.subjectCountsAfter['current-affairs'] = (auditSummary.subjectCountsAfter['current-affairs'] || 0) + 1;
-      auditSummary.topicCounts['current-affairs::national-affairs'] = (auditSummary.topicCounts['current-affairs::national-affairs'] || 0) + 1;
+      auditSummary.topicCounts[`current-affairs::${caTopicId}`] = (auditSummary.topicCounts[`current-affairs::${caTopicId}`] || 0) + 1;
       auditSummary.confidenceTiers.HIGH++;
     }
   }

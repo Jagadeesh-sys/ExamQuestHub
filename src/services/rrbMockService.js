@@ -19,7 +19,12 @@ import {
   getCachedUnifiedStats,
   saveCachedUnifiedStats
 } from '../utils/questionStats.js';
-import { extractProvenance, getOptionTexts, getQuestionText } from '../utils/questionClassifier.js';
+import {
+  extractProvenance,
+  getOptionTexts,
+  getQuestionText,
+  isStubOrPlaceholderQuestion
+} from '../utils/questionClassifier.js';
 import {
   generateCustomOrPracticeMock,
   generateOfficialFullMock,
@@ -202,7 +207,7 @@ export function classifyComputerTopic(question) {
   return 'Computer Fundamentals & Awareness';
 }
 
-const STORAGE_KEY_CACHED_SHIFTS = 'eqh_cached_cbt_shifts_v10';
+const STORAGE_KEY_CACHED_SHIFTS = 'eqh_cached_cbt_shifts_v11';
 const OPTIONAL_DATA_FILES = new Set(['appscGroup2Prelims2024Full.json']);
 
 let cachedQuestions = null;
@@ -442,7 +447,7 @@ export async function loadAllRRBQuestions(forceRefresh = false) {
             const rawText = getQuestionText(rawQ);
             const optsArray = getOptionTexts(rawQ);
             const validOpts = optsArray.filter((o) => typeof o === 'string' && o.trim().length > 0);
-            const isBrokenExtraction = !rawText || rawText.length < 2 || validOpts.length < 2;
+            const isBrokenExtraction = !rawText || isStubOrPlaceholderQuestion(rawQ).isStub || validOpts.length < 4;
 
             if (isBrokenExtraction) {
               fileIncomplete++;
@@ -1062,29 +1067,17 @@ export async function getQuestionsForTopic(subjectId, topicSlug, limit = null) {
   const cleanSlug = String(topicSlug || '').toLowerCase().trim();
   const canonicalSlug = resolveCanonicalTopicId(cleanSlug);
 
-  let filtered = subjectQuestions.filter((q) => {
+  const filtered = subjectQuestions.filter((q) => {
     const c = classifyQuestionCached(q);
+    if (c.subjectId !== canonicalSub) return false;
     const qTopicCanonical = resolveCanonicalTopicId(c.topicId || q.topicId || '');
     return (
       c.topicId === cleanSlug ||
       c.topicId === canonicalSlug ||
       qTopicCanonical === canonicalSlug ||
-      slugifyTopic(c.topicName) === cleanSlug ||
-      slugifyTopic(q.subtopic) === cleanSlug ||
-      String(q.subtopic || '').toLowerCase().includes(cleanSlug.replace(/-/g, ' '))
+      slugifyTopic(c.topicName) === cleanSlug
     );
   });
-
-  // Fallback keyword search within the same subject pool if strict slug gave 0
-  if (filtered.length === 0) {
-    const keywords = cleanSlug.split('-').filter((k) => k.length > 3);
-    if (keywords.length > 0) {
-      filtered = subjectQuestions.filter((q) => {
-        const text = `${getQuestionText(q)} ${q.subtopic || ''}`.toLowerCase();
-        return keywords.some((k) => text.includes(k));
-      });
-    }
-  }
 
   const parsedLimit = limit && limit !== 'all' ? parseInt(limit, 10) : null;
   const effectiveLimit = Number.isFinite(parsedLimit) && parsedLimit > 0 ? parsedLimit : null;
@@ -1222,11 +1215,9 @@ export async function getQuestionsForShift(shiftNumberOrId, subject = null, opti
     (a, b) => (a.originalOrder || a.questionNumber || 0) - (b.originalOrder || b.questionNumber || 0)
   );
 
-  // Exclude broken empty PDF placeholders during CBT playback unless Admin explicitly requests all raw rows
+  // Exclude broken empty/stub/incomplete PDF placeholders during CBT playback unless Admin explicitly requests all raw rows
   if (!options?.includeIncomplete) {
-    shiftFiltered = shiftFiltered.filter(
-      (q) => getQuestionText(q).length >= 2 && getOptionTexts(q).filter((o) => o.length > 0).length >= 2
-    );
+    shiftFiltered = shiftFiltered.filter(isPlayableQuestion);
   }
 
   if (!subject || subject === 'All' || subject === 'all' || subject === 'full') {
@@ -1885,7 +1876,10 @@ export async function getEngineMockTest(testId, subjectParam = null, limitParam 
       let topicMatched = subjectQuestions.filter((q) => {
         const c = classifyQuestionCached(q);
         const qTopicCanonical = resolveCanonicalTopicId(c.topicId || q.topicId || '');
-        if (canonicalSub === 'general-science' || canonicalSub === 'current-affairs') {
+        if (
+          (canonicalSub === 'general-science' && subSubjectId === 'general-science') ||
+          (canonicalSub === 'current-affairs' && subSubjectId === 'current-affairs')
+        ) {
           return c.subjectId === canonicalSub;
         }
         return (

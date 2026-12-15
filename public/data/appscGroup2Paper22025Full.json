@@ -6589,12 +6589,12 @@
       "questionNumber": 76,
       "sectionNumber": 2,
       "sectionName": "Science and Technology",
-      "subject": "General Science",
-      "subjectId": "general-science",
+      "subject": "General Knowledge",
+      "subjectId": "general-knowledge",
       "categoryId": "gk",
-      "topicId": "physics",
-      "topic": "Physics",
-      "subtopic": "General Science & Technology",
+      "topicId": "environment-ecology",
+      "topic": "Environment & Ecology",
+      "subtopic": "Environment & Ecology",
       "pdfSubtopic": "Environment & Climate Change",
       "question": {
         "en": "What is the key characteristic of black carbon that accelerates global warming ?",
@@ -6629,11 +6629,11 @@
       "paperUrl": "/assets/aistudio/Group-2-_-Prelims-Exam-Question-Paper-2-2025_copy_f6e37955.pdf",
       "paperFileName": "Group-2-_-Prelims-Exam-Question-Paper-2-2025.pdf",
       "createdAt": "2026-11-13T01:45:00.000Z",
-      "classificationStatus": "SUGGESTED_REVIEW",
+      "classificationStatus": "AUTO_VERIFIED",
       "secondaryTags": [],
-      "classificationConfidence": 82,
-      "classificationTier": "REVIEW",
-      "classificationReasoning": "Matched Physics/Chemistry/Biology concept",
+      "classificationConfidence": 95,
+      "classificationTier": "HIGH",
+      "classificationReasoning": "Matched General Knowledge (environment-ecology) concept",
       "provenance": {
         "originExamId": "appsc-group-2",
         "originExamName": "APPSC Group-2 Paper-2 (2025)",
@@ -6650,17 +6650,37 @@
       "originalOrder": 76,
       "eligibleExams": [
         "appsc-group2-mains-p2",
-        "rrb-group-d-cbt",
         "rrb-ntpc-ug-cbt1",
         "rrb-ntpc-ug-cbt2",
         "rrb-ntpc-grad-cbt1",
         "rrb-ntpc-grad-cbt2",
+        "rrb-group-d-cbt",
         "ssc-cgl-tier1",
         "ssc-cgl-tier2",
         "ssc-chsl-tier1",
+        "ssc-chsl-tier2",
         "ssc-mts-cbe"
       ],
-      "qualityFlags": []
+      "qualityFlags": [],
+      "classificationHistory": [
+        {
+          "at": "2026-12-14T12:34:06.635Z",
+          "from": {
+            "subject": "General Science",
+            "subjectId": "general-science",
+            "topicId": "physics",
+            "subtopic": "General Science & Technology"
+          },
+          "to": {
+            "subject": "General Knowledge",
+            "subjectId": "general-knowledge",
+            "topicId": "environment-ecology",
+            "subtopic": "Environment & Ecology"
+          },
+          "confidence": 95,
+          "reason": "Matched General Knowledge (environment-ecology) concept"
+        }
+      ]
     },
     {
       "id": "appsc-group2-2025-p2-q77",
@@ -6768,9 +6788,9 @@
       "subject": "General Science",
       "subjectId": "general-science",
       "categoryId": "gk",
-      "topicId": "physics",
-      "topic": "Physics",
-      "subtopic": "General Science & Technology",
+      "topicId": "biology",
+      "topic": "Biology",
+      "subtopic": "Biology & Life Sciences",
       "pdfSubtopic": "Biology & Human Diseases",
       "question": {
         "en": "Disease transmitting vector is not a Mosquito for which disease ?",
@@ -6805,10 +6825,10 @@
       "paperUrl": "/assets/aistudio/Group-2-_-Prelims-Exam-Question-Paper-2-2025_copy_f6e37955.pdf",
       "paperFileName": "Group-2-_-Prelims-Exam-Question-Paper-2-2025.pdf",
       "createdAt": "2026-11-13T01:45:00.000Z",
-      "classificationStatus": "SUGGESTED_REVIEW",
+      "classificationStatus": "AUTO_VERIFIED",
       "secondaryTags": [],
-      "classificationConfidence": 82,
-      "classificationTier": "REVIEW",
+      "classificationConfidence": 96,
+      "classificationTier": "HIGH",
       "classificationReasoning": "Matched Physics/Chemistry/Biology concept",
       "provenance": {
         "originExamId": "appsc-group-2",
@@ -7117,12 +7137,12 @@
       "questionNumber": 82,
       "sectionNumber": 2,
       "sectionName": "Science and Technology",
-      "subject": "General Science",
-      "subjectId": "general-science",
+      "subject": "General Knowledge",
+      "subjectId": "general-knowledge",
       "categoryId": "gk",
-      "topicId": "physics",
-      "topic": "Physics",
-      "subtopic": "General Science & Technology",
+      "topicId": "geography",
+      "topic": "Geography",
+      "subtopic": "Geography",
       "pdfSubtopic": "Environment & Pollution",
       "question": {
         "en": "Match the pollution type with its major source.\nPollution Type\na. Air Pollution\nb. Water Pollution\nc. Soil Pollution\nd. Noise Pollution\n\nMajor Source\nI. Sewage\nII. Industrial emissions\nIII. Use of chemical fertilizers\nIV. Construction activities\n\nCodes (a b c d) :",
@@ -7157,11 +7177,11 @@
       "paperUrl": "/assets/aistudio/Group-2-_-Prelims-Exam-Question-Paper-2-2025_copy_f6e37955.pdf",
       "paperFileName": "Group-2-_-Prelims-Exam-Question-Paper-2-2025.pdf",
       "createdAt": "2026-11-13T01:45:00.000Z",
-      "classificationStatus": "SUGGESTED_REVIEW",
+      "classificationStatus": "AUTO_VERIFIED",
       "secondaryTags": [],
-      "classificationConfidence": 82,
-      "classificationTier": "REVIEW",
-      "classificationReasoning": "Matched Physics/Chemistry/Biology concept",
+      "classificationConfidence": 95,
+      "classificationTier": "HIGH",
+      "classificationReasoning": "Matched General Knowledge (geography) concept",
       "provenance": {
         "originExamId": "appsc-group-2",
         "originExamName": "APPSC Group-2 Paper-2 (2025)",
@@ -7178,17 +7198,38 @@
       "originalOrder": 82,
       "eligibleExams": [
         "appsc-group2-mains-p2",
-        "rrb-group-d-cbt",
         "rrb-ntpc-ug-cbt1",
         "rrb-ntpc-ug-cbt2",
         "rrb-ntpc-grad-cbt1",
         "rrb-ntpc-grad-cbt2",
+        "rrb-group-d-cbt",
         "ssc-cgl-tier1",
         "ssc-cgl-tier2",
         "ssc-chsl-tier1",
-        "ssc-mts-cbe"
+        "ssc-chsl-tier2",
+        "ssc-mts-cbe",
+        "appsc-group2-prelims"
       ],
-      "qualityFlags": []
+      "qualityFlags": [],
+      "classificationHistory": [
+        {
+          "at": "2026-12-14T12:34:06.636Z",
+          "from": {
+            "subject": "General Science",
+            "subjectId": "general-science",
+            "topicId": "physics",
+            "subtopic": "General Science & Technology"
+          },
+          "to": {
+            "subject": "General Knowledge",
+            "subjectId": "general-knowledge",
+            "topicId": "geography",
+            "subtopic": "Geography"
+          },
+          "confidence": 95,
+          "reason": "Matched General Knowledge (geography) concept"
+        }
+      ]
     },
     {
       "id": "appsc-group2-2025-p2-q83",
@@ -7205,12 +7246,12 @@
       "questionNumber": 83,
       "sectionNumber": 2,
       "sectionName": "Science and Technology",
-      "subject": "Quantitative Aptitude",
-      "subjectId": "quantitative-aptitude",
-      "categoryId": "quant",
-      "topicId": "number-system",
-      "topic": "Number System & Simplification",
-      "subtopic": "Arithmetic & Quantitative Aptitude",
+      "subject": "General Science",
+      "subjectId": "general-science",
+      "categoryId": "gk",
+      "topicId": "physics",
+      "topic": "Physics",
+      "subtopic": "General Science & Technology",
       "pdfSubtopic": "Climate Change & Missions",
       "question": {
         "en": "How many core missions are included in India's National Action Plan on Climate Change (NAPCC) ?",
@@ -7262,13 +7303,30 @@
           },
           "confidence": 88,
           "reason": "Matched quantitative problem/mathematical expression"
+        },
+        {
+          "at": "2026-12-14T12:34:06.636Z",
+          "from": {
+            "subject": "Quantitative Aptitude",
+            "subjectId": "quantitative-aptitude",
+            "topicId": "number-system",
+            "subtopic": "Arithmetic & Quantitative Aptitude"
+          },
+          "to": {
+            "subject": "General Science",
+            "subjectId": "general-science",
+            "topicId": "physics",
+            "subtopic": "General Science & Technology"
+          },
+          "confidence": 82,
+          "reason": "Matched Physics/Chemistry/Biology concept"
         }
       ],
       "classificationStatus": "SUGGESTED_REVIEW",
       "secondaryTags": [],
-      "classificationConfidence": 88,
+      "classificationConfidence": 82,
       "classificationTier": "REVIEW",
-      "classificationReasoning": "Matched quantitative problem/mathematical expression",
+      "classificationReasoning": "Matched Physics/Chemistry/Biology concept",
       "provenance": {
         "originExamId": "appsc-group-2",
         "originExamName": "APPSC Group-2 Paper-2 (2025)",
@@ -7285,17 +7343,15 @@
       "originalOrder": 83,
       "eligibleExams": [
         "appsc-group2-mains-p2",
+        "rrb-group-d-cbt",
         "rrb-ntpc-ug-cbt1",
         "rrb-ntpc-ug-cbt2",
         "rrb-ntpc-grad-cbt1",
         "rrb-ntpc-grad-cbt2",
-        "rrb-group-d-cbt",
         "ssc-cgl-tier1",
         "ssc-cgl-tier2",
         "ssc-chsl-tier1",
-        "ssc-chsl-tier2",
-        "ssc-mts-cbe",
-        "appsc-group2-prelims"
+        "ssc-mts-cbe"
       ],
       "qualityFlags": []
     },
@@ -7493,9 +7549,9 @@
       "subject": "General Science",
       "subjectId": "general-science",
       "categoryId": "gk",
-      "topicId": "physics",
-      "topic": "Physics",
-      "subtopic": "General Science & Technology",
+      "topicId": "biology",
+      "topic": "Biology",
+      "subtopic": "Biology & Life Sciences",
       "pdfSubtopic": "Ecology & Biodiversity",
       "question": {
         "en": "Match List – I with List – II and choose the correct answer using the codes given below.\nList – I (Biotic factor)\na. Humans\nb. Saprotrophs\nc. Reptiles\nd. Camel\n\nList – II (Characteristic feature)\nI. Recycling nutrients\nII. Top order heterotrophs in food chain\nIII. Less urinating animal\nIV. Stenothermal\n\nCodes (a b c d) :",
@@ -7530,10 +7586,10 @@
       "paperUrl": "/assets/aistudio/Group-2-_-Prelims-Exam-Question-Paper-2-2025_copy_f6e37955.pdf",
       "paperFileName": "Group-2-_-Prelims-Exam-Question-Paper-2-2025.pdf",
       "createdAt": "2026-11-13T01:45:00.000Z",
-      "classificationStatus": "SUGGESTED_REVIEW",
+      "classificationStatus": "AUTO_VERIFIED",
       "secondaryTags": [],
-      "classificationConfidence": 82,
-      "classificationTier": "REVIEW",
+      "classificationConfidence": 96,
+      "classificationTier": "HIGH",
       "classificationReasoning": "Matched Physics/Chemistry/Biology concept",
       "provenance": {
         "originExamId": "appsc-group-2",
@@ -8108,12 +8164,12 @@
       "questionNumber": 93,
       "sectionNumber": 2,
       "sectionName": "Science and Technology",
-      "subject": "General Science",
-      "subjectId": "general-science",
+      "subject": "General Knowledge",
+      "subjectId": "general-knowledge",
       "categoryId": "gk",
-      "topicId": "chemistry",
-      "topic": "Chemistry",
-      "subtopic": "Chemistry",
+      "topicId": "environment-ecology",
+      "topic": "Environment & Ecology",
+      "subtopic": "Environment & Ecology",
       "pdfSubtopic": "Climate Change Agreements",
       "question": {
         "en": "Which of the following countries is/are legally bound by the emissions reduction targets set by the Paris Agreement ?",
@@ -8150,9 +8206,9 @@
       "createdAt": "2026-11-13T01:45:00.000Z",
       "classificationStatus": "AUTO_VERIFIED",
       "secondaryTags": [],
-      "classificationConfidence": 96,
+      "classificationConfidence": 95,
       "classificationTier": "HIGH",
-      "classificationReasoning": "Matched Physics/Chemistry/Biology concept",
+      "classificationReasoning": "Matched General Knowledge (environment-ecology) concept",
       "provenance": {
         "originExamId": "appsc-group-2",
         "originExamName": "APPSC Group-2 Paper-2 (2025)",
@@ -8169,17 +8225,37 @@
       "originalOrder": 93,
       "eligibleExams": [
         "appsc-group2-mains-p2",
-        "rrb-group-d-cbt",
         "rrb-ntpc-ug-cbt1",
         "rrb-ntpc-ug-cbt2",
         "rrb-ntpc-grad-cbt1",
         "rrb-ntpc-grad-cbt2",
+        "rrb-group-d-cbt",
         "ssc-cgl-tier1",
         "ssc-cgl-tier2",
         "ssc-chsl-tier1",
+        "ssc-chsl-tier2",
         "ssc-mts-cbe"
       ],
-      "qualityFlags": []
+      "qualityFlags": [],
+      "classificationHistory": [
+        {
+          "at": "2026-12-14T12:34:06.637Z",
+          "from": {
+            "subject": "General Science",
+            "subjectId": "general-science",
+            "topicId": "chemistry",
+            "subtopic": "Chemistry"
+          },
+          "to": {
+            "subject": "General Knowledge",
+            "subjectId": "general-knowledge",
+            "topicId": "environment-ecology",
+            "subtopic": "Environment & Ecology"
+          },
+          "confidence": 95,
+          "reason": "Matched General Knowledge (environment-ecology) concept"
+        }
+      ]
     },
     {
       "id": "appsc-group2-2025-p2-q94",
@@ -8372,12 +8448,12 @@
       "questionNumber": 96,
       "sectionNumber": 2,
       "sectionName": "Science and Technology",
-      "subject": "General Science",
-      "subjectId": "general-science",
+      "subject": "General Knowledge",
+      "subjectId": "general-knowledge",
       "categoryId": "gk",
-      "topicId": "physics",
-      "topic": "Physics",
-      "subtopic": "General Science & Technology",
+      "topicId": "geography",
+      "topic": "Geography",
+      "subtopic": "Geography",
       "pdfSubtopic": "Environmental Conventions",
       "question": {
         "en": "Which International Agreement does not focus on reducing greenhouse gas emissions to combat climate change ?",
@@ -8412,11 +8488,11 @@
       "paperUrl": "/assets/aistudio/Group-2-_-Prelims-Exam-Question-Paper-2-2025_copy_f6e37955.pdf",
       "paperFileName": "Group-2-_-Prelims-Exam-Question-Paper-2-2025.pdf",
       "createdAt": "2026-11-13T01:45:00.000Z",
-      "classificationStatus": "SUGGESTED_REVIEW",
+      "classificationStatus": "AUTO_VERIFIED",
       "secondaryTags": [],
-      "classificationConfidence": 82,
-      "classificationTier": "REVIEW",
-      "classificationReasoning": "Matched Physics/Chemistry/Biology concept",
+      "classificationConfidence": 95,
+      "classificationTier": "HIGH",
+      "classificationReasoning": "Matched General Knowledge (geography) concept",
       "provenance": {
         "originExamId": "appsc-group-2",
         "originExamName": "APPSC Group-2 Paper-2 (2025)",
@@ -8433,17 +8509,38 @@
       "originalOrder": 96,
       "eligibleExams": [
         "appsc-group2-mains-p2",
-        "rrb-group-d-cbt",
         "rrb-ntpc-ug-cbt1",
         "rrb-ntpc-ug-cbt2",
         "rrb-ntpc-grad-cbt1",
         "rrb-ntpc-grad-cbt2",
+        "rrb-group-d-cbt",
         "ssc-cgl-tier1",
         "ssc-cgl-tier2",
         "ssc-chsl-tier1",
-        "ssc-mts-cbe"
+        "ssc-chsl-tier2",
+        "ssc-mts-cbe",
+        "appsc-group2-prelims"
       ],
-      "qualityFlags": []
+      "qualityFlags": [],
+      "classificationHistory": [
+        {
+          "at": "2026-12-14T12:34:06.638Z",
+          "from": {
+            "subject": "General Science",
+            "subjectId": "general-science",
+            "topicId": "physics",
+            "subtopic": "General Science & Technology"
+          },
+          "to": {
+            "subject": "General Knowledge",
+            "subjectId": "general-knowledge",
+            "topicId": "geography",
+            "subtopic": "Geography"
+          },
+          "confidence": 95,
+          "reason": "Matched General Knowledge (geography) concept"
+        }
+      ]
     },
     {
       "id": "appsc-group2-2025-p2-q97",
@@ -8548,12 +8645,12 @@
       "questionNumber": 98,
       "sectionNumber": 2,
       "sectionName": "Science and Technology",
-      "subject": "General Science",
-      "subjectId": "general-science",
+      "subject": "General Knowledge",
+      "subjectId": "general-knowledge",
       "categoryId": "gk",
-      "topicId": "physics",
-      "topic": "Physics",
-      "subtopic": "General Science & Technology",
+      "topicId": "environment-ecology",
+      "topic": "Environment & Ecology",
+      "subtopic": "Environment & Ecology",
       "pdfSubtopic": "Biodiversity & Treaties",
       "question": {
         "en": "CITES (Convention on International Trade in Endangered Species of Wild Fauna and Flora) is also known as",
@@ -8588,11 +8685,11 @@
       "paperUrl": "/assets/aistudio/Group-2-_-Prelims-Exam-Question-Paper-2-2025_copy_f6e37955.pdf",
       "paperFileName": "Group-2-_-Prelims-Exam-Question-Paper-2-2025.pdf",
       "createdAt": "2026-11-13T01:45:00.000Z",
-      "classificationStatus": "SUGGESTED_REVIEW",
+      "classificationStatus": "AUTO_VERIFIED",
       "secondaryTags": [],
-      "classificationConfidence": 82,
-      "classificationTier": "REVIEW",
-      "classificationReasoning": "Matched Physics/Chemistry/Biology concept",
+      "classificationConfidence": 95,
+      "classificationTier": "HIGH",
+      "classificationReasoning": "Matched General Knowledge (environment-ecology) concept",
       "provenance": {
         "originExamId": "appsc-group-2",
         "originExamName": "APPSC Group-2 Paper-2 (2025)",
@@ -8609,17 +8706,37 @@
       "originalOrder": 98,
       "eligibleExams": [
         "appsc-group2-mains-p2",
-        "rrb-group-d-cbt",
         "rrb-ntpc-ug-cbt1",
         "rrb-ntpc-ug-cbt2",
         "rrb-ntpc-grad-cbt1",
         "rrb-ntpc-grad-cbt2",
+        "rrb-group-d-cbt",
         "ssc-cgl-tier1",
         "ssc-cgl-tier2",
         "ssc-chsl-tier1",
+        "ssc-chsl-tier2",
         "ssc-mts-cbe"
       ],
-      "qualityFlags": []
+      "qualityFlags": [],
+      "classificationHistory": [
+        {
+          "at": "2026-12-14T12:34:06.638Z",
+          "from": {
+            "subject": "General Science",
+            "subjectId": "general-science",
+            "topicId": "physics",
+            "subtopic": "General Science & Technology"
+          },
+          "to": {
+            "subject": "General Knowledge",
+            "subjectId": "general-knowledge",
+            "topicId": "environment-ecology",
+            "subtopic": "Environment & Ecology"
+          },
+          "confidence": 95,
+          "reason": "Matched General Knowledge (environment-ecology) concept"
+        }
+      ]
     },
     {
       "id": "appsc-group2-2025-p2-q99",
@@ -8903,9 +9020,9 @@
       "subject": "General Science",
       "subjectId": "general-science",
       "categoryId": "gk",
-      "topicId": "physics",
-      "topic": "Physics",
-      "subtopic": "General Science & Technology",
+      "topicId": "biology",
+      "topic": "Biology",
+      "subtopic": "Biology & Life Sciences",
       "pdfSubtopic": "Ecology & Food Chains",
       "question": {
         "en": "Assertion (A) : Grazing food chain begins with dead leaves via herbivores to carnivores.\nReason (R) : In grazing food chain autotrophs capture energy and transfer to herbivores.",
@@ -8940,10 +9057,10 @@
       "paperUrl": "/assets/aistudio/Group-2-_-Prelims-Exam-Question-Paper-2-2025_copy_f6e37955.pdf",
       "paperFileName": "Group-2-_-Prelims-Exam-Question-Paper-2-2025.pdf",
       "createdAt": "2026-11-13T01:45:00.000Z",
-      "classificationStatus": "SUGGESTED_REVIEW",
+      "classificationStatus": "AUTO_VERIFIED",
       "secondaryTags": [],
-      "classificationConfidence": 82,
-      "classificationTier": "REVIEW",
+      "classificationConfidence": 96,
+      "classificationTier": "HIGH",
       "classificationReasoning": "Matched Physics/Chemistry/Biology concept",
       "provenance": {
         "originExamId": "appsc-group-2",
@@ -8988,12 +9105,12 @@
       "questionNumber": 103,
       "sectionNumber": 2,
       "sectionName": "Science and Technology",
-      "subject": "General Science",
-      "subjectId": "general-science",
+      "subject": "General Knowledge",
+      "subjectId": "general-knowledge",
       "categoryId": "gk",
-      "topicId": "physics",
-      "topic": "Physics",
-      "subtopic": "General Science & Technology",
+      "topicId": "environment-ecology",
+      "topic": "Environment & Ecology",
+      "subtopic": "Environment & Ecology",
       "pdfSubtopic": "Pollution Control & Tech",
       "question": {
         "en": "Which of the following is NOT an alternative to conventional pollution control methods ?",
@@ -9028,11 +9145,11 @@
       "paperUrl": "/assets/aistudio/Group-2-_-Prelims-Exam-Question-Paper-2-2025_copy_f6e37955.pdf",
       "paperFileName": "Group-2-_-Prelims-Exam-Question-Paper-2-2025.pdf",
       "createdAt": "2026-11-13T01:45:00.000Z",
-      "classificationStatus": "SUGGESTED_REVIEW",
+      "classificationStatus": "AUTO_VERIFIED",
       "secondaryTags": [],
-      "classificationConfidence": 82,
-      "classificationTier": "REVIEW",
-      "classificationReasoning": "Matched Physics/Chemistry/Biology concept",
+      "classificationConfidence": 95,
+      "classificationTier": "HIGH",
+      "classificationReasoning": "Matched General Knowledge (environment-ecology) concept",
       "provenance": {
         "originExamId": "appsc-group-2",
         "originExamName": "APPSC Group-2 Paper-2 (2025)",
@@ -9049,17 +9166,37 @@
       "originalOrder": 103,
       "eligibleExams": [
         "appsc-group2-mains-p2",
-        "rrb-group-d-cbt",
         "rrb-ntpc-ug-cbt1",
         "rrb-ntpc-ug-cbt2",
         "rrb-ntpc-grad-cbt1",
         "rrb-ntpc-grad-cbt2",
+        "rrb-group-d-cbt",
         "ssc-cgl-tier1",
         "ssc-cgl-tier2",
         "ssc-chsl-tier1",
+        "ssc-chsl-tier2",
         "ssc-mts-cbe"
       ],
-      "qualityFlags": []
+      "qualityFlags": [],
+      "classificationHistory": [
+        {
+          "at": "2026-12-14T12:34:06.638Z",
+          "from": {
+            "subject": "General Science",
+            "subjectId": "general-science",
+            "topicId": "physics",
+            "subtopic": "General Science & Technology"
+          },
+          "to": {
+            "subject": "General Knowledge",
+            "subjectId": "general-knowledge",
+            "topicId": "environment-ecology",
+            "subtopic": "Environment & Ecology"
+          },
+          "confidence": 95,
+          "reason": "Matched General Knowledge (environment-ecology) concept"
+        }
+      ]
     },
     {
       "id": "appsc-group2-2025-p2-q104",
@@ -9252,12 +9389,12 @@
       "questionNumber": 106,
       "sectionNumber": 2,
       "sectionName": "Science and Technology",
-      "subject": "General Science",
-      "subjectId": "general-science",
+      "subject": "General Knowledge",
+      "subjectId": "general-knowledge",
       "categoryId": "gk",
-      "topicId": "physics",
-      "topic": "Physics",
-      "subtopic": "General Science & Technology",
+      "topicId": "static-gk",
+      "topic": "Static GK & Culture",
+      "subtopic": "Static GK & Culture",
       "pdfSubtopic": "Waste Management Rules",
       "question": {
         "en": "Which of the following is the primary goal of India's “Municipal Solid Waste Management and Handling Rules, 2000” ?",
@@ -9296,7 +9433,7 @@
       "secondaryTags": [],
       "classificationConfidence": 82,
       "classificationTier": "REVIEW",
-      "classificationReasoning": "Matched Physics/Chemistry/Biology concept",
+      "classificationReasoning": "General awareness concept without explicit sub-discipline cue",
       "provenance": {
         "originExamId": "appsc-group-2",
         "originExamName": "APPSC Group-2 Paper-2 (2025)",
@@ -9313,17 +9450,37 @@
       "originalOrder": 106,
       "eligibleExams": [
         "appsc-group2-mains-p2",
-        "rrb-group-d-cbt",
         "rrb-ntpc-ug-cbt1",
         "rrb-ntpc-ug-cbt2",
         "rrb-ntpc-grad-cbt1",
         "rrb-ntpc-grad-cbt2",
+        "rrb-group-d-cbt",
         "ssc-cgl-tier1",
         "ssc-cgl-tier2",
         "ssc-chsl-tier1",
+        "ssc-chsl-tier2",
         "ssc-mts-cbe"
       ],
-      "qualityFlags": []
+      "qualityFlags": [],
+      "classificationHistory": [
+        {
+          "at": "2026-12-14T12:34:06.639Z",
+          "from": {
+            "subject": "General Science",
+            "subjectId": "general-science",
+            "topicId": "physics",
+            "subtopic": "General Science & Technology"
+          },
+          "to": {
+            "subject": "General Knowledge",
+            "subjectId": "general-knowledge",
+            "topicId": "static-gk",
+            "subtopic": "Static GK & Culture"
+          },
+          "confidence": 82,
+          "reason": "General awareness concept without explicit sub-discipline cue"
+        }
+      ]
     },
     {
       "id": "appsc-group2-2025-p2-q107",
@@ -9519,9 +9676,9 @@
       "subject": "General Science",
       "subjectId": "general-science",
       "categoryId": "gk",
-      "topicId": "physics",
-      "topic": "Physics",
-      "subtopic": "General Science & Technology",
+      "topicId": "biology",
+      "topic": "Biology",
+      "subtopic": "Biology & Life Sciences",
       "pdfSubtopic": "Environmental Science",
       "question": {
         "en": "Which of these is not a biodegradable waste ?",
@@ -9556,10 +9713,10 @@
       "paperUrl": "/assets/aistudio/Group-2-_-Prelims-Exam-Question-Paper-2-2025_copy_f6e37955.pdf",
       "paperFileName": "Group-2-_-Prelims-Exam-Question-Paper-2-2025.pdf",
       "createdAt": "2026-11-13T01:45:00.000Z",
-      "classificationStatus": "SUGGESTED_REVIEW",
+      "classificationStatus": "AUTO_VERIFIED",
       "secondaryTags": [],
-      "classificationConfidence": 82,
-      "classificationTier": "REVIEW",
+      "classificationConfidence": 96,
+      "classificationTier": "HIGH",
       "classificationReasoning": "Matched Physics/Chemistry/Biology concept",
       "provenance": {
         "originExamId": "appsc-group-2",
@@ -9695,9 +9852,9 @@
       "subject": "General Science",
       "subjectId": "general-science",
       "categoryId": "gk",
-      "topicId": "physics",
-      "topic": "Physics",
-      "subtopic": "General Science & Technology",
+      "topicId": "biology",
+      "topic": "Biology",
+      "subtopic": "Biology & Life Sciences",
       "pdfSubtopic": "Sustainable Agriculture",
       "question": {
         "en": "What is the main advantage of organic farming over conventional farming ?",
@@ -9732,10 +9889,10 @@
       "paperUrl": "/assets/aistudio/Group-2-_-Prelims-Exam-Question-Paper-2-2025_copy_f6e37955.pdf",
       "paperFileName": "Group-2-_-Prelims-Exam-Question-Paper-2-2025.pdf",
       "createdAt": "2026-11-13T01:45:00.000Z",
-      "classificationStatus": "SUGGESTED_REVIEW",
+      "classificationStatus": "AUTO_VERIFIED",
       "secondaryTags": [],
-      "classificationConfidence": 82,
-      "classificationTier": "REVIEW",
+      "classificationConfidence": 96,
+      "classificationTier": "HIGH",
       "classificationReasoning": "Matched Physics/Chemistry/Biology concept",
       "provenance": {
         "originExamId": "appsc-group-2",
@@ -10044,12 +10201,12 @@
       "questionNumber": 115,
       "sectionNumber": 2,
       "sectionName": "Science and Technology",
-      "subject": "General Science",
-      "subjectId": "general-science",
+      "subject": "General Knowledge",
+      "subjectId": "general-knowledge",
       "categoryId": "gk",
-      "topicId": "physics",
-      "topic": "Physics",
-      "subtopic": "General Science & Technology",
+      "topicId": "environment-ecology",
+      "topic": "Environment & Ecology",
+      "subtopic": "Environment & Ecology",
       "pdfSubtopic": "Air Pollution",
       "question": {
         "en": "What is the primary source of air pollution in Indian cities ?",
@@ -10084,11 +10241,11 @@
       "paperUrl": "/assets/aistudio/Group-2-_-Prelims-Exam-Question-Paper-2-2025_copy_f6e37955.pdf",
       "paperFileName": "Group-2-_-Prelims-Exam-Question-Paper-2-2025.pdf",
       "createdAt": "2026-11-13T01:45:00.000Z",
-      "classificationStatus": "SUGGESTED_REVIEW",
+      "classificationStatus": "AUTO_VERIFIED",
       "secondaryTags": [],
-      "classificationConfidence": 82,
-      "classificationTier": "REVIEW",
-      "classificationReasoning": "Matched Physics/Chemistry/Biology concept",
+      "classificationConfidence": 95,
+      "classificationTier": "HIGH",
+      "classificationReasoning": "Matched General Knowledge (environment-ecology) concept",
       "provenance": {
         "originExamId": "appsc-group-2",
         "originExamName": "APPSC Group-2 Paper-2 (2025)",
@@ -10105,17 +10262,37 @@
       "originalOrder": 115,
       "eligibleExams": [
         "appsc-group2-mains-p2",
-        "rrb-group-d-cbt",
         "rrb-ntpc-ug-cbt1",
         "rrb-ntpc-ug-cbt2",
         "rrb-ntpc-grad-cbt1",
         "rrb-ntpc-grad-cbt2",
+        "rrb-group-d-cbt",
         "ssc-cgl-tier1",
         "ssc-cgl-tier2",
         "ssc-chsl-tier1",
+        "ssc-chsl-tier2",
         "ssc-mts-cbe"
       ],
-      "qualityFlags": []
+      "qualityFlags": [],
+      "classificationHistory": [
+        {
+          "at": "2026-12-14T12:34:06.639Z",
+          "from": {
+            "subject": "General Science",
+            "subjectId": "general-science",
+            "topicId": "physics",
+            "subtopic": "General Science & Technology"
+          },
+          "to": {
+            "subject": "General Knowledge",
+            "subjectId": "general-knowledge",
+            "topicId": "environment-ecology",
+            "subtopic": "Environment & Ecology"
+          },
+          "confidence": 95,
+          "reason": "Matched General Knowledge (environment-ecology) concept"
+        }
+      ]
     },
     {
       "id": "appsc-group2-2025-p2-q116",
@@ -10750,12 +10927,12 @@
       "questionNumber": 123,
       "sectionNumber": 2,
       "sectionName": "Science and Technology",
-      "subject": "General Science",
-      "subjectId": "general-science",
+      "subject": "General Knowledge",
+      "subjectId": "general-knowledge",
       "categoryId": "gk",
-      "topicId": "physics",
-      "topic": "Physics",
-      "subtopic": "General Science & Technology",
+      "topicId": "environment-ecology",
+      "topic": "Environment & Ecology",
+      "subtopic": "Environment & Ecology",
       "pdfSubtopic": "Environmental Legislation",
       "question": {
         "en": "What was the primary purpose of the Air (Prevention and Control of Pollution) Act, 1981 ?",
@@ -10790,11 +10967,11 @@
       "paperUrl": "/assets/aistudio/Group-2-_-Prelims-Exam-Question-Paper-2-2025_copy_f6e37955.pdf",
       "paperFileName": "Group-2-_-Prelims-Exam-Question-Paper-2-2025.pdf",
       "createdAt": "2026-11-13T01:45:00.000Z",
-      "classificationStatus": "SUGGESTED_REVIEW",
+      "classificationStatus": "AUTO_VERIFIED",
       "secondaryTags": [],
-      "classificationConfidence": 82,
-      "classificationTier": "REVIEW",
-      "classificationReasoning": "Matched Physics/Chemistry/Biology concept",
+      "classificationConfidence": 95,
+      "classificationTier": "HIGH",
+      "classificationReasoning": "Matched General Knowledge (environment-ecology) concept",
       "provenance": {
         "originExamId": "appsc-group-2",
         "originExamName": "APPSC Group-2 Paper-2 (2025)",
@@ -10811,17 +10988,37 @@
       "originalOrder": 123,
       "eligibleExams": [
         "appsc-group2-mains-p2",
-        "rrb-group-d-cbt",
         "rrb-ntpc-ug-cbt1",
         "rrb-ntpc-ug-cbt2",
         "rrb-ntpc-grad-cbt1",
         "rrb-ntpc-grad-cbt2",
+        "rrb-group-d-cbt",
         "ssc-cgl-tier1",
         "ssc-cgl-tier2",
         "ssc-chsl-tier1",
+        "ssc-chsl-tier2",
         "ssc-mts-cbe"
       ],
-      "qualityFlags": []
+      "qualityFlags": [],
+      "classificationHistory": [
+        {
+          "at": "2026-12-14T12:34:06.640Z",
+          "from": {
+            "subject": "General Science",
+            "subjectId": "general-science",
+            "topicId": "physics",
+            "subtopic": "General Science & Technology"
+          },
+          "to": {
+            "subject": "General Knowledge",
+            "subjectId": "general-knowledge",
+            "topicId": "environment-ecology",
+            "subtopic": "Environment & Ecology"
+          },
+          "confidence": 95,
+          "reason": "Matched General Knowledge (environment-ecology) concept"
+        }
+      ]
     },
     {
       "id": "appsc-group2-2025-p2-q124",
@@ -11075,15 +11272,7 @@
       "originalOrder": 126,
       "eligibleExams": [
         "appsc-group2-mains-p2",
-        "rrb-group-d-cbt",
-        "rrb-ntpc-ug-cbt1",
-        "rrb-ntpc-ug-cbt2",
-        "rrb-ntpc-grad-cbt1",
-        "rrb-ntpc-grad-cbt2",
-        "ssc-cgl-tier1",
-        "ssc-cgl-tier2",
-        "ssc-chsl-tier1",
-        "ssc-mts-cbe"
+        "appsc-group2-prelims"
       ],
       "qualityFlags": []
     },
@@ -11190,12 +11379,12 @@
       "questionNumber": 128,
       "sectionNumber": 2,
       "sectionName": "Science and Technology",
-      "subject": "General Science",
-      "subjectId": "general-science",
+      "subject": "General Knowledge",
+      "subjectId": "general-knowledge",
       "categoryId": "gk",
-      "topicId": "physics",
-      "topic": "Physics",
-      "subtopic": "General Science & Technology",
+      "topicId": "environment-ecology",
+      "topic": "Environment & Ecology",
+      "subtopic": "Environment & Ecology",
       "pdfSubtopic": "Environment & Government Initiatives",
       "question": {
         "en": "Which of the following government initiatives aims to control industrial emissions in India ?",
@@ -11230,11 +11419,11 @@
       "paperUrl": "/assets/aistudio/Group-2-_-Prelims-Exam-Question-Paper-2-2025_copy_f6e37955.pdf",
       "paperFileName": "Group-2-_-Prelims-Exam-Question-Paper-2-2025.pdf",
       "createdAt": "2026-11-13T01:45:00.000Z",
-      "classificationStatus": "SUGGESTED_REVIEW",
+      "classificationStatus": "AUTO_VERIFIED",
       "secondaryTags": [],
-      "classificationConfidence": 82,
-      "classificationTier": "REVIEW",
-      "classificationReasoning": "Matched Physics/Chemistry/Biology concept",
+      "classificationConfidence": 95,
+      "classificationTier": "HIGH",
+      "classificationReasoning": "Matched General Knowledge (environment-ecology) concept",
       "provenance": {
         "originExamId": "appsc-group-2",
         "originExamName": "APPSC Group-2 Paper-2 (2025)",
@@ -11251,17 +11440,37 @@
       "originalOrder": 128,
       "eligibleExams": [
         "appsc-group2-mains-p2",
-        "rrb-group-d-cbt",
         "rrb-ntpc-ug-cbt1",
         "rrb-ntpc-ug-cbt2",
         "rrb-ntpc-grad-cbt1",
         "rrb-ntpc-grad-cbt2",
+        "rrb-group-d-cbt",
         "ssc-cgl-tier1",
         "ssc-cgl-tier2",
         "ssc-chsl-tier1",
+        "ssc-chsl-tier2",
         "ssc-mts-cbe"
       ],
-      "qualityFlags": []
+      "qualityFlags": [],
+      "classificationHistory": [
+        {
+          "at": "2026-12-14T12:34:06.641Z",
+          "from": {
+            "subject": "General Science",
+            "subjectId": "general-science",
+            "topicId": "physics",
+            "subtopic": "General Science & Technology"
+          },
+          "to": {
+            "subject": "General Knowledge",
+            "subjectId": "general-knowledge",
+            "topicId": "environment-ecology",
+            "subtopic": "Environment & Ecology"
+          },
+          "confidence": 95,
+          "reason": "Matched General Knowledge (environment-ecology) concept"
+        }
+      ]
     },
     {
       "id": "appsc-group2-2025-p2-q129",
@@ -11366,12 +11575,12 @@
       "questionNumber": 130,
       "sectionNumber": 2,
       "sectionName": "Science and Technology",
-      "subject": "General Science",
-      "subjectId": "general-science",
+      "subject": "General Knowledge",
+      "subjectId": "general-knowledge",
       "categoryId": "gk",
-      "topicId": "physics",
-      "topic": "Physics",
-      "subtopic": "General Science & Technology",
+      "topicId": "environment-ecology",
+      "topic": "Environment & Ecology",
+      "subtopic": "Environment & Ecology",
       "pdfSubtopic": "Air Pollution",
       "question": {
         "en": "What can be considered a natural source of air pollution ?",
@@ -11406,11 +11615,11 @@
       "paperUrl": "/assets/aistudio/Group-2-_-Prelims-Exam-Question-Paper-2-2025_copy_f6e37955.pdf",
       "paperFileName": "Group-2-_-Prelims-Exam-Question-Paper-2-2025.pdf",
       "createdAt": "2026-11-13T01:45:00.000Z",
-      "classificationStatus": "SUGGESTED_REVIEW",
+      "classificationStatus": "AUTO_VERIFIED",
       "secondaryTags": [],
-      "classificationConfidence": 82,
-      "classificationTier": "REVIEW",
-      "classificationReasoning": "Matched Physics/Chemistry/Biology concept",
+      "classificationConfidence": 95,
+      "classificationTier": "HIGH",
+      "classificationReasoning": "Matched General Knowledge (environment-ecology) concept",
       "provenance": {
         "originExamId": "appsc-group-2",
         "originExamName": "APPSC Group-2 Paper-2 (2025)",
@@ -11427,17 +11636,37 @@
       "originalOrder": 130,
       "eligibleExams": [
         "appsc-group2-mains-p2",
-        "rrb-group-d-cbt",
         "rrb-ntpc-ug-cbt1",
         "rrb-ntpc-ug-cbt2",
         "rrb-ntpc-grad-cbt1",
         "rrb-ntpc-grad-cbt2",
+        "rrb-group-d-cbt",
         "ssc-cgl-tier1",
         "ssc-cgl-tier2",
         "ssc-chsl-tier1",
+        "ssc-chsl-tier2",
         "ssc-mts-cbe"
       ],
-      "qualityFlags": []
+      "qualityFlags": [],
+      "classificationHistory": [
+        {
+          "at": "2026-12-14T12:34:06.641Z",
+          "from": {
+            "subject": "General Science",
+            "subjectId": "general-science",
+            "topicId": "physics",
+            "subtopic": "General Science & Technology"
+          },
+          "to": {
+            "subject": "General Knowledge",
+            "subjectId": "general-knowledge",
+            "topicId": "environment-ecology",
+            "subtopic": "Environment & Ecology"
+          },
+          "confidence": 95,
+          "reason": "Matched General Knowledge (environment-ecology) concept"
+        }
+      ]
     },
     {
       "id": "appsc-group2-2025-p2-q131",
@@ -11454,12 +11683,12 @@
       "questionNumber": 131,
       "sectionNumber": 2,
       "sectionName": "Science and Technology",
-      "subject": "General Science",
-      "subjectId": "general-science",
+      "subject": "General Knowledge",
+      "subjectId": "general-knowledge",
       "categoryId": "gk",
-      "topicId": "physics",
-      "topic": "Physics",
-      "subtopic": "General Science & Technology",
+      "topicId": "static-gk",
+      "topic": "Static GK & Culture",
+      "subtopic": "Static GK & Culture",
       "pdfSubtopic": "Waste Management",
       "question": {
         "en": "Match the following :\nWaste Type\na. Organic Waste\nb. E-waste\nc. Hazardous Waste\nd. Broken glass pieces\n\nAppropriate Disposal Method\nI. Incineration\nII. Composting\nIII. Landfilling\nIV. Recycling\n\nCodes (a b c d) :",
@@ -11498,7 +11727,7 @@
       "secondaryTags": [],
       "classificationConfidence": 82,
       "classificationTier": "REVIEW",
-      "classificationReasoning": "Matched Physics/Chemistry/Biology concept",
+      "classificationReasoning": "General awareness concept without explicit sub-discipline cue",
       "provenance": {
         "originExamId": "appsc-group-2",
         "originExamName": "APPSC Group-2 Paper-2 (2025)",
@@ -11515,17 +11744,37 @@
       "originalOrder": 131,
       "eligibleExams": [
         "appsc-group2-mains-p2",
-        "rrb-group-d-cbt",
         "rrb-ntpc-ug-cbt1",
         "rrb-ntpc-ug-cbt2",
         "rrb-ntpc-grad-cbt1",
         "rrb-ntpc-grad-cbt2",
+        "rrb-group-d-cbt",
         "ssc-cgl-tier1",
         "ssc-cgl-tier2",
         "ssc-chsl-tier1",
+        "ssc-chsl-tier2",
         "ssc-mts-cbe"
       ],
-      "qualityFlags": []
+      "qualityFlags": [],
+      "classificationHistory": [
+        {
+          "at": "2026-12-14T12:34:06.641Z",
+          "from": {
+            "subject": "General Science",
+            "subjectId": "general-science",
+            "topicId": "physics",
+            "subtopic": "General Science & Technology"
+          },
+          "to": {
+            "subject": "General Knowledge",
+            "subjectId": "general-knowledge",
+            "topicId": "static-gk",
+            "subtopic": "Static GK & Culture"
+          },
+          "confidence": 82,
+          "reason": "General awareness concept without explicit sub-discipline cue"
+        }
+      ]
     },
     {
       "id": "appsc-group2-2025-p2-q132",
@@ -11630,12 +11879,12 @@
       "questionNumber": 133,
       "sectionNumber": 2,
       "sectionName": "Science and Technology",
-      "subject": "General Science",
-      "subjectId": "general-science",
+      "subject": "General Knowledge",
+      "subjectId": "general-knowledge",
       "categoryId": "gk",
-      "topicId": "physics",
-      "topic": "Physics",
-      "subtopic": "General Science & Technology",
+      "topicId": "geography",
+      "topic": "Geography",
+      "subtopic": "Geography",
       "pdfSubtopic": "Climate Change & Chemistry",
       "question": {
         "en": "Assertion (A) : CFCs are greenhouse gases that contribute to climate change and increase UV radiation on earth.\nReason (R) : Chloroflourocarbons (CFCs) are man made gases used in refrigerators, air conditioners and aerosol sprays.",
@@ -11670,11 +11919,11 @@
       "paperUrl": "/assets/aistudio/Group-2-_-Prelims-Exam-Question-Paper-2-2025_copy_f6e37955.pdf",
       "paperFileName": "Group-2-_-Prelims-Exam-Question-Paper-2-2025.pdf",
       "createdAt": "2026-11-13T01:45:00.000Z",
-      "classificationStatus": "SUGGESTED_REVIEW",
+      "classificationStatus": "AUTO_VERIFIED",
       "secondaryTags": [],
-      "classificationConfidence": 82,
-      "classificationTier": "REVIEW",
-      "classificationReasoning": "Matched Physics/Chemistry/Biology concept",
+      "classificationConfidence": 95,
+      "classificationTier": "HIGH",
+      "classificationReasoning": "Matched General Knowledge (geography) concept",
       "provenance": {
         "originExamId": "appsc-group-2",
         "originExamName": "APPSC Group-2 Paper-2 (2025)",
@@ -11691,17 +11940,38 @@
       "originalOrder": 133,
       "eligibleExams": [
         "appsc-group2-mains-p2",
-        "rrb-group-d-cbt",
         "rrb-ntpc-ug-cbt1",
         "rrb-ntpc-ug-cbt2",
         "rrb-ntpc-grad-cbt1",
         "rrb-ntpc-grad-cbt2",
+        "rrb-group-d-cbt",
         "ssc-cgl-tier1",
         "ssc-cgl-tier2",
         "ssc-chsl-tier1",
-        "ssc-mts-cbe"
+        "ssc-chsl-tier2",
+        "ssc-mts-cbe",
+        "appsc-group2-prelims"
       ],
-      "qualityFlags": []
+      "qualityFlags": [],
+      "classificationHistory": [
+        {
+          "at": "2026-12-14T12:34:06.641Z",
+          "from": {
+            "subject": "General Science",
+            "subjectId": "general-science",
+            "topicId": "physics",
+            "subtopic": "General Science & Technology"
+          },
+          "to": {
+            "subject": "General Knowledge",
+            "subjectId": "general-knowledge",
+            "topicId": "geography",
+            "subtopic": "Geography"
+          },
+          "confidence": 95,
+          "reason": "Matched General Knowledge (geography) concept"
+        }
+      ]
     },
     {
       "id": "appsc-group2-2025-p2-q134",
@@ -11806,12 +12076,12 @@
       "questionNumber": 135,
       "sectionNumber": 2,
       "sectionName": "Science and Technology",
-      "subject": "Current Affairs",
-      "subjectId": "current-affairs",
+      "subject": "General Science",
+      "subjectId": "general-science",
       "categoryId": "gk",
-      "topicId": "international-affairs",
-      "topic": "International Current Affairs",
-      "subtopic": "International Current Affairs",
+      "topicId": "physics",
+      "topic": "Physics",
+      "subtopic": "General Science & Technology",
       "pdfSubtopic": "Global Environmental Summits",
       "question": {
         "en": "Which global summit led to the adoption of the “Agenda 21” and the “Rio Declaration” ?",
@@ -11863,13 +12133,30 @@
           },
           "confidence": 92,
           "reason": "Matched dated current affairs / recent policy event"
+        },
+        {
+          "at": "2026-12-14T12:34:06.641Z",
+          "from": {
+            "subject": "Current Affairs",
+            "subjectId": "current-affairs",
+            "topicId": "international-affairs",
+            "subtopic": "International Current Affairs"
+          },
+          "to": {
+            "subject": "General Science",
+            "subjectId": "general-science",
+            "topicId": "physics",
+            "subtopic": "General Science & Technology"
+          },
+          "confidence": 82,
+          "reason": "Matched Physics/Chemistry/Biology concept"
         }
       ],
       "classificationStatus": "SUGGESTED_REVIEW",
       "secondaryTags": [],
-      "classificationConfidence": 92,
+      "classificationConfidence": 82,
       "classificationTier": "REVIEW",
-      "classificationReasoning": "Matched dated current affairs / recent policy event",
+      "classificationReasoning": "Matched Physics/Chemistry/Biology concept",
       "provenance": {
         "originExamId": "appsc-group-2",
         "originExamName": "APPSC Group-2 Paper-2 (2025)",
@@ -11886,17 +12173,15 @@
       "originalOrder": 135,
       "eligibleExams": [
         "appsc-group2-mains-p2",
+        "rrb-group-d-cbt",
         "rrb-ntpc-ug-cbt1",
         "rrb-ntpc-ug-cbt2",
         "rrb-ntpc-grad-cbt1",
         "rrb-ntpc-grad-cbt2",
-        "rrb-group-d-cbt",
         "ssc-cgl-tier1",
         "ssc-cgl-tier2",
         "ssc-chsl-tier1",
-        "ssc-chsl-tier2",
-        "ssc-mts-cbe",
-        "appsc-group2-prelims"
+        "ssc-mts-cbe"
       ],
       "qualityFlags": []
     },
@@ -11918,9 +12203,9 @@
       "subject": "General Science",
       "subjectId": "general-science",
       "categoryId": "gk",
-      "topicId": "physics",
-      "topic": "Physics",
-      "subtopic": "General Science & Technology",
+      "topicId": "chemistry",
+      "topic": "Chemistry",
+      "subtopic": "Chemistry",
       "pdfSubtopic": "Chemistry & Air Pollution",
       "question": {
         "en": "Pollutant produced by vehicles that reduces the Oxygen carrying capacity of Blood",
@@ -11955,10 +12240,10 @@
       "paperUrl": "/assets/aistudio/Group-2-_-Prelims-Exam-Question-Paper-2-2025_copy_f6e37955.pdf",
       "paperFileName": "Group-2-_-Prelims-Exam-Question-Paper-2-2025.pdf",
       "createdAt": "2026-11-13T01:45:00.000Z",
-      "classificationStatus": "SUGGESTED_REVIEW",
+      "classificationStatus": "AUTO_VERIFIED",
       "secondaryTags": [],
-      "classificationConfidence": 82,
-      "classificationTier": "REVIEW",
+      "classificationConfidence": 96,
+      "classificationTier": "HIGH",
       "classificationReasoning": "Matched Physics/Chemistry/Biology concept",
       "provenance": {
         "originExamId": "appsc-group-2",
@@ -12091,12 +12376,12 @@
       "questionNumber": 138,
       "sectionNumber": 2,
       "sectionName": "Science and Technology",
-      "subject": "General Science",
-      "subjectId": "general-science",
+      "subject": "General Knowledge",
+      "subjectId": "general-knowledge",
       "categoryId": "gk",
-      "topicId": "chemistry",
-      "topic": "Chemistry",
-      "subtopic": "Chemistry",
+      "topicId": "environment-ecology",
+      "topic": "Environment & Ecology",
+      "subtopic": "Environment & Ecology",
       "pdfSubtopic": "Environment & Toxicology",
       "question": {
         "en": "Match List – I with List – II and choose the correct answer using the codes given below.\nList – I (Pollution)\na. Marble Cancer\nb. Biomagnification\nc. Green house effect\nd. Lung cancer\n\nList – II (Pollutant)\nI. Methane\nII. Nickel\nIII. Sulphur dioxide and nitrogen dioxide\nIV. Chlorohydrocarbons\n\nCodes (a b c d) :",
@@ -12133,9 +12418,9 @@
       "createdAt": "2026-11-13T01:45:00.000Z",
       "classificationStatus": "AUTO_VERIFIED",
       "secondaryTags": [],
-      "classificationConfidence": 96,
+      "classificationConfidence": 95,
       "classificationTier": "HIGH",
-      "classificationReasoning": "Matched Physics/Chemistry/Biology concept",
+      "classificationReasoning": "Matched General Knowledge (environment-ecology) concept",
       "provenance": {
         "originExamId": "appsc-group-2",
         "originExamName": "APPSC Group-2 Paper-2 (2025)",
@@ -12152,17 +12437,37 @@
       "originalOrder": 138,
       "eligibleExams": [
         "appsc-group2-mains-p2",
-        "rrb-group-d-cbt",
         "rrb-ntpc-ug-cbt1",
         "rrb-ntpc-ug-cbt2",
         "rrb-ntpc-grad-cbt1",
         "rrb-ntpc-grad-cbt2",
+        "rrb-group-d-cbt",
         "ssc-cgl-tier1",
         "ssc-cgl-tier2",
         "ssc-chsl-tier1",
+        "ssc-chsl-tier2",
         "ssc-mts-cbe"
       ],
-      "qualityFlags": []
+      "qualityFlags": [],
+      "classificationHistory": [
+        {
+          "at": "2026-12-14T12:34:06.642Z",
+          "from": {
+            "subject": "General Science",
+            "subjectId": "general-science",
+            "topicId": "chemistry",
+            "subtopic": "Chemistry"
+          },
+          "to": {
+            "subject": "General Knowledge",
+            "subjectId": "general-knowledge",
+            "topicId": "environment-ecology",
+            "subtopic": "Environment & Ecology"
+          },
+          "confidence": 95,
+          "reason": "Matched General Knowledge (environment-ecology) concept"
+        }
+      ]
     },
     {
       "id": "appsc-group2-2025-p2-q139",
@@ -12448,9 +12753,9 @@
       "subject": "Quantitative Aptitude",
       "subjectId": "quantitative-aptitude",
       "categoryId": "quant",
-      "topicId": "algebra-trigonometry",
-      "topic": "Algebra & Trigonometry",
-      "subtopic": "Trigonometry & Heights/Distances",
+      "topicId": "mensuration-geometry",
+      "topic": "Geometry & Mensuration",
+      "subtopic": "Mensuration (2D & 3D)",
       "pdfSubtopic": "Waste Management",
       "question": {
         "en": "Match the following :\nWaste Disposal Method\na. Landfilling\nb. Incineration\nc. Composting\nd. Recycling\n\nPros/Cons\nI. Low-cost, but has long-term environmental impact\nII. Reduces volume of waste, but emits pollutants\nIII. Produces useful by-products like biogas, but requires land\nIV. Conserves resources, but needs infrastructure\n\nCodes (a b c d) :",
@@ -12506,7 +12811,7 @@
       ],
       "classificationStatus": "AUTO_VERIFIED",
       "secondaryTags": [],
-      "classificationConfidence": 97,
+      "classificationConfidence": 96,
       "classificationTier": "HIGH",
       "classificationReasoning": "Matched quantitative problem/mathematical expression",
       "provenance": {
@@ -12644,7 +12949,7 @@
       "sectionName": "Science and Technology",
       "subject": "General Science",
       "subjectId": "general-science",
-      "categoryId": "gk",
+      "categoryId": "general-science",
       "topicId": "physics",
       "topic": "Physics",
       "subtopic": "General Science & Technology",
@@ -12682,11 +12987,11 @@
       "paperUrl": "/assets/aistudio/Group-2-_-Prelims-Exam-Question-Paper-2-2025_copy_f6e37955.pdf",
       "paperFileName": "Group-2-_-Prelims-Exam-Question-Paper-2-2025.pdf",
       "createdAt": "2026-11-13T01:45:00.000Z",
-      "classificationStatus": "SUGGESTED_REVIEW",
+      "classificationStatus": "MANUAL_REVIEW",
       "secondaryTags": [],
-      "classificationConfidence": 82,
-      "classificationTier": "REVIEW",
-      "classificationReasoning": "Matched Physics/Chemistry/Biology concept",
+      "classificationConfidence": 70,
+      "classificationTier": "MANUAL_REVIEW",
+      "classificationReasoning": "General awareness concept without explicit sub-discipline cue",
       "provenance": {
         "originExamId": "appsc-group-2",
         "originExamName": "APPSC Group-2 Paper-2 (2025)",
@@ -12703,17 +13008,28 @@
       "originalOrder": 144,
       "eligibleExams": [
         "appsc-group2-mains-p2",
-        "rrb-group-d-cbt",
         "rrb-ntpc-ug-cbt1",
         "rrb-ntpc-ug-cbt2",
         "rrb-ntpc-grad-cbt1",
         "rrb-ntpc-grad-cbt2",
+        "rrb-group-d-cbt",
         "ssc-cgl-tier1",
         "ssc-cgl-tier2",
         "ssc-chsl-tier1",
+        "ssc-chsl-tier2",
         "ssc-mts-cbe"
       ],
-      "qualityFlags": []
+      "qualityFlags": [
+        "LOW_CONFIDENCE_CLASSIFICATION"
+      ],
+      "suggestedClassification": {
+        "subject": "General Knowledge",
+        "subjectId": "general-knowledge",
+        "topicId": "static-gk",
+        "subtopic": "Static GK & Culture",
+        "confidence": 70,
+        "reason": "General awareness concept without explicit sub-discipline cue"
+      }
     },
     {
       "id": "appsc-group2-2025-p2-q145",
@@ -12906,12 +13222,12 @@
       "questionNumber": 147,
       "sectionNumber": 2,
       "sectionName": "Science and Technology",
-      "subject": "General Science",
-      "subjectId": "general-science",
+      "subject": "General Knowledge",
+      "subjectId": "general-knowledge",
       "categoryId": "gk",
-      "topicId": "physics",
-      "topic": "Physics",
-      "subtopic": "General Science & Technology",
+      "topicId": "static-gk",
+      "topic": "Static GK & Culture",
+      "subtopic": "Static GK & Culture",
       "pdfSubtopic": "Solid Waste Management",
       "question": {
         "en": "Which Indian city is recognized for adopting zero waste concept in solid waste management ?",
@@ -12950,7 +13266,7 @@
       "secondaryTags": [],
       "classificationConfidence": 82,
       "classificationTier": "REVIEW",
-      "classificationReasoning": "Matched Physics/Chemistry/Biology concept",
+      "classificationReasoning": "General awareness concept without explicit sub-discipline cue",
       "provenance": {
         "originExamId": "appsc-group-2",
         "originExamName": "APPSC Group-2 Paper-2 (2025)",
@@ -12967,17 +13283,37 @@
       "originalOrder": 147,
       "eligibleExams": [
         "appsc-group2-mains-p2",
-        "rrb-group-d-cbt",
         "rrb-ntpc-ug-cbt1",
         "rrb-ntpc-ug-cbt2",
         "rrb-ntpc-grad-cbt1",
         "rrb-ntpc-grad-cbt2",
+        "rrb-group-d-cbt",
         "ssc-cgl-tier1",
         "ssc-cgl-tier2",
         "ssc-chsl-tier1",
+        "ssc-chsl-tier2",
         "ssc-mts-cbe"
       ],
-      "qualityFlags": []
+      "qualityFlags": [],
+      "classificationHistory": [
+        {
+          "at": "2026-12-14T12:34:06.643Z",
+          "from": {
+            "subject": "General Science",
+            "subjectId": "general-science",
+            "topicId": "physics",
+            "subtopic": "General Science & Technology"
+          },
+          "to": {
+            "subject": "General Knowledge",
+            "subjectId": "general-knowledge",
+            "topicId": "static-gk",
+            "subtopic": "Static GK & Culture"
+          },
+          "confidence": 82,
+          "reason": "General awareness concept without explicit sub-discipline cue"
+        }
+      ]
     },
     {
       "id": "appsc-group2-2025-p2-q148",
@@ -13245,5 +13581,5 @@
     }
   ],
   "taxonomyVersion": "2.0.0",
-  "normalizedAt": "2026-11-21T09:03:45.287Z"
+  "normalizedAt": "2026-12-14T12:38:16.600Z"
 }

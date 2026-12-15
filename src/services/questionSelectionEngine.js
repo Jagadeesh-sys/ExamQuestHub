@@ -9,8 +9,13 @@
  *   Topic-Wise, Subtopic-Wise, Sectional, Custom, and Random Practice modes.
  */
 
-import { getExamStageConfig } from '../constants/examHierarchy.js';
-import { classifyQuestionConceptually, getQuestionText, getOptionTexts } from '../utils/questionClassifier.js';
+import { SUBJECT_TOPIC_TREE, getExamStageConfig } from '../constants/examHierarchy.js';
+import {
+  classifyQuestionConceptually,
+  getQuestionText,
+  getOptionTexts,
+  isStubOrPlaceholderQuestion
+} from '../utils/questionClassifier.js';
 
 function shuffleItems(items) {
   const arr = Array.isArray(items) ? [...items] : [];
@@ -23,31 +28,40 @@ function shuffleItems(items) {
 
 function getEffectiveClassification(q) {
   if (q && q.subjectId && q.topicId && q.classificationConfidence >= 80) {
-    return {
-      subjectId: q.subjectId,
-      subjectName: q.subject || 'General Knowledge',
-      topicId: q.topicId,
-      topicName: q.topic || q.subtopic || 'General Knowledge',
-      subtopic: q.subtopic || q.topic || 'General Knowledge',
-      eligibleExams: Array.isArray(q.eligibleExams) ? q.eligibleExams : [],
-      qualityFlags: Array.isArray(q.qualityFlags) ? q.qualityFlags : []
-    };
+    const canonicalTopic = canonicalizeTopicSlug(q.topicId);
+    const allowedTopics = SUBJECT_TOPIC_TREE[q.subjectId] || [];
+    const matchedTopic = allowedTopics.find((t) => t.id === q.topicId || t.id === canonicalTopic);
+    if (matchedTopic) {
+      return {
+        subjectId: q.subjectId,
+        subjectName: q.subject || 'General Knowledge',
+        topicId: matchedTopic.id,
+        topicName: q.topic || matchedTopic.name || q.subtopic || 'General Knowledge',
+        subtopic: q.subtopic || matchedTopic.name || q.topic || 'General Knowledge',
+        eligibleExams: Array.isArray(q.eligibleExams) ? q.eligibleExams : [],
+        qualityFlags: Array.isArray(q.qualityFlags) ? q.qualityFlags : []
+      };
+    }
   }
   return classifyQuestionConceptually(q);
 }
 
 /**
- * Exclude corrupted/empty extraction questions from generated mock tests while
+ * Exclude corrupted/empty/placeholder extraction questions from generated mock tests while
  * keeping them visible in Admin / Raw Paper Audit queues.
  */
 export function isPlayableQuestion(q) {
   if (!q || typeof q !== 'object') return false;
   if (q.status === 'Draft' || q.status === 'Archived') return false;
-  const text = getQuestionText(q);
-  if (text.length < 5) return false;
+  if (isStubOrPlaceholderQuestion(q).isStub) return false;
   const validOpts = getOptionTexts(q).filter((o) => o.length > 0);
   if (validOpts.length < 4) return false;
-  if (Array.isArray(q.qualityFlags) && (q.qualityFlags.includes('EMPTY_QUESTION_TEXT') || q.qualityFlags.includes('MISSING_OPTIONS'))) {
+  if (
+    Array.isArray(q.qualityFlags) &&
+    (q.qualityFlags.includes('EMPTY_QUESTION_TEXT') ||
+      q.qualityFlags.includes('MISSING_OPTIONS') ||
+      q.qualityFlags.includes('PLACEHOLDER_OR_STUB_TEXT'))
+  ) {
     return false;
   }
   return true;
