@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" role="img" aria-label="INTERNATIONAL AFFAIRS">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0D1B3E"/>
+      <stop offset="100%" stop-color="#1D4E89"/>
+    </linearGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#FFFFFF" stroke-opacity="0.04" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="900" height="470" fill="url(#bg)"/>
+  <rect width="900" height="470" fill="url(#grid)"/>
+  <circle cx="770" cy="90" r="150" fill="#38BDF8" fill-opacity="0.08"/>
+  <circle cx="130" cy="400" r="170" fill="#FFFFFF" fill-opacity="0.04"/>
+  <circle cx="450" cy="205" r="68" fill="#38BDF8" fill-opacity="0.12" stroke="#38BDF8" stroke-width="2.5"/>
+      <ellipse cx="450" cy="205" rx="34" ry="68" fill="none" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="2"/>
+      <path d="M382 205 H518 M394 172 H506 M394 238 H506" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="2"/>
+      <circle cx="508" cy="162" r="7" fill="#F2BE4F"/><circle cx="395" cy="240" r="6" fill="#F2BE4F"/>
+  <text x="450" y="348" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="26" font-weight="800" letter-spacing="2.5" fill="#FFFFFF">INTERNATIONAL AFFAIRS</text>
+  <text x="450" y="382" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="15" font-weight="600" letter-spacing="0.8" fill="#38BDF8">Diplomacy &amp; Global Summits</text>
+  <rect x="372" y="406" width="156" height="24" rx="12" fill="#FFFFFF" fill-opacity="0.1"/>
+  <text x="450" y="422" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2" fill="#E2E8F0">EXAMQUESTHUB BRIEFING</text>
+</svg>

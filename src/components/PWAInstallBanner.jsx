@@ -335,7 +335,7 @@ export default function PWAInstallBanner() {
               disabled={installing}
               className="flex items-center gap-1.5 bg-[#F2BE4F] hover:bg-[#e0ac39] text-[#0B1F3A] px-3.5 py-1.5 rounded-xl text-xs font-black shadow-md transition-all active:scale-95 cursor-pointer disabled:opacity-60"
             >
-              <Download className="w-3.5 h-3.5" />
+              <Download className="w-3.5 h-3.5 text-black" />
               <span>{installing ? 'Installing…' : 'Install'}</span>
             </button>
 
@@ -368,7 +368,7 @@ export default function PWAInstallBanner() {
 /**
  * Install / Update App Button for Header, Mobile Top Bar, or Drawer Navigation.
  */
-export function PWAInstallButton({ className = '', compact = false }) {
+export function PWAInstallButton({ className = '', compact = false, iconClassName = 'text-black' }) {
   const {
     isInstallable,
     isInstalled,
@@ -419,7 +419,7 @@ export function PWAInstallButton({ className = '', compact = false }) {
             </>
           ) : (
             <>
-              <Download className="w-3.5 h-3.5" />
+              <Download className={`w-3.5 h-3.5 ${iconClassName}`} />
               <span className="hidden min-[400px]:inline">App</span>
             </>
           )}
@@ -439,7 +439,7 @@ export function PWAInstallButton({ className = '', compact = false }) {
             </>
           ) : (
             <>
-              <Download className="w-3.5 h-3.5 text-[#F2BE4F]" />
+              <Download className={`w-3.5 h-3.5 ${iconClassName}`} />
               <span>{installing ? 'Installing…' : 'Install App'}</span>
             </>
           )}

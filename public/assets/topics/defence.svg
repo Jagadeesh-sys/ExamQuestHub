@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" role="img" aria-label="DEFENCE & SECURITY">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B192C"/>
+      <stop offset="100%" stop-color="#263B59"/>
+    </linearGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#FFFFFF" stroke-opacity="0.04" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="900" height="470" fill="url(#bg)"/>
+  <rect width="900" height="470" fill="url(#grid)"/>
+  <circle cx="770" cy="90" r="150" fill="#F59E0B" fill-opacity="0.08"/>
+  <circle cx="130" cy="400" r="170" fill="#FFFFFF" fill-opacity="0.04"/>
+  <path d="M450 132 L515 158 V206 C515 246 485 272 450 286 C415 272 385 246 385 206 V158 Z" fill="#F59E0B" fill-opacity="0.16" stroke="#F59E0B" stroke-width="3"/>
+      <path d="M450 156 L470 198 H504 L476 218 L486 254 L450 232 L414 254 L424 218 L396 198 H430 Z" fill="#FFFFFF" fill-opacity="0.85"/>
+  <text x="450" y="348" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="26" font-weight="800" letter-spacing="2.5" fill="#FFFFFF">DEFENCE &amp; SECURITY</text>
+  <text x="450" y="382" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="15" font-weight="600" letter-spacing="0.8" fill="#F59E0B">Armed Forces &amp; Strategic Ties</text>
+  <rect x="372" y="406" width="156" height="24" rx="12" fill="#FFFFFF" fill-opacity="0.1"/>
+  <text x="450" y="422" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2" fill="#E2E8F0">EXAMQUESTHUB BRIEFING</text>
+</svg>

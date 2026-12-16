@@ -10,7 +10,10 @@ import {
   Check,
   Copy,
   ArrowLeft,
-  AlertCircle
+  AlertCircle,
+  Info,
+  Flag,
+  Scale
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { getCurrentAffairById } from '../firebase/firestoreService.js';
@@ -19,7 +22,14 @@ import { buildArticlePageSeo, buildNotFoundSeo, getOrigin } from '../utils/seo.j
 import Breadcrumbs from '../components/Breadcrumbs.jsx';
 import SkeletonLoader from '../components/SkeletonLoader.jsx';
 import AICurrentAffairsCoach from '../components/AICurrentAffairsCoach.jsx';
-import { sanitizeExternalUrl, sanitizeMediaUrl } from '../utils/security.js';
+import ImageCreditsSheet from '../components/ImageCreditsSheet.jsx';
+import ReportCopyrightIssueModal from '../components/ReportCopyrightIssueModal.jsx';
+import {
+  LICENCE_METADATA,
+  resolvePublicArticleImage,
+  getFallbackTopicIllustration
+} from '../constants/imageCopyright.js';
+import { sanitizeExternalUrl } from '../utils/security.js';
 
 export default function CurrentAffairDetailPage() {
   const { id } = useParams();
@@ -28,6 +38,8 @@ export default function CurrentAffairDetailPage() {
   const [article, setArticle] = useState(null);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [creditsOpen, setCreditsOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
 
   useEffect(() => {
     async function loadItem() {
@@ -90,7 +102,13 @@ export default function CurrentAffairDetailPage() {
   const summary = getLocalized(article.summary);
   const content = getLocalized(article.content || article.summary);
   const safeSourceUrl = sanitizeExternalUrl(article.sourceUrl, '');
-  const safeImageUrl = sanitizeMediaUrl(article.imageUrl, '');
+  const mediaInfo = resolvePublicArticleImage(article);
+  const topicFallbackImg = getFallbackTopicIllustration(article.topic);
+  const licenceMeta = LICENCE_METADATA[article.imageLicense || ''] || null;
+  const safeLicenceUrl = sanitizeExternalUrl(
+    article.imageLicenseUrl || licenceMeta?.defaultUrl || '',
+    ''
+  );
 
   return (
     <div className="max-w-[900px] mx-auto px-4 sm:px-6 py-6 space-y-6">
@@ -132,12 +150,12 @@ export default function CurrentAffairDetailPage() {
           {headline}
         </h1>
 
-        {/* Source verification callout */}
-        <div className="bg-[#F6F8FC] rounded-2xl p-4 border border-[#E3EAF2] flex items-center justify-between gap-3 text-xs">
+        {/* Article Editorial Source callout (explicitly separate from image rights) */}
+        <div className="bg-[#F6F8FC] rounded-2xl p-4 border border-[#E3EAF2] flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
             <span className="text-slate-600">
-              Verified Source: <strong className="text-slate-900">{article.sourceName || 'Official Press Release'}</strong>
+              Article Source: <strong className="text-slate-900">{article.sourceName || 'Official Press Release'}</strong>
             </span>
           </div>
           {safeSourceUrl && (
@@ -147,26 +165,79 @@ export default function CurrentAffairDetailPage() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 font-semibold text-[#2468B4] hover:underline"
             >
-              <span>View Source</span>
+              <span>View Article Source</span>
               <ExternalLink className="w-3 h-3" />
             </a>
           )}
         </div>
 
-        {/* Featured Image */}
-        {safeImageUrl && (
-          <div className="w-full aspect-[1.68/1] rounded-2xl overflow-hidden border border-slate-200 bg-slate-100">
-            <img
-              src={safeImageUrl}
-              alt={headline}
-              decoding="async"
-              className="w-full h-full object-cover object-top"
-              onError={(e) => {
-                e.currentTarget.onerror = null;
-                e.currentTarget.style.display = 'none';
-              }}
-            />
-          </div>
+        {/* Featured Image & Copyright Attribution Bar */}
+        {mediaInfo.displayUrl && (
+          <figure className="space-y-2">
+            <div className="relative w-full aspect-[1.68/1] rounded-2xl overflow-hidden border border-slate-200 bg-slate-100">
+              <img
+                src={mediaInfo.displayUrl}
+                alt={headline}
+                decoding="async"
+                className="w-full h-full object-cover object-top"
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  if (e.currentTarget.src !== topicFallbackImg) {
+                    e.currentTarget.src = topicFallbackImg;
+                  }
+                }}
+              />
+              {mediaInfo.badgeLabel && (
+                <span className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-[#0B1F3A]/80 text-white text-[11px] font-bold">
+                  {mediaInfo.badgeLabel}
+                </span>
+              )}
+            </div>
+            <figcaption className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600">
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <span className="font-semibold text-slate-800">
+                  {mediaInfo.creditLabel || (mediaInfo.isFallback ? 'ExamQuestHub Topic Illustration' : 'Image Rights Pending Verification')}
+                </span>
+                {mediaInfo.hasVerifiedImage && article.imageLicense && (
+                  <>
+                    <span className="text-slate-300">•</span>
+                    {safeLicenceUrl ? (
+                      <a
+                        href={safeLicenceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[#2468B4] hover:underline font-semibold"
+                      >
+                        <Scale className="w-3 h-3" />
+                        <span>{article.imageLicense}</span>
+                      </a>
+                    ) : (
+                      <span className="font-medium text-slate-700">{article.imageLicense}</span>
+                    )}
+                  </>
+                )}
+              </div>
+
+              <div className="flex items-center gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setCreditsOpen(true)}
+                  className="inline-flex items-center gap-1 font-bold text-[#2468B4] hover:underline cursor-pointer"
+                >
+                  <Info className="w-3.5 h-3.5" />
+                  <span>Image Credits &amp; Licence</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setReportOpen(true)}
+                  className="inline-flex items-center gap-1 font-semibold text-slate-500 hover:text-amber-700 cursor-pointer"
+                >
+                  <Flag className="w-3 h-3" />
+                  <span>Report Image Issue</span>
+                </button>
+              </div>
+            </figcaption>
+          </figure>
         )}
 
         {/* Summary Card */}
@@ -222,6 +293,19 @@ export default function CurrentAffairDetailPage() {
         </div>
 
       </article>
+
+      <ImageCreditsSheet
+        article={article}
+        isOpen={creditsOpen}
+        onClose={() => setCreditsOpen(false)}
+        onReportIssue={() => setReportOpen(true)}
+      />
+
+      <ReportCopyrightIssueModal
+        article={article}
+        isOpen={reportOpen}
+        onClose={() => setReportOpen(false)}
+      />
 
     </div>
   );

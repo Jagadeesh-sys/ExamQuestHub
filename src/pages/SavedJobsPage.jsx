@@ -11,7 +11,9 @@ import {
   LogOut,
   Trash2,
   Sparkles,
-  ExternalLink
+  ExternalLink,
+  AlertTriangle,
+  X
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
@@ -36,7 +38,7 @@ import SkeletonLoader from '../components/SkeletonLoader.jsx';
 import useAutoStatusRefresh from '../hooks/useAutoStatusRefresh.js';
 
 export default function SavedJobsPage() {
-  const { currentUser, loginUserWithGoogle, logoutUser, isFirebaseConfigured } = useAuth();
+  const { currentUser, loginUserWithGoogle, logoutUser, isFirebaseConfigured, authError, setAuthError } = useAuth();
   const { language } = useLanguage();
   useAutoStatusRefresh();
 
@@ -201,6 +203,23 @@ export default function SavedJobsPage() {
           )}
         </div>
       </div>
+
+      {authError && (
+        <div className="px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-medium text-amber-900 flex items-start justify-between gap-3">
+          <div className="flex items-start gap-2">
+            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+            <span>{authError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setAuthError?.(null)}
+            className="p-0.5 text-amber-700 hover:text-amber-950 shrink-0 cursor-pointer"
+            aria-label="Dismiss auth message"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       {saveToast && (
         <div className="px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 flex items-center gap-2">

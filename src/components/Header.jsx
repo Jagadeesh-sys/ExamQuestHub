@@ -359,7 +359,7 @@ export default function Header() {
 
               <div className="pt-3 border-t border-slate-100 space-y-2">
                 <div className="px-1">
-                  <PWAInstallButton className="w-full justify-center bg-[#12345A] text-white hover:bg-[#0B1F3A] py-2.5 shadow-xs" />
+                  <PWAInstallButton className="w-full justify-center bg-[#F2BE4F] text-[#0B1F3A] hover:bg-[#E0AC3C] py-2.5 shadow-xs font-bold" />
                 </div>
                 <button
                   type="button"

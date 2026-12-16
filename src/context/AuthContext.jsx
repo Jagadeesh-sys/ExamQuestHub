@@ -110,6 +110,30 @@ export function AuthProvider({ children }) {
     return undefined;
   }, []);
 
+  const formatGoogleAuthError = (err, { isAdminLogin = false } = {}) => {
+    const code = String(err?.code || '');
+    const host = typeof window !== 'undefined' ? window.location.hostname : '';
+    if (code === 'auth/unauthorized-domain') {
+      if (isAdminLogin) {
+        return `Google Sign-In is blocked because "${host || 'this domain'}" is not listed under Authorized Domains in Firebase Console (examquesthub → Authentication → Settings → Authorized domains). Add "${host || 'this domain'}" there, or sign in with your Admin Email & Password below.`;
+      }
+      return `Google Sign-In is unavailable on "${host || 'this domain'}" until it is added to Firebase Console → Authentication → Settings → Authorized domains. Your saved data stays safe on this browser.`;
+    }
+    if (code === 'auth/popup-closed-by-user') {
+      return 'Sign-in window was closed before completing authentication.';
+    }
+    if (code === 'auth/popup-blocked') {
+      return 'Sign-in popup was blocked by your browser. Please allow popups for this site and try again.';
+    }
+    if (code === 'auth/cancelled-popup-request') {
+      return 'Sign-in was interrupted by another sign-in request. Please try again.';
+    }
+    if (code === 'auth/operation-not-allowed') {
+      return 'Google Sign-In is not enabled in Firebase Authentication settings.';
+    }
+    return 'Google sign-in failed. Please try again.';
+  };
+
   const loginWithGoogle = async () => {
     setAuthError(null);
     if (!isFirebaseConfigured || !auth) {
@@ -133,10 +157,8 @@ export function AuthProvider({ children }) {
       setIsAdmin(true);
       return { success: true, user: credential.user };
     } catch (err) {
-      console.error('Google Sign-in failed:', err);
-      const msg = err?.code === 'auth/popup-closed-by-user'
-        ? 'Sign-in window was closed before completing authentication.'
-        : 'Google sign-in failed. Please try again.';
+      console.warn('Google Sign-in warning:', err?.code || err?.message || err);
+      const msg = formatGoogleAuthError(err, { isAdminLogin: true });
       setAuthError(msg);
       logAppError({ category: 'Auth', message: err?.message || msg, component: 'loginWithGoogle' });
       return { success: false, error: msg };
@@ -216,9 +238,8 @@ export function AuthProvider({ children }) {
       setIsAdmin(admin);
       return { success: true, user: credential.user };
     } catch (err) {
-      const msg = err?.code === 'auth/popup-closed-by-user'
-        ? 'Sign-in window was closed before completing authentication.'
-        : 'Google sign-in failed. Please try again.';
+      console.warn('User Google Sign-in warning:', err?.code || err?.message || err);
+      const msg = formatGoogleAuthError(err, { isAdminLogin: false });
       setAuthError(msg);
       logAppError({ category: 'Auth', message: err?.message || msg, component: 'loginUserWithGoogle' });
       return { success: false, error: msg };

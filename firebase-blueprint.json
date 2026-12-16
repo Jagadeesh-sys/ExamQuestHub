@@ -264,9 +264,163 @@
           "type": "string",
           "maxLength": 200,
           "description": "Name of primary reporting organization"
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 950000,
+          "description": "Verified public image URL or locally owned topic graphic path"
+        },
+        "imageSourceName": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Original source website or repository name for the image"
+        },
+        "imageSourceUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Original image webpage URL where rights and attribution can be verified"
+        },
+        "imageAuthor": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Photographer, illustrator, or agency creator name"
+        },
+        "imageCopyrightOwner": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Copyright holder name or organization"
+        },
+        "imageLicense": {
+          "type": "string",
+          "enum": ["Public Domain", "CC0", "CC BY", "CC BY-SA", "CC BY-NC", "CC BY-ND", "Other Creative Commons", "Pexels Licence", "Unsplash Licence", "Pixabay Licence", "Government Reuse Permission", "Purchased Stock Licence", "Direct Permission", "Original Content", "Unknown"],
+          "description": "Supported image copyright licence"
+        },
+        "imageLicenseUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Canonical licence deed or permission policy URL"
+        },
+        "imageCredit": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Formatted public attribution string"
+        },
+        "imageType": {
+          "type": "string",
+          "enum": ["Actual Event Photograph", "Representational Image", "AI Generated Illustration", "Original Graphic", "Official Government Photograph", "No Image"],
+          "description": "Editorial image classification type"
+        },
+        "imageRightsVerified": {
+          "type": "boolean",
+          "description": "True only after administrator verification checklist and supporting metadata are completed"
+        },
+        "imageAuditStatus": {
+          "type": "string",
+          "enum": ["Verified", "Unverified", "Needs Review", "Missing Source", "Missing Licence", "Replacement Required", "Broken Image", "No Image"],
+          "description": "Current copyright audit status"
+        },
+        "imageVerifiedAt": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "ISO timestamp when rights were verified"
+        },
+        "imageVerifiedBy": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Administrator identity who verified image rights"
+        },
+        "imageModificationDetails": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Crop, resize, or adaptation notes if licence permits modifications"
+        },
+        "imageLastReviewedAt": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "ISO timestamp of most recent audit or review"
         }
       },
       "required": ["headline", "summary", "topic", "eventDate", "sourceUrl"]
+    },
+    "CurrentAffairAuditRecord": {
+      "title": "CurrentAffairAuditRecord",
+      "description": "Admin-only sensitive copyright audit record preserving evidence, internal notes, and hidden legacy unverified URLs",
+      "type": "object",
+      "properties": {
+        "articleId": { "type": "string", "maxLength": 128 },
+        "imageAuditNotes": { "type": "string", "maxLength": 2000 },
+        "imagePermissionEvidence": { "type": "string", "maxLength": 2000 },
+        "legacyUnverifiedImageUrl": { "type": "string", "maxLength": 950000 },
+        "auditIssues": { "type": "array" },
+        "imageContentHash": { "type": "string", "maxLength": 128 },
+        "lastHttpStatus": { "type": "number" },
+        "verificationChecklist": { "type": "object" },
+        "updatedAt": { "type": "string", "maxLength": 40 },
+        "updatedBy": { "type": "string", "maxLength": 160 }
+      },
+      "required": ["articleId", "updatedAt"]
+    },
+    "CurrentAffairAuditHistory": {
+      "title": "CurrentAffairAuditHistory",
+      "description": "Admin-only audit history entry preserving previous image metadata across replacements and reviews",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "articleId": { "type": "string", "maxLength": 128 },
+        "action": {
+          "type": "string",
+          "enum": ["VERIFY", "REPLACE", "REMOVE", "MARK_REVIEW", "MIGRATE_LEGACY", "BULK_ACTION", "COMPLAINT_ACTION"]
+        },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "previousImage": { "type": "object" },
+        "nextImage": { "type": "object" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "timestamp": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "articleId", "action", "timestamp"]
+    },
+    "CurrentAffairAuditMeta": {
+      "title": "CurrentAffairAuditMeta",
+      "description": "Admin-only persisted checkpoint and cached dashboard counters for quota-efficient audits and migrations",
+      "type": "object",
+      "properties": {
+        "metaId": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "maxLength": 40 },
+        "processedCount": { "type": "number" },
+        "totalCount": { "type": "number" },
+        "lastCursorId": { "type": "string", "maxLength": 128 },
+        "stats": { "type": "object" },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["metaId", "updatedAt"]
+    },
+    "CopyrightComplaint": {
+      "title": "CopyrightComplaint",
+      "description": "Publicly submitted and admin-managed image copyright or attribution issue report",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "articleId": { "type": "string", "maxLength": 128 },
+        "articleHeadline": { "type": "string", "maxLength": 300 },
+        "reportedImageUrl": { "type": "string", "maxLength": 950000 },
+        "reporterName": { "type": "string", "maxLength": 120 },
+        "reporterEmail": { "type": "string", "maxLength": 150 },
+        "claimantRole": { "type": "string", "maxLength": 80 },
+        "reason": { "type": "string", "maxLength": 120 },
+        "details": { "type": "string", "maxLength": 2000 },
+        "proofUrl": { "type": "string", "maxLength": 500 },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Under Review", "Image Hidden", "Image Replaced", "Resolved"]
+        },
+        "adminNotes": { "type": "string", "maxLength": 1500 },
+        "reviewedBy": { "type": "string", "maxLength": 160 },
+        "reviewedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["articleId", "reason", "details", "status", "createdAt"]
     },
     "Question": {
       "title": "Question",
@@ -630,6 +784,22 @@
     "/userJobProfiles/{userId}": {
       "schema": "UserJobProfile",
       "description": "User-scoped bookmarks, recently viewed jobs, reminders, and job alert preferences"
+    },
+    "/currentAffairsAuditRecords/{articleId}": {
+      "schema": "CurrentAffairAuditRecord",
+      "description": "Admin-only private permission evidence, audit notes, and legacy unverified URL preservation"
+    },
+    "/currentAffairsAuditHistory/{historyId}": {
+      "schema": "CurrentAffairAuditHistory",
+      "description": "Admin-only chronological audit trail of image replacements and verifications"
+    },
+    "/currentAffairsAuditMeta/{metaId}": {
+      "schema": "CurrentAffairAuditMeta",
+      "description": "Admin-only persisted scan & migration checkpoints"
+    },
+    "/copyrightComplaints/{complaintId}": {
+      "schema": "CopyrightComplaint",
+      "description": "Image copyright takedown / attribution issue reports (admin-only reads)"
     }
   }
 }

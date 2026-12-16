@@ -6,17 +6,22 @@ import {
   ChevronRight,
   ShieldCheck,
   Tag,
-  Star
+  Star,
+  Info
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.jsx';
-import { sanitizeMediaUrl, sanitizeExternalUrl } from '../utils/security.js';
+import { sanitizeExternalUrl } from '../utils/security.js';
+import {
+  resolvePublicArticleImage,
+  getFallbackTopicIllustration
+} from '../constants/imageCopyright.js';
 
 /**
  * CurrentAffairCard:
  * Flexible card for Current Affairs, supporting 'threeInRow' (spacious 3-column format)
  * and 'grid' (compact multi-column format) with thumbnail image and exam relevance tags.
  */
-export default function CurrentAffairCard({ item, layout = 'threeInRow' }) {
+export default function CurrentAffairCard({ item, layout = 'threeInRow', onOpenImageCredits = null }) {
   const { t, getLocalized } = useLanguage();
 
   if (!item) return null;
@@ -26,7 +31,8 @@ export default function CurrentAffairCard({ item, layout = 'threeInRow' }) {
   const detailSlug = item.slug || item.id;
   const isThreeInRow = layout === 'threeInRow';
   const examTags = item.examRelevance || ['UPSC', 'APPSC', 'SSC'];
-  const safeImageUrl = sanitizeMediaUrl(item.imageUrl, '');
+  const mediaInfo = resolvePublicArticleImage(item);
+  const topicFallbackImg = getFallbackTopicIllustration(item.topic);
   const safeSourceUrl = sanitizeExternalUrl(item.sourceUrl, '');
 
   return (
@@ -38,17 +44,34 @@ export default function CurrentAffairCard({ item, layout = 'threeInRow' }) {
       <div className="space-y-3">
         {/* Top Media & Tags Header */}
         <div className="flex gap-3">
-          {safeImageUrl && (
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-100">
+          {mediaInfo.displayUrl && (
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-100 relative">
               <img
-                src={safeImageUrl}
+                src={mediaInfo.displayUrl}
                 alt={headline}
                 className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
                 onError={(e) => {
-                  e.target.onerror = null;
-                  e.target.src = 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=600&q=80';
+                  e.currentTarget.onerror = null;
+                  if (e.currentTarget.src !== topicFallbackImg) {
+                    e.currentTarget.src = topicFallbackImg;
+                  }
                 }}
               />
+              {onOpenImageCredits && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onOpenImageCredits(item);
+                  }}
+                  className="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center cursor-pointer"
+                  aria-label="Image credits and licence"
+                  title={mediaInfo.creditLabel || 'Image Credits & Licence'}
+                >
+                  <Info className="w-3 h-3" />
+                </button>
+              )}
             </div>
           )}
 

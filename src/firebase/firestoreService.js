@@ -33,7 +33,12 @@ import {
   calculateJobStatus,
   formatDateIST
 } from '../utils/notificationStatus.js';
-import { getDefaultImageForTopic as defaultImageForTopic, sanitizeTopicImageUrl, DEFAULT_TOPIC_IMAGES } from './topicImages.js';
+import { getDefaultImageForTopic as defaultImageForTopic, DEFAULT_TOPIC_IMAGES } from './topicImages.js';
+import {
+  normalizeCurrentAffairCopyrightFields,
+  isLocalFallbackIllustrationUrl,
+  evaluateImageAuditMetadata
+} from '../constants/imageCopyright.js';
 import { loadAllRRBQuestions, loadBankManifest, getVerifiedMockStats } from '../services/rrbMockService.js';
 import { classifyQuestionConceptually, extractProvenance } from '../utils/questionClassifier.js';
 import { SUBJECT_TOPIC_TREE } from '../constants/examHierarchy.js';
@@ -737,9 +742,22 @@ function sortCurrentAffairsDesc(items) {
 
 function decorateCurrentAffair(item) {
   if (!item) return null;
+  const rawImg = sanitizeMediaUrl(item.imageUrl, '');
+  const copyrightFields = normalizeCurrentAffairCopyrightFields({
+    ...item,
+    imageUrl: rawImg,
+    imageAuditStatus:
+      item.imageAuditStatus ||
+      (item.imageRightsVerified === true
+        ? 'Verified'
+        : rawImg
+          ? 'Unverified'
+          : 'No Image')
+  });
   return {
     ...item,
-    imageUrl: sanitizeTopicImageUrl(item.imageUrl, item.topic),
+    ...copyrightFields,
+    imageUrl: rawImg,
     examRelevance: item.examRelevance?.length ? item.examRelevance : ['UPSC', 'APPSC', 'SSC']
   };
 }
@@ -763,7 +781,7 @@ function buildLiteCurrentAffairsSnapshot(sortedList) {
     if (!isLargeInline) return item;
     return {
       ...item,
-      imageUrl: getDefaultImageForTopic(item.topic)
+      imageUrl: ''
     };
   });
 }
@@ -1081,6 +1099,66 @@ export async function getCurrentAffairById(id) {
   return decorateCurrentAffair(fallback);
 }
 
+function sanitizePublicCurrentAffairDoc(article, id, slug, nowIso, { trustVerification = true } = {}) {
+  const {
+    imagePermissionEvidence: _ev,
+    imageAuditNotes: _notes,
+    legacyUnverifiedImageUrl: _legacy,
+    verificationChecklist: _chk,
+    imageSource: legacyImgSrc,
+    serverUpdatedAt: _srv,
+    ...rest
+  } = article || {};
+
+  const copyrightFields = normalizeCurrentAffairCopyrightFields({
+    ...rest,
+    imageSourceName: rest.imageSourceName || legacyImgSrc || '',
+    imageUrl: sanitizeMediaUrl(rest.imageUrl, '')
+  });
+
+  if (!trustVerification) {
+    const safeLocalPreset =
+      copyrightFields.imageRightsVerified === true &&
+      isLocalFallbackIllustrationUrl(copyrightFields.imageUrl) &&
+      copyrightFields.imageLicense === 'Original Content';
+    if (!safeLocalPreset) {
+      copyrightFields.imageRightsVerified = false;
+      const evaluated = evaluateImageAuditMetadata({ ...rest, ...copyrightFields });
+      copyrightFields.imageAuditStatus = evaluated.status;
+      copyrightFields.imageVerifiedAt = null;
+      copyrightFields.imageVerifiedBy = '';
+    }
+  } else if (!copyrightFields.imageUrl) {
+    copyrightFields.imageRightsVerified = false;
+    copyrightFields.imageAuditStatus = 'No Image';
+  }
+
+  return stripDangerousKeys(
+    stripUndefined({
+      ...rest,
+      ...copyrightFields,
+      id,
+      slug,
+      status: rest.status || 'Published',
+      sourceUrl: rest.sourceUrl ? sanitizeExternalUrl(rest.sourceUrl, '') : undefined,
+      publishedAt: rest.publishedAt || nowIso.split('T')[0],
+      createdAt: rest.createdAt || nowIso,
+      updatedAt: nowIso,
+      verifiedAt: rest.verifiedAt || nowIso
+    })
+  );
+}
+
+export function applyCurrentAffairUpdatesToCache(updatedArticles) {
+  if (!Array.isArray(updatedArticles) || updatedArticles.length === 0) return;
+  const map = new Map((readCachedCurrentAffairsSync() || []).map((item) => [item.id, item]));
+  updatedArticles.forEach((art) => {
+    if (art?.id) map.set(art.id, art);
+  });
+  const sorted = persistCurrentAffairsCache(Array.from(map.values()), { broadcast: true });
+  notifyCurrentAffairsSubscribers(sorted);
+}
+
 export async function saveCurrentAffair(article) {
   requireFirebaseWrite();
 
@@ -1088,24 +1166,32 @@ export async function saveCurrentAffair(article) {
   const id = safeId(article.id || `ca-${Date.now()}`, 'ca');
   const rawSlug = article.slug || (typeof article.headline === 'string' ? article.headline : article.headline?.en || id);
   const slug = safeId(rawSlug, id);
-  const status = article.status || 'Published';
 
-  const payload = stripDangerousKeys(stripUndefined({
-    ...article,
-    id,
-    slug,
-    status,
-    sourceUrl: article.sourceUrl ? sanitizeExternalUrl(article.sourceUrl, '') : undefined,
-    publishedAt: article.publishedAt || nowIso.split('T')[0],
-    createdAt: article.createdAt || nowIso,
-    updatedAt: nowIso,
-    verifiedAt: nowIso,
-    imageUrl: sanitizeMediaUrl(article.imageUrl, '') || getDefaultImageForTopic(article.topic)
-  }));
+  const hasPrivateAuditData =
+    typeof article?.imagePermissionEvidence === 'string' ||
+    typeof article?.imageAuditNotes === 'string' ||
+    typeof article?.legacyUnverifiedImageUrl === 'string';
+
+  const payload = sanitizePublicCurrentAffairDoc(article, id, slug, nowIso, { trustVerification: true });
   assertInlineSize(payload);
 
   try {
     await setDoc(doc(db, 'currentAffairs', id), { ...payload, serverUpdatedAt: serverTimestamp() }, { merge: true });
+    if (hasPrivateAuditData) {
+      const privatePayload = stripDangerousKeys(
+        stripUndefined({
+          articleId: id,
+          imagePermissionEvidence: String(article.imagePermissionEvidence || '').trim().slice(0, 2000),
+          imageAuditNotes: String(article.imageAuditNotes || '').trim().slice(0, 2000),
+          legacyUnverifiedImageUrl: article.legacyUnverifiedImageUrl
+            ? sanitizeMediaUrl(article.legacyUnverifiedImageUrl, '')
+            : '',
+          updatedAt: nowIso,
+          updatedBy: String(auth?.currentUser?.email || auth?.currentUser?.uid || 'admin')
+        })
+      );
+      await setDoc(doc(db, 'currentAffairsAuditRecords', id), privatePayload, { merge: true }).catch(() => {});
+    }
   } catch (err) {
     const msg = recordError('firestoreService.saveCurrentAffair', err);
     markSyncFailure(err);
@@ -1126,6 +1212,7 @@ export async function saveCurrentAffair(article) {
 /**
  * High-speed batched upload for bulk importing Current Affairs articles.
  * Writes in Firestore batch chunks and performs a single instant Reels cache & subscriber sync.
+ * Never trusts imported imageRightsVerified=true on unverified external image URLs.
  */
 export async function bulkSaveCurrentAffairs(articles) {
   requireFirebaseWrite();
@@ -1139,21 +1226,19 @@ export async function bulkSaveCurrentAffairs(articles) {
     const id = safeId(article.id || `ca-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, 'ca');
     const rawSlug = article.slug || (typeof article.headline === 'string' ? article.headline : article.headline?.en || id);
     const slug = safeId(rawSlug, id);
-    const status = article.status || 'Published';
 
-    const payload = stripDangerousKeys(stripUndefined({
-      ...article,
+    const payload = sanitizePublicCurrentAffairDoc(
+      {
+        ...article,
+        eventDate: article.eventDate || today,
+        publishedAt: article.publishedAt || today,
+        createdAt: article.createdAt || nowIso
+      },
       id,
       slug,
-      status,
-      sourceUrl: article.sourceUrl ? sanitizeExternalUrl(article.sourceUrl, '') : undefined,
-      eventDate: article.eventDate || today,
-      publishedAt: article.publishedAt || today,
-      createdAt: article.createdAt || nowIso,
-      updatedAt: nowIso,
-      verifiedAt: nowIso,
-      imageUrl: sanitizeMediaUrl(article.imageUrl, '') || getDefaultImageForTopic(article.topic)
-    }));
+      nowIso,
+      { trustVerification: false }
+    );
     assertInlineSize(payload);
     prepared.push(payload);
   }

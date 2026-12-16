@@ -8,6 +8,8 @@
  * It must therefore never touch `window`/`document` at module scope.
  */
 
+import { resolvePublicArticleImage } from '../constants/imageCopyright.js';
+
 export const SITE_NAME = 'ExamQuestHub';
 export const SITE_TAGLINE = 'Your Exam. Your Next Step.';
 export const DEFAULT_TITLE = `${SITE_NAME} — ${SITE_TAGLINE}`;
@@ -206,7 +208,8 @@ export function buildNewsArticleSchema(article, url, siteUrl) {
   const datePublished = toIsoDate(article.eventDate || article.publishedAt || article.createdAt);
   if (!headline || !datePublished) return null;
 
-  const image = toAbsoluteUrl(article.imageUrl || DEFAULT_OG_IMAGE, siteUrl);
+  const resolvedMedia = resolvePublicArticleImage(article);
+  const image = toAbsoluteUrl(resolvedMedia.displayUrl || DEFAULT_OG_IMAGE, siteUrl);
 
   return {
     '@context': 'https://schema.org',
@@ -272,12 +275,14 @@ export function buildArticlePageSeo(article, siteUrl) {
   const url = toAbsoluteUrl(path, siteUrl);
   const headline = pickLocalized(article.headline);
 
+  const resolvedMedia = resolvePublicArticleImage(article);
+
   return {
     title: headline,
     description: pickLocalized(article.summary) || pickLocalized(article.content),
     path,
     type: 'article',
-    image: article.imageUrl,
+    image: resolvedMedia.displayUrl || DEFAULT_OG_IMAGE,
     publishedTime: article.eventDate || article.publishedAt,
     modifiedTime: article.updatedAt,
     keywords: [article.topic, pickLocalized(article.sourceName), 'current affairs', 'daily news'].filter(Boolean),

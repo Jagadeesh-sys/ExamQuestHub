@@ -11,51 +11,21 @@ import {
 } from 'lucide-react';
 import { sanitizeMediaUrl } from '../utils/security.js';
 
-// Curated high quality exam editorial presets for quick selection
+// Curated locally owned ExamQuestHub editorial graphics (no external attribution needed)
 export const EXAM_IMAGE_PRESETS = [
-  {
-    id: 'navy',
-    label: 'Navy & Defence',
-    url: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=600&q=80'
-  },
-  {
-    id: 'agriculture',
-    label: 'Agriculture & Rural',
-    url: 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=600&q=80'
-  },
-  {
-    id: 'cabinet',
-    label: 'Cabinet & Governance',
-    url: 'https://images.unsplash.com/photo-1541872703-74c5e44368f9?auto=format&fit=crop&w=600&q=80'
-  },
-  {
-    id: 'space',
-    label: 'Global & Science',
-    url: 'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=600&q=80'
-  },
-  {
-    id: 'economy',
-    label: 'Economy & Banking',
-    url: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=600&q=80'
-  },
-  {
-    id: 'technology',
-    label: 'Technology & AI',
-    url: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80'
-  },
-  {
-    id: 'environment',
-    label: 'Environment & Climate',
-    url: 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=600&q=80'
-  },
-  {
-    id: 'coastal',
-    label: 'Coastal & Marine',
-    url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80'
-  }
+  { id: 'national', label: 'National Affairs', url: '/assets/topics/national-affairs.svg', topic: 'National Affairs' },
+  { id: 'international', label: 'International', url: '/assets/topics/international-affairs.svg', topic: 'International Affairs' },
+  { id: 'science', label: 'Science & Tech', url: '/assets/topics/science-technology.svg', topic: 'Science and Technology' },
+  { id: 'defence', label: 'Defence', url: '/assets/topics/defence.svg', topic: 'Defence' },
+  { id: 'economy', label: 'Economy', url: '/assets/topics/economy.svg', topic: 'Economy' },
+  { id: 'banking', label: 'Banking', url: '/assets/topics/banking.svg', topic: 'Banking' },
+  { id: 'environment', label: 'Environment', url: '/assets/topics/environment.svg', topic: 'Environment' },
+  { id: 'schemes', label: 'Govt Schemes', url: '/assets/topics/government-schemes.svg', topic: 'Government Schemes' },
+  { id: 'andhra', label: 'Andhra Pradesh', url: '/assets/topics/andhra-pradesh.svg', topic: 'Andhra Pradesh current affairs' },
+  { id: 'telangana', label: 'Telangana', url: '/assets/topics/telangana.svg', topic: 'Telangana current affairs' }
 ];
 
-export default function ImagePasteUploader({ value, onChange, label = 'Current Affair Image' }) {
+export default function ImagePasteUploader({ value, onChange, onPresetSelect = null, label = 'Current Affair Image' }) {
   const [activeMode, setActiveMode] = useState('paste'); // 'paste' | 'url' | 'upload' | 'presets'
   const [urlInput, setUrlInput] = useState('');
   const [pasteStatus, setPasteStatus] = useState('');
@@ -438,7 +408,7 @@ export default function ImagePasteUploader({ value, onChange, label = 'Current A
             </button>
           </div>
           <p className="text-[10px] text-slate-400">
-            Paste any direct image URL from PIB, Wikimedia, or Unsplash.
+            Paste a direct https image URL. Make sure to fill Image Source, Owner &amp; Licence below before verifying.
           </p>
         </div>
       )}
@@ -472,7 +442,7 @@ export default function ImagePasteUploader({ value, onChange, label = 'Current A
       {activeMode === 'presets' && (
         <div className="space-y-2">
           <p className="text-[11px] text-slate-500">
-            Select an exam-targeted editorial photo:
+            Select a locally owned ExamQuestHub topic illustration (Original Content — copyright-free):
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {EXAM_IMAGE_PRESETS.map((preset) => (
@@ -482,6 +452,7 @@ export default function ImagePasteUploader({ value, onChange, label = 'Current A
                 onClick={() => {
                   onChange(preset.url);
                   setUrlInput(preset.url);
+                  if (onPresetSelect) onPresetSelect(preset);
                 }}
                 className={`p-1.5 rounded-xl border text-left flex items-center gap-2 transition-all ${
                   value === preset.url

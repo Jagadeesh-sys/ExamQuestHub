@@ -45,6 +45,10 @@ service cloud.firestore {
       return !(field in data) || data[field] == null || isSafeUrl(data[field]);
     }
 
+    function hasValidOptionalString(data, field, maxLen) {
+      return !(field in data) || data[field] == null || (data[field] is string && data[field].size() <= maxLen);
+    }
+
     function isValidUpdatePayload(data) {
       return data.keys().size() <= 90
         && hasValidOptionalUrl(data, 'officialUrl')
@@ -61,9 +65,118 @@ service cloud.firestore {
     }
 
     function isValidCurrentAffairPayload(data) {
-      return data.keys().size() <= 35
+      return data.keys().size() <= 45
+        && !('imagePermissionEvidence' in data)
+        && !('imageAuditNotes' in data)
+        && !('legacyUnverifiedImageUrl' in data)
         && hasValidOptionalUrl(data, 'sourceUrl')
-        && hasValidOptionalUrl(data, 'imageUrl');
+        && hasValidOptionalUrl(data, 'imageUrl')
+        && hasValidOptionalUrl(data, 'imageSourceUrl')
+        && hasValidOptionalUrl(data, 'imageLicenseUrl')
+        && hasValidOptionalString(data, 'imageSourceName', 200)
+        && hasValidOptionalString(data, 'imageAuthor', 200)
+        && hasValidOptionalString(data, 'imageCopyrightOwner', 200)
+        && hasValidOptionalString(data, 'imageCredit', 240)
+        && hasValidOptionalString(data, 'imageVerifiedBy', 160)
+        && hasValidOptionalString(data, 'imageModificationDetails', 500)
+        && (!('imageRightsVerified' in data) || data.imageRightsVerified == null || data.imageRightsVerified is bool)
+        && (!('imageType' in data) || data.imageType == null || data.imageType == '' || data.imageType in [
+          'Actual Event Photograph',
+          'Representational Image',
+          'AI Generated Illustration',
+          'Original Graphic',
+          'Official Government Photograph',
+          'No Image'
+        ])
+        && (!('imageLicense' in data) || data.imageLicense == null || data.imageLicense == '' || data.imageLicense in [
+          'Public Domain',
+          'CC0',
+          'CC BY',
+          'CC BY-SA',
+          'CC BY-NC',
+          'CC BY-ND',
+          'Other Creative Commons',
+          'Pexels Licence',
+          'Unsplash Licence',
+          'Pixabay Licence',
+          'Government Reuse Permission',
+          'Purchased Stock Licence',
+          'Direct Permission',
+          'Original Content',
+          'Unknown'
+        ])
+        && (!('imageAuditStatus' in data) || data.imageAuditStatus == null || data.imageAuditStatus == '' || data.imageAuditStatus in [
+          'Verified',
+          'Unverified',
+          'Needs Review',
+          'Missing Source',
+          'Missing Licence',
+          'Replacement Required',
+          'Broken Image',
+          'No Image'
+        ]);
+    }
+
+    function isValidAuditRecordPayload(data) {
+      return data.keys().size() <= 20
+        && data.keys().hasAll(['articleId', 'updatedAt'])
+        && isValidId(data.articleId)
+        && hasValidOptionalString(data, 'imageAuditNotes', 2000)
+        && hasValidOptionalString(data, 'imagePermissionEvidence', 2000)
+        && hasValidOptionalUrl(data, 'legacyUnverifiedImageUrl')
+        && hasValidOptionalString(data, 'imageContentHash', 128)
+        && hasValidOptionalString(data, 'updatedBy', 160)
+        && (!('auditIssues' in data) || data.auditIssues == null || (data.auditIssues is list && data.auditIssues.size() <= 25));
+    }
+
+    function isValidAuditHistoryPayload(data) {
+      return data.keys().size() <= 15
+        && data.keys().hasAll(['id', 'articleId', 'action', 'timestamp'])
+        && isValidId(data.id)
+        && isValidId(data.articleId)
+        && data.action in ['VERIFY', 'REPLACE', 'REMOVE', 'MARK_REVIEW', 'MIGRATE_LEGACY', 'BULK_ACTION', 'COMPLAINT_ACTION']
+        && hasValidOptionalString(data, 'notes', 1000)
+        && hasValidOptionalString(data, 'actorEmail', 160);
+    }
+
+    function isValidCopyrightComplaintCreate(data) {
+      return data.keys().hasAll(['articleId', 'reason', 'details', 'status', 'createdAt'])
+        && data.keys().hasOnly([
+          'id',
+          'articleId',
+          'articleHeadline',
+          'reportedImageUrl',
+          'reporterName',
+          'reporterEmail',
+          'claimantRole',
+          'reason',
+          'details',
+          'proofUrl',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.articleId)
+        && data.status == 'Pending'
+        && data.reason is string && data.reason.size() >= 3 && data.reason.size() <= 120
+        && data.details is string && data.details.size() >= 10 && data.details.size() <= 2000
+        && data.createdAt is string && data.createdAt.size() <= 40
+        && hasValidOptionalString(data, 'articleHeadline', 300)
+        && hasValidOptionalString(data, 'reporterName', 120)
+        && hasValidOptionalString(data, 'reporterEmail', 150)
+        && hasValidOptionalString(data, 'claimantRole', 80)
+        && hasValidOptionalUrl(data, 'proofUrl')
+        && hasValidOptionalUrl(data, 'reportedImageUrl');
+    }
+
+    function isValidCopyrightComplaintUpdate(data) {
+      return data.keys().size() <= 20
+        && data.keys().hasAll(['articleId', 'reason', 'details', 'status', 'createdAt'])
+        && data.status in ['Pending', 'Under Review', 'Image Hidden', 'Image Replaced', 'Resolved']
+        && hasValidOptionalString(data, 'adminNotes', 1500)
+        && hasValidOptionalString(data, 'reviewedBy', 160)
+        && hasValidOptionalString(data, 'reviewedAt', 40)
+        && hasValidOptionalString(data, 'resolutionAction', 120);
     }
 
     function isValidQuestionPayload(data) {
@@ -169,6 +282,35 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(id);
     }
 
+    match /currentAffairsAuditRecords/{articleId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(articleId) && isValidAuditRecordPayload(request.resource.data);
+      allow delete: if isAdmin() && isValidId(articleId);
+    }
+
+    match /currentAffairsAuditHistory/{historyId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(historyId) && isValidAuditHistoryPayload(request.resource.data);
+      allow delete: if isAdmin() && isValidId(historyId);
+    }
+
+    match /currentAffairsAuditMeta/{metaId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(metaId) && request.resource.data.keys().size() <= 30;
+      allow delete: if isAdmin() && isValidId(metaId);
+    }
+
+    match /copyrightComplaints/{complaintId} {
+      allow read: if isAdmin();
+      allow create: if isValidId(complaintId) && isValidCopyrightComplaintCreate(request.resource.data);
+      allow update: if isAdmin()
+        && isValidId(complaintId)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.articleId == resource.data.articleId
+        && isValidCopyrightComplaintUpdate(request.resource.data);
+      allow delete: if isAdmin() && isValidId(complaintId);
+    }
+
     match /questions/{id} {
       allow read: if true;
       allow create, update: if isAdmin() && isValidId(id) && isValidQuestionPayload(request.resource.data);
@@ -265,7 +407,6 @@ service cloud.firestore {
       allow create, update: if isAdmin() && isValidId(auditId) && isValidClassificationAuditPayload(request.resource.data);
       allow delete: if isAdmin() && isValidId(auditId);
     }
-
 
     match /userJobProfiles/{userId} {
       allow get: if signedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());

@@ -117,6 +117,15 @@ export const STATIC_PAGES = [
     priority: '0.8'
   },
   {
+    path: '/copyright-policy',
+    title: 'Image Copyright, Attribution & Takedown Policy',
+    h1: 'Image Copyright, Attribution & Takedown Policy',
+    description:
+      'ExamQuestHub editorial standards for image copyright verification, attribution credits, representational illustrations, and takedown reporting.',
+    changefreq: 'monthly',
+    priority: '0.5'
+  },
+  {
     // Never prerendered as a public page: it is disallowed in robots.txt and
     // carries a noindex directive whenever the SPA renders it.
     path: '/admin',

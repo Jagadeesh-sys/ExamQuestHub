@@ -229,6 +229,12 @@ export default function Footer() {
                 </button>
               </li>
               <li className="pt-1">
+                <Link to="/copyright-policy" className="text-slate-300 hover:text-[#F2BE4F] flex items-center gap-1 transition-colors">
+                  <FileText className="w-3 h-3" />
+                  <span>Image Copyright &amp; Attribution Policy</span>
+                </Link>
+              </li>
+              <li className="pt-1">
                 <Link to="/admin" className="text-slate-400 hover:text-white flex items-center gap-1">
                   <Shield className="w-3 h-3" />
                   <span>Editor & Admin Sign-in</span>
@@ -243,6 +249,10 @@ export default function Footer() {
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-3">
           <p>© {new Date().getFullYear()} ExamQuestHub. {t('allRightsReserved')}</p>
           <div className="flex items-center gap-4 text-[11px]">
+            <Link to="/copyright-policy" className="hover:text-white transition-colors">
+              Copyright Policy
+            </Link>
+            <span>•</span>
             <span>Privacy Policy</span>
             <span>•</span>
             <span>Terms of Use</span>

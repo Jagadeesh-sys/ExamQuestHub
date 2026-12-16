@@ -30,7 +30,9 @@ import {
   FileUp,
   Sparkles,
   Download,
-  Check
+  Check,
+  Scale,
+  Info
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
@@ -65,7 +67,17 @@ import DocumentFileUploader from '../components/DocumentFileUploader.jsx';
 import AdminDiagnosticsTab from '../components/AdminDiagnosticsTab.jsx';
 import AdminMockTestsTab from '../components/AdminMockTestsTab.jsx';
 import AdminSyllabusTab from '../components/AdminSyllabusTab.jsx';
+import ImageCopyrightAuditTab from '../components/admin/ImageCopyrightAuditTab.jsx';
 import { CURRENT_AFFAIR_TOPICS, topicMatches, normalizeTopic } from '../constants/currentAffairs.js';
+import {
+  IMAGE_TYPES,
+  IMAGE_LICENSES,
+  LICENCE_METADATA,
+  resolvePublicArticleImage,
+  getFallbackTopicIllustration,
+  formatImageCreditLabel,
+  isLocalFallbackIllustrationUrl
+} from '../constants/imageCopyright.js';
 import {
   getEffectiveStatus,
   getApplicationStartDate,
@@ -365,6 +377,7 @@ export default function AdminPage() {
   const [caStatusFilter, setCaStatusFilter] = useState('ALL'); // 'ALL' | 'Published' | 'Draft'
   const [caSearchQuery, setCaSearchQuery] = useState('');
   const [caPublishingAll, setCaPublishingAll] = useState(false);
+  const [caSectionTab, setCaSectionTab] = useState('articles'); // 'articles' | 'audit'
 
   // Modals state
   const [editingItem, setEditingItem] = useState(null);
@@ -382,6 +395,16 @@ export default function AdminPage() {
   // Quick image modal state for Current Affairs
   const [imageModalItem, setImageModalItem] = useState(null);
   const [quickImageUrl, setQuickImageUrl] = useState('');
+  const [quickImageMeta, setQuickImageMeta] = useState({
+    imageSourceName: '',
+    imageSourceUrl: '',
+    imageAuthor: '',
+    imageCopyrightOwner: '',
+    imageLicense: 'Unknown',
+    imageLicenseUrl: '',
+    imageType: 'Representational Image',
+    imageCredit: ''
+  });
   const [imageSaving, setImageSaving] = useState(false);
 
   // Quick document upload modal state for Study Materials & Previous Papers
@@ -779,6 +802,44 @@ export default function AdminPage() {
     }
   };
 
+  const handleDownloadCaTemplate = () => {
+    const sample = [
+      {
+        headline: { en: 'Sample Current Affairs Headline', te: '' },
+        summary: { en: 'Concise exam-oriented summary citing verified article facts.', te: '' },
+        content: { en: 'Detailed background notes for UPSC, APPSC, TGPSC, SSC, and Banking.', te: '' },
+        topic: 'National Affairs',
+        eventDate: new Date().toISOString().split('T')[0],
+        sourceName: 'Press Information Bureau',
+        sourceUrl: 'https://pib.gov.in/',
+        imageUrl: '',
+        imageSourceName: '',
+        imageSourceUrl: '',
+        imageAuthor: '',
+        imageCopyrightOwner: '',
+        imageLicense: 'Unknown',
+        imageLicenseUrl: '',
+        imageType: 'No Image',
+        imageCredit: '',
+        examRelevance: ['UPSC', 'APPSC', 'SSC'],
+        status: 'Published'
+      }
+    ];
+    try {
+      const blob = new Blob([JSON.stringify(sample, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'examquesthub-current-affairs-template.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch {
+      // ignore download failure
+    }
+  };
+
   const handleCaBulkImport = async () => {
     setCaImportSummary(null);
 
@@ -868,12 +929,46 @@ export default function AdminPage() {
         warnings.push(`${label} — no topic given, defaulted to "National Affairs"`);
       }
 
+      const cleanImageUrl = sanitizeMediaUrl(item.imageUrl || '', '');
+      const isExternalImg = Boolean(cleanImageUrl && !isLocalFallbackIllustrationUrl(cleanImageUrl));
+      const hasImageSource = Boolean(String(item.imageSourceName || item.imageSource || '').trim());
+      const hasKnownLicence = Boolean(
+        item.imageLicense && IMAGE_LICENSES.includes(item.imageLicense) && item.imageLicense !== 'Unknown'
+      );
+
+      if (isExternalImg && (!hasImageSource || !hasKnownLicence)) {
+        warnings.push(
+          `${label} — external image imported as Unverified (missing image source or licence); public Reels will display a safe topic illustration until audited.`
+        );
+      }
+      if (item.imageRightsVerified === true && isExternalImg) {
+        warnings.push(
+          `${label} — imageRightsVerified:true ignored on bulk import; complete admin verification checklist in Image Copyright Audit.`
+        );
+      }
+
       validPayloads.push({
         ...item,
         headline: headlineObj,
         summary: summaryObj,
         ...(contentObj ? { content: contentObj } : {}),
         sourceUrl,
+        imageUrl: cleanImageUrl,
+        imageSourceName: String(item.imageSourceName || item.imageSource || '').trim(),
+        imageSourceUrl: sanitizeExternalUrl(item.imageSourceUrl || '', ''),
+        imageAuthor: String(item.imageAuthor || '').trim(),
+        imageCopyrightOwner: String(item.imageCopyrightOwner || '').trim(),
+        imageLicense: IMAGE_LICENSES.includes(item.imageLicense) ? item.imageLicense : (cleanImageUrl ? 'Unknown' : ''),
+        imageLicenseUrl: sanitizeExternalUrl(item.imageLicenseUrl || '', ''),
+        imageCredit: String(item.imageCredit || '').trim(),
+        imageType: IMAGE_TYPES.includes(item.imageType) ? item.imageType : (cleanImageUrl ? 'Representational Image' : 'No Image'),
+        imageRightsVerified: isLocalFallbackIllustrationUrl(cleanImageUrl) && item.imageLicense === 'Original Content',
+        imageAuditStatus:
+          isLocalFallbackIllustrationUrl(cleanImageUrl) && item.imageLicense === 'Original Content'
+            ? 'Verified'
+            : cleanImageUrl
+              ? 'Unverified'
+              : 'No Image',
         topic: normalizeTopic(rawTopic),
         eventDate: item.eventDate || today,
         publishedAt: item.publishedAt || today,
@@ -1935,6 +2030,9 @@ export default function AdminPage() {
       {activeTab === 'currentAffairs' && (() => {
         const draftCaCount = currentAffairs.filter((c) => c.status === 'Draft' || c.published === false).length;
         const publishedCaCount = currentAffairs.length - draftCaCount;
+        const unverifiedCaCount = currentAffairs.filter(
+          (c) => Boolean(c.imageUrl) && !isLocalFallbackIllustrationUrl(c.imageUrl) && c.imageRightsVerified !== true
+        ).length;
         const filteredCa = currentAffairs.filter((ca) => {
           const isCaDraft = ca.status === 'Draft' || ca.published === false;
           const matchesStatus =
@@ -1948,6 +2046,47 @@ export default function AdminPage() {
         });
 
         return (
+        <div className="space-y-4">
+          {/* Sub-Tab Bar inside Current Affairs: Articles List vs Image Copyright Audit */}
+          <div className="flex flex-wrap items-center gap-2 bg-white p-2 rounded-2xl border border-[#E3EAF2]">
+            <button
+              type="button"
+              onClick={() => setCaSectionTab('articles')}
+              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                caSectionTab === 'articles'
+                  ? 'bg-[#12345A] text-white shadow-xs'
+                  : 'text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              <Globe2 className="w-3.5 h-3.5" />
+              <span>Articles Manager ({currentAffairs.length})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setCaSectionTab('audit')}
+              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                caSectionTab === 'audit'
+                  ? 'bg-[#12345A] text-white shadow-xs'
+                  : 'text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Image Copyright Audit</span>
+              {unverifiedCaCount > 0 && (
+                <span className="px-1.5 py-0.2 rounded-full bg-amber-400 text-[#0B1F3A] text-[10px] font-extrabold">
+                  {unverifiedCaCount}
+                </span>
+              )}
+            </button>
+          </div>
+
+          {caSectionTab === 'audit' ? (
+            <ImageCopyrightAuditTab
+              articles={currentAffairs}
+              onArticlesUpdated={setCurrentAffairs}
+              onToast={triggerToast}
+            />
+          ) : (
         <div className="bg-white rounded-3xl p-6 border border-[#E3EAF2] space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -1997,6 +2136,16 @@ export default function AdminPage() {
                     sourceName: 'PIB New Delhi',
                     sourceUrl: 'https://pib.gov.in',
                     imageUrl: '',
+                    imageSourceName: '',
+                    imageSourceUrl: '',
+                    imageAuthor: '',
+                    imageCopyrightOwner: '',
+                    imageLicense: 'Unknown',
+                    imageLicenseUrl: '',
+                    imageCredit: '',
+                    imageType: 'No Image',
+                    imageRightsVerified: false,
+                    imageAuditStatus: 'No Image',
                     status: 'Published',
                     createdAt: new Date().toISOString(),
                     examRelevance: ['UPSC', 'APPSC', 'SSC'],
@@ -2079,19 +2228,22 @@ export default function AdminPage() {
           </div>
 
           <div className="divide-y divide-slate-100 text-xs">
-            {filteredCa.map((ca) => (
+            {filteredCa.map((ca) => {
+              const caMedia = resolvePublicArticleImage(ca);
+              const caFallback = getFallbackTopicIllustration(ca.topic);
+              return (
               <div key={ca.id} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-start gap-3 flex-1 min-w-0">
                   {/* Thumbnail & Quick Paste Trigger */}
                   <div className="relative group shrink-0">
                     <div className="w-16 h-16 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
                       <img
-                        src={sanitizeMediaUrl(ca.imageUrl, 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=600&q=80')}
+                        src={caMedia.displayUrl}
                         alt={getLocalized(ca.headline)}
                         className="w-full h-full object-cover"
                         onError={(e) => {
-                          e.target.onerror = null;
-                          e.target.src = 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=600&q=80';
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = caFallback;
                         }}
                       />
                     </div>
@@ -2100,12 +2252,22 @@ export default function AdminPage() {
                       onClick={() => {
                         setImageModalItem(ca);
                         setQuickImageUrl(ca.imageUrl || '');
+                        setQuickImageMeta({
+                          imageSourceName: ca.imageSourceName || '',
+                          imageSourceUrl: ca.imageSourceUrl || '',
+                          imageAuthor: ca.imageAuthor || '',
+                          imageCopyrightOwner: ca.imageCopyrightOwner || '',
+                          imageLicense: ca.imageLicense || 'Unknown',
+                          imageLicenseUrl: ca.imageLicenseUrl || '',
+                          imageType: ca.imageType || 'Representational Image',
+                          imageCredit: ca.imageCredit || ''
+                        });
                       }}
                       className="absolute inset-0 bg-black/50 text-white opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center rounded-xl text-[9px] font-bold"
                       title="Paste or change image"
                     >
                       <Clipboard className="w-3.5 h-3.5 mb-0.5" />
-                      <span>Paste</span>
+                      <span>Image</span>
                     </button>
                   </div>
 
@@ -2114,6 +2276,15 @@ export default function AdminPage() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 text-[10px] font-semibold border border-emerald-100">
                         {ca.topic}
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                          ca.imageRightsVerified && ca.imageAuditStatus === 'Verified'
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : 'bg-amber-50 text-amber-800 border-amber-200'
+                        }`}
+                      >
+                        Img: {ca.imageAuditStatus || 'Unverified'}
                       </span>
                       {ca.examRelevance && (
                         <div className="flex items-center gap-1">
@@ -2131,7 +2302,9 @@ export default function AdminPage() {
                     <div className="text-[11px] text-slate-400 flex items-center gap-2 flex-wrap">
                       <span>Event Date: {ca.eventDate}</span>
                       <span>•</span>
-                      <span>Source: {ca.sourceName}</span>
+                      <span>Article Source: {ca.sourceName || '—'}</span>
+                      <span>•</span>
+                      <span>Image Source: {ca.imageSourceName || 'Not Set'}</span>
                     </div>
                   </div>
                 </div>
@@ -2155,12 +2328,22 @@ export default function AdminPage() {
                     onClick={() => {
                       setImageModalItem(ca);
                       setQuickImageUrl(ca.imageUrl || '');
+                      setQuickImageMeta({
+                        imageSourceName: ca.imageSourceName || '',
+                        imageSourceUrl: ca.imageSourceUrl || '',
+                        imageAuthor: ca.imageAuthor || '',
+                        imageCopyrightOwner: ca.imageCopyrightOwner || '',
+                        imageLicense: ca.imageLicense || 'Unknown',
+                        imageLicenseUrl: ca.imageLicenseUrl || '',
+                        imageType: ca.imageType || 'Representational Image',
+                        imageCredit: ca.imageCredit || ''
+                      });
                     }}
                     className="px-2.5 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-[#12345A] hover:bg-blue-100 text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
-                    title="Copy-paste or upload image"
+                    title="Update image & copyright source"
                   >
                     <ImageIcon className="w-3.5 h-3.5 text-[#2468B4]" />
-                    <span>Paste Image</span>
+                    <span>Image</span>
                   </button>
 
                   <button
@@ -2169,6 +2352,14 @@ export default function AdminPage() {
                       setEditingItem({
                         ...ca,
                         imageUrl: ca.imageUrl || '',
+                        imageSourceName: ca.imageSourceName || '',
+                        imageSourceUrl: ca.imageSourceUrl || '',
+                        imageAuthor: ca.imageAuthor || '',
+                        imageCopyrightOwner: ca.imageCopyrightOwner || '',
+                        imageLicense: ca.imageLicense || 'Unknown',
+                        imageLicenseUrl: ca.imageLicenseUrl || '',
+                        imageCredit: ca.imageCredit || '',
+                        imageType: ca.imageType || (ca.imageUrl ? 'Representational Image' : 'No Image'),
                         status: ca.status || 'Published',
                         examRelevance: ca.examRelevance || ['UPSC', 'APPSC', 'SSC']
                       });
@@ -2199,7 +2390,8 @@ export default function AdminPage() {
                   </button>
                 </div>
               </div>
-            ))}
+              );
+            })}
 
             {filteredCa.length === 0 && (
               <div className="py-12 text-center text-slate-500 space-y-2">
@@ -2208,6 +2400,8 @@ export default function AdminPage() {
               </div>
             )}
           </div>
+        </div>
+          )}
         </div>
         );
       })()}
@@ -3418,28 +3612,33 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">Primary Source / Reference *</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Press Information Bureau / Ministry of Finance"
-                      value={editingItem.sourceName || ''}
-                      onChange={(e) => setEditingItem({ ...editingItem, sourceName: e.target.value })}
-                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
-                    />
+                <div className="p-3.5 rounded-2xl bg-[#F6F8FC] border border-[#E3EAF2] space-y-3">
+                  <div className="font-bold text-[#12345A] text-[11px] uppercase tracking-wider">
+                    Article Information &amp; Editorial Source (Separate from Image Rights)
                   </div>
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">Source URL *</label>
-                    <input
-                      type="url"
-                      required
-                      placeholder="https://pib.gov.in/..."
-                      value={editingItem.sourceUrl || ''}
-                      onChange={(e) => setEditingItem({ ...editingItem, sourceUrl: e.target.value })}
-                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Article Source Name *</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. Press Information Bureau / Ministry of Finance"
+                        value={editingItem.sourceName || ''}
+                        onChange={(e) => setEditingItem({ ...editingItem, sourceName: e.target.value })}
+                        className="w-full p-2 bg-white border rounded-lg"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Article Source URL *</label>
+                      <input
+                        type="url"
+                        required
+                        placeholder="https://pib.gov.in/..."
+                        value={editingItem.sourceUrl || ''}
+                        onChange={(e) => setEditingItem({ ...editingItem, sourceUrl: e.target.value })}
+                        className="w-full p-2 bg-white border rounded-lg"
+                      />
+                    </div>
                   </div>
                 </div>
 
@@ -3490,24 +3689,164 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                {/* IMAGE UPLOAD & CLIPBOARD PASTE COMPONENT */}
-                <ImagePasteUploader
-                  value={editingItem.imageUrl || ''}
-                  onChange={(url) => setEditingItem({ ...editingItem, imageUrl: url })}
-                  label="Featured Image (Clipboard Copy-Paste, File Upload, or URL)"
-                />
+                {/* IMAGE INFORMATION & COPYRIGHT ATTRIBUTION (SEPARATE FROM ARTICLE SOURCE) */}
+                <div className="p-4 rounded-2xl border border-[#E3EAF2] bg-[#F8FAFC] space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold text-[#12345A] text-[11px] uppercase tracking-wider">
+                      Image Information &amp; Copyright Attribution
+                    </span>
+                    <span className="text-[11px] text-slate-500">
+                      Never copy article source into image source unless verified.
+                    </span>
+                  </div>
 
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">
-                    Image Source / Credit <span className="text-slate-400 font-normal">(Optional — shown on image corner in Reels)</span>
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. PIB Photo, ISRO Official, The Hindu (defaults to Primary Source if blank)"
-                    value={editingItem.imageSource || ''}
-                    onChange={(e) => setEditingItem({ ...editingItem, imageSource: e.target.value })}
-                    className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                  <ImagePasteUploader
+                    value={editingItem.imageUrl || ''}
+                    onChange={(url) =>
+                      setEditingItem((prev) => ({
+                        ...prev,
+                        imageUrl: url,
+                        imageType: !url ? 'No Image' : prev.imageType === 'No Image' ? 'Representational Image' : prev.imageType,
+                        imageRightsVerified: isLocalFallbackIllustrationUrl(url) && prev.imageLicense === 'Original Content',
+                        imageAuditStatus:
+                          !url
+                            ? 'No Image'
+                            : isLocalFallbackIllustrationUrl(url) && prev.imageLicense === 'Original Content'
+                              ? 'Verified'
+                              : 'Unverified'
+                      }))
+                    }
+                    onPresetSelect={(preset) =>
+                      setEditingItem((prev) => ({
+                        ...prev,
+                        imageUrl: preset.url,
+                        imageType: 'Original Graphic',
+                        imageSourceName: 'ExamQuestHub Editorial',
+                        imageSourceUrl: '',
+                        imageAuthor: 'ExamQuestHub Design Team',
+                        imageCopyrightOwner: 'ExamQuestHub',
+                        imageLicense: 'Original Content',
+                        imageLicenseUrl: '',
+                        imageCredit: 'Graphic: ExamQuestHub',
+                        imageRightsVerified: true,
+                        imageAuditStatus: 'Verified'
+                      }))
+                    }
+                    label="Article Media (Paste, URL, Upload, or ExamQuestHub Topic Graphic)"
                   />
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Image Type</label>
+                      <select
+                        value={editingItem.imageType || 'No Image'}
+                        onChange={(e) => setEditingItem({ ...editingItem, imageType: e.target.value })}
+                        className="w-full p-2 bg-white border rounded-lg"
+                      >
+                        {IMAGE_TYPES.map((typeName) => (
+                          <option key={typeName} value={typeName}>{typeName}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Image Licence</label>
+                      <select
+                        value={editingItem.imageLicense || 'Unknown'}
+                        onChange={(e) => {
+                          const nextLic = e.target.value;
+                          const defUrl = LICENCE_METADATA[nextLic]?.defaultUrl || '';
+                          setEditingItem({
+                            ...editingItem,
+                            imageLicense: nextLic,
+                            imageLicenseUrl: editingItem.imageLicenseUrl || defUrl
+                          });
+                        }}
+                        className="w-full p-2 bg-white border rounded-lg"
+                      >
+                        {IMAGE_LICENSES.map((lic) => (
+                          <option key={lic} value={lic}>{lic}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Image Source Name</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Wikimedia Commons, Pexels, PIB Photo"
+                        value={editingItem.imageSourceName || ''}
+                        onChange={(e) => setEditingItem({ ...editingItem, imageSourceName: e.target.value })}
+                        className="w-full p-2 bg-white border rounded-lg"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Original Image Webpage URL</label>
+                      <input
+                        type="url"
+                        placeholder="https://commons.wikimedia.org/wiki/File:..."
+                        value={editingItem.imageSourceUrl || ''}
+                        onChange={(e) => setEditingItem({ ...editingItem, imageSourceUrl: e.target.value })}
+                        className="w-full p-2 bg-white border rounded-lg"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Photographer / Creator</label>
+                      <input
+                        type="text"
+                        placeholder="Photographer name"
+                        value={editingItem.imageAuthor || ''}
+                        onChange={(e) => setEditingItem({ ...editingItem, imageAuthor: e.target.value })}
+                        className="w-full p-2 bg-white border rounded-lg"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Copyright Owner</label>
+                      <input
+                        type="text"
+                        placeholder="Rights owner or agency"
+                        value={editingItem.imageCopyrightOwner || ''}
+                        onChange={(e) => setEditingItem({ ...editingItem, imageCopyrightOwner: e.target.value })}
+                        className="w-full p-2 bg-white border rounded-lg"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Licence URL</label>
+                      <input
+                        type="url"
+                        placeholder="https://creativecommons.org/licenses/by/4.0/"
+                        value={editingItem.imageLicenseUrl || ''}
+                        onChange={(e) => setEditingItem({ ...editingItem, imageLicenseUrl: e.target.value })}
+                        className="w-full p-2 bg-white border rounded-lg"
+                      />
+                    </div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="font-semibold text-slate-700">Attribution Text</label>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const formatted = formatImageCreditLabel(editingItem);
+                            if (formatted) setEditingItem({ ...editingItem, imageCredit: formatted });
+                          }}
+                          className="text-[11px] font-bold text-[#2468B4] hover:underline cursor-pointer"
+                        >
+                          Auto-format
+                        </button>
+                      </div>
+                      <input
+                        type="text"
+                        placeholder="e.g. Photo: Creator / Wikimedia Commons"
+                        value={editingItem.imageCredit || ''}
+                        onChange={(e) => setEditingItem({ ...editingItem, imageCredit: e.target.value })}
+                        className="w-full p-2 bg-white border rounded-lg"
+                      />
+                    </div>
+                  </div>
+
+                  {Boolean(editingItem.imageUrl) && !isLocalFallbackIllustrationUrl(editingItem.imageUrl) && !editingItem.imageRightsVerified && (
+                    <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800">
+                      Unverified external images stay hidden in public News Reels (a safe ExamQuestHub topic illustration displays instead) until verified via the 7-point checklist inside <strong>Current Affairs → Image Copyright Audit</strong>.
+                    </div>
+                  )}
                 </div>
 
                 {/* EXAM RELEVANCE TAGS */}
@@ -4105,25 +4444,32 @@ export default function AdminPage() {
               </button>
             </div>
 
-            <div className="rounded-xl bg-[#F6F8FC] border border-[#E3EAF2] p-3 text-[11px] text-slate-600 space-y-1">
-              <p className="font-semibold text-slate-700">Required per article</p>
+            <div className="rounded-xl bg-[#F6F8FC] border border-[#E3EAF2] p-3 text-[11px] text-slate-600 space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-semibold text-slate-700">Required per article</p>
+                <button
+                  type="button"
+                  onClick={handleDownloadCaTemplate}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-[#2468B4] text-[#12345A] font-bold cursor-pointer"
+                >
+                  <Download className="w-3 h-3" />
+                  <span>Download Sample JSON Template</span>
+                </button>
+              </div>
               <p>
                 <code>headline.en</code>, <code>sourceUrl</code>, <code>summary.en</code>
               </p>
-              <p className="font-semibold text-slate-700 pt-1">Optional</p>
+              <p className="font-semibold text-slate-700 pt-1">Optional Article &amp; Copyright Fields</p>
               <p>
                 <code>id</code>, <code>headline.te</code>, <code>summary.te</code>, <code>content.en</code> /{' '}
                 <code>content.te</code>, <code>topic</code>, <code>sourceName</code>, <code>status</code> (
                 <code>Published</code> / <code>Draft</code>), <code>eventDate</code> (YYYY-MM-DD),{' '}
-                <code>examRelevance</code> (array)
+                <code>examRelevance</code>, <code>imageUrl</code>, <code>imageSourceName</code>, <code>imageSourceUrl</code>,{' '}
+                <code>imageAuthor</code>, <code>imageCopyrightOwner</code>, <code>imageLicense</code>, <code>imageLicenseUrl</code>,{' '}
+                <code>imageType</code>, <code>imageCredit</code>
               </p>
               <p className="text-amber-700 pt-1">
-                Set <code>topic</code> on every article or it defaults to &quot;National Affairs&quot;.{' '}
-                <code>category</code> is also accepted as an alias.
-              </p>
-              <p className="font-semibold text-slate-700 pt-1">Images</p>
-              <p>
-                Add <code>imageUrl</code> (full https URL) per article. If omitted, a topic-based default image is used.
+                Omitted <code>imageUrl</code> safely displays a locally owned topic illustration. External image URLs are automatically imported as <strong>Unverified</strong> until verified by an admin inside Image Copyright Audit.
               </p>
               <p className="pt-1 text-slate-500">
                 Topics: {CURRENT_AFFAIR_TOPICS.join(', ')}
@@ -4320,15 +4666,15 @@ export default function AdminPage() {
         </div>
       )}
 
-      {/* Quick Image Paste & Update Modal for Current Affairs */}
+      {/* Quick Image Paste & Copyright Metadata Modal for Current Affairs */}
       {imageModalItem && (
         <div className="fixed inset-0 z-[120] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[92dvh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h3 className="font-heading font-extrabold text-base text-[#182B45] flex items-center gap-1.5">
                   <ImageIcon className="w-4 h-4 text-[#2468B4]" />
-                  <span>Update Current Affair Image</span>
+                  <span>Update Current Affair Image &amp; Rights</span>
                 </h3>
                 <p className="text-xs text-slate-500 line-clamp-1 mt-0.5">
                   {getLocalized(imageModalItem.headline)}
@@ -4345,9 +4691,94 @@ export default function AdminPage() {
 
             <ImagePasteUploader
               value={quickImageUrl}
-              onChange={setQuickImageUrl}
-              label="Article Image (Click & press Ctrl+V, use button, or select preset)"
+              onChange={(url) => {
+                setQuickImageUrl(url);
+                if (!url) {
+                  setQuickImageMeta((prev) => ({ ...prev, imageType: 'No Image' }));
+                }
+              }}
+              onPresetSelect={(preset) => {
+                setQuickImageUrl(preset.url);
+                setQuickImageMeta({
+                  imageSourceName: 'ExamQuestHub Editorial',
+                  imageSourceUrl: '',
+                  imageAuthor: 'ExamQuestHub Design Team',
+                  imageCopyrightOwner: 'ExamQuestHub',
+                  imageLicense: 'Original Content',
+                  imageLicenseUrl: '',
+                  imageType: 'Original Graphic',
+                  imageCredit: 'Graphic: ExamQuestHub'
+                });
+              }}
+              label="Article Image (Paste, Upload, URL, or ExamQuestHub Topic Graphic)"
             />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Image Type</label>
+                <select
+                  value={quickImageMeta.imageType || 'Representational Image'}
+                  onChange={(e) => setQuickImageMeta((p) => ({ ...p, imageType: e.target.value }))}
+                  className="w-full p-2 rounded-lg border bg-[#F6F8FC]"
+                >
+                  {IMAGE_TYPES.map((tName) => (
+                    <option key={tName} value={tName}>{tName}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Image Licence</label>
+                <select
+                  value={quickImageMeta.imageLicense || 'Unknown'}
+                  onChange={(e) => setQuickImageMeta((p) => ({ ...p, imageLicense: e.target.value }))}
+                  className="w-full p-2 rounded-lg border bg-[#F6F8FC]"
+                >
+                  {IMAGE_LICENSES.map((lic) => (
+                    <option key={lic} value={lic}>{lic}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Image Source Name</label>
+                <input
+                  type="text"
+                  value={quickImageMeta.imageSourceName || ''}
+                  onChange={(e) => setQuickImageMeta((p) => ({ ...p, imageSourceName: e.target.value }))}
+                  placeholder="e.g. Wikimedia Commons, Pexels"
+                  className="w-full p-2 rounded-lg border bg-[#F6F8FC]"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Original Image Webpage URL</label>
+                <input
+                  type="url"
+                  value={quickImageMeta.imageSourceUrl || ''}
+                  onChange={(e) => setQuickImageMeta((p) => ({ ...p, imageSourceUrl: e.target.value }))}
+                  placeholder="https://..."
+                  className="w-full p-2 rounded-lg border bg-[#F6F8FC]"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Photographer / Copyright Owner</label>
+                <input
+                  type="text"
+                  value={quickImageMeta.imageCopyrightOwner || quickImageMeta.imageAuthor || ''}
+                  onChange={(e) => setQuickImageMeta((p) => ({ ...p, imageAuthor: e.target.value, imageCopyrightOwner: e.target.value }))}
+                  placeholder="Creator or owner name"
+                  className="w-full p-2 rounded-lg border bg-[#F6F8FC]"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Attribution Credit</label>
+                <input
+                  type="text"
+                  value={quickImageMeta.imageCredit || ''}
+                  onChange={(e) => setQuickImageMeta((p) => ({ ...p, imageCredit: e.target.value }))}
+                  placeholder="Photo: Creator / Source"
+                  className="w-full p-2 rounded-lg border bg-[#F6F8FC]"
+                />
+              </div>
+            </div>
 
             <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
               <button
@@ -4362,14 +4793,28 @@ export default function AdminPage() {
                 disabled={imageSaving}
                 onClick={async () => {
                   setImageSaving(true);
+                  const isLocalVerified =
+                    isLocalFallbackIllustrationUrl(quickImageUrl) &&
+                    quickImageMeta.imageLicense === 'Original Content';
                   try {
                     await saveCurrentAffair({
                       ...imageModalItem,
-                      imageUrl: quickImageUrl
+                      imageUrl: quickImageUrl,
+                      ...quickImageMeta,
+                      imageRightsVerified: isLocalVerified,
+                      imageAuditStatus: !quickImageUrl
+                        ? 'No Image'
+                        : isLocalVerified
+                          ? 'Verified'
+                          : 'Unverified'
                     });
                     await refreshCurrentAffairsOnly();
                     setImageModalItem(null);
-                    triggerToast('Current affair image updated and synced to News Reels!');
+                    triggerToast(
+                      isLocalVerified
+                        ? 'ExamQuestHub topic graphic saved & verified!'
+                        : 'Image updated. Verify full rights in Image Copyright Audit before public display.'
+                    );
                   } catch (err) {
                     triggerToast(`Image not saved: ${err.message}`, 'error');
                   } finally {

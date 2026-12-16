@@ -35,6 +35,7 @@ const MockSubjectPage = lazyWithRetry(() => import('./pages/MockSubjectPage.jsx'
 const TestSeriesPage = lazyWithRetry(() => import('./pages/TestSeriesPage.jsx'), 'TestSeriesPage');
 const MockTestEnginePage = lazyWithRetry(() => import('./pages/MockTestEnginePage.jsx'), 'MockTestEnginePage');
 const AdminPage = lazyWithRetry(() => import('./pages/AdminPage.jsx'), 'AdminPage');
+const CopyrightPolicyPage = lazyWithRetry(() => import('./pages/CopyrightPolicyPage.jsx'), 'CopyrightPolicyPage');
 const NotFoundPage = lazyWithRetry(() => import('./pages/NotFoundPage.jsx'), 'NotFoundPage');
 
 // Scroll to top upon route change
@@ -170,6 +171,7 @@ export default function App() {
                 <Route path="/syllabus" element={<SyllabusHubPage />} />
                 <Route path="/syllabus/:examId" element={<SyllabusDetailPage />} />
                 <Route path="/ai-tutor" element={<AITutorPage />} />
+                <Route path="/copyright-policy" element={<CopyrightPolicyPage />} />
                 <Route path="/admin" element={<AdminPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>

@@ -9,10 +9,15 @@ import {
   ShieldCheck,
   Tag,
   BookOpen,
-  ArrowRight
+  ArrowRight,
+  Info
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.jsx';
-import { sanitizeMediaUrl, sanitizeExternalUrl } from '../utils/security.js';
+import { sanitizeExternalUrl } from '../utils/security.js';
+import {
+  resolvePublicArticleImage,
+  getFallbackTopicIllustration
+} from '../constants/imageCopyright.js';
 
 /**
  * StraightLineCurrentAffair:
@@ -23,7 +28,8 @@ export default function StraightLineCurrentAffair({
   item,
   isExpanded: controlledExpanded,
   onToggle,
-  defaultExpanded = false
+  defaultExpanded = false,
+  onOpenImageCredits = null
 }) {
   const { t, getLocalized } = useLanguage();
   const [internalExpanded, setInternalExpanded] = useState(defaultExpanded);
@@ -42,7 +48,8 @@ export default function StraightLineCurrentAffair({
   const headline = getLocalized(item.headline);
   const summary = getLocalized(item.summary);
   const detailSlug = item.slug || item.id;
-  const safeImageUrl = sanitizeMediaUrl(item.imageUrl, '');
+  const mediaInfo = resolvePublicArticleImage(item);
+  const topicFallbackImg = getFallbackTopicIllustration(item.topic);
   const safeSourceUrl = sanitizeExternalUrl(item.sourceUrl, '');
 
   return (
@@ -128,17 +135,43 @@ export default function StraightLineCurrentAffair({
 
           {/* Media & Full Narrative / Summary */}
           <div className="flex flex-col sm:flex-row gap-4 bg-white p-3.5 sm:p-4 rounded-xl border border-[#E3EAF2]">
-            {safeImageUrl && (
-              <div className="w-full sm:w-44 aspect-[1.68/1] rounded-lg overflow-hidden bg-slate-100 shrink-0 border border-slate-200">
-                <img
-                  src={safeImageUrl}
-                  alt={headline}
-                  className="w-full h-full object-cover object-top"
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=600&q=80';
-                  }}
-                />
+            {mediaInfo.displayUrl && (
+              <div className="w-full sm:w-44 shrink-0 space-y-1">
+                <div className="w-full aspect-[1.68/1] rounded-lg overflow-hidden bg-slate-100 border border-slate-200 relative">
+                  <img
+                    src={mediaInfo.displayUrl}
+                    alt={headline}
+                    className="w-full h-full object-cover object-top"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      if (e.currentTarget.src !== topicFallbackImg) {
+                        e.currentTarget.src = topicFallbackImg;
+                      }
+                    }}
+                  />
+                  {mediaInfo.badgeLabel &&
+                    (mediaInfo.badgeLabel === 'Representational Image' ||
+                      mediaInfo.badgeLabel === 'AI Illustration') && (
+                      <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-[#0B1F3A]/80 text-white text-[9px] font-bold">
+                        {mediaInfo.badgeLabel}
+                      </span>
+                    )}
+                </div>
+                <div className="flex items-center justify-between gap-2 text-[10px] text-slate-500">
+                  <span className="truncate">
+                    {mediaInfo.creditLabel || (mediaInfo.isFallback ? 'Topic Illustration' : '')}
+                  </span>
+                  {onOpenImageCredits && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenImageCredits(item)}
+                      className="inline-flex items-center gap-0.5 text-[#2468B4] hover:underline font-semibold shrink-0 cursor-pointer"
+                    >
+                      <Info className="w-3 h-3" />
+                      <span>Credits</span>
+                    </button>
+                  )}
+                </div>
               </div>
             )}
             <div className="flex-1 space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">

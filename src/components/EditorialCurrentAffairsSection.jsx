@@ -26,12 +26,19 @@ import {
   MoreHorizontal,
   ArrowDown,
   Grid,
-  LayoutList
+  LayoutList,
+  Info
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import StraightLineCurrentAffair from './StraightLineCurrentAffair.jsx';
 import CurrentAffairCard from './CurrentAffairCard.jsx';
+import ImageCreditsSheet from './ImageCreditsSheet.jsx';
+import ReportCopyrightIssueModal from './ReportCopyrightIssueModal.jsx';
 import { CURRENT_AFFAIR_TOPICS, topicMatches } from '../constants/currentAffairs.js';
+import {
+  resolvePublicArticleImage,
+  getFallbackTopicIllustration
+} from '../constants/imageCopyright.js';
 import { sanitizeMediaUrl } from '../utils/security.js';
 
 // Golden leaf corner SVG decoration matching image_1b19ce6e.png
@@ -89,44 +96,18 @@ function MonthGroupHeader({ label, count }) {
   );
 }
 
-function getReelImageSourceLabel(item) {
-  if (item?.imageSource && String(item.imageSource).trim()) {
-    return String(item.imageSource).trim();
-  }
-  if (item?.imageCredit && String(item.imageCredit).trim()) {
-    return String(item.imageCredit).trim();
-  }
-  const imgUrl = item?.imageUrl ? String(item.imageUrl).trim() : '';
-  if (imgUrl && !imgUrl.startsWith('data:')) {
-    try {
-      const host = new URL(imgUrl).hostname.replace(/^www\./, '');
-      if (
-        host &&
-        !host.includes('firebasestorage.googleapis.com') &&
-        !host.includes('unsplash.com')
-      ) {
-        return host;
-      }
-    } catch {
-      // ignore malformed URL
-    }
-  }
-  if (item?.sourceUrl && !String(item.sourceUrl).startsWith('data:')) {
-    try {
-      const host = new URL(item.sourceUrl).hostname.replace(/^www\./, '');
-      if (host) return host;
-    } catch {
-      // ignore malformed URL
-    }
-  }
-  if (item?.sourceName && String(item.sourceName).trim()) {
-    return String(item.sourceName).trim();
-  }
-  return 'pib.gov.in';
-}
+const BOOKMARKS_STORAGE_KEY = 'eqh_ca_bookmarks_v1';
 
 // Full-height swipeable card used by the Reels-style mobile feed (memoized & boundary-aware scrolling for full news text)
-const ReelCard = React.memo(function ReelCard({ item, isBookmarked, onToggleBookmark, index, total, isActive }) {
+const ReelCard = React.memo(function ReelCard({
+  item,
+  isBookmarked,
+  onToggleBookmark,
+  onOpenImageCredits,
+  index,
+  total,
+  isActive
+}) {
   const { getLocalized } = useLanguage();
   const headline = getLocalized(item.headline);
   const summary = getLocalized(item.summary);
@@ -141,15 +122,14 @@ const ReelCard = React.memo(function ReelCard({ item, isBookmarked, onToggleBook
     ? trimmedContent.split(/\n+/).map((p) => p.trim()).filter(Boolean)
     : [];
   const detailSlug = item.slug || item.id;
-  const imageSource = getReelImageSourceLabel(item);
-  const defaultImg = 'https://images.unsplash.com/photo-1541872703-74c5e44368f9?auto=format&fit=crop&w=900&q=80';
-  const safeItemImg = sanitizeMediaUrl(item.imageUrl, defaultImg);
-  const [imgSrc, setImgSrc] = useState(safeItemImg);
+  const mediaInfo = resolvePublicArticleImage(item);
+  const topicFallbackImg = getFallbackTopicIllustration(item.topic);
+  const [imgSrc, setImgSrc] = useState(mediaInfo.displayUrl);
   const bodyScrollRef = useRef(null);
 
   useEffect(() => {
-    setImgSrc(sanitizeMediaUrl(item.imageUrl, defaultImg));
-  }, [item.imageUrl]);
+    setImgSrc(mediaInfo.displayUrl);
+  }, [mediaInfo.displayUrl]);
 
   useEffect(() => {
     if (!isActive && bodyScrollRef.current) {
@@ -246,20 +226,44 @@ const ReelCard = React.memo(function ReelCard({ item, isBookmarked, onToggleBook
               className="w-full h-full object-cover object-top"
               onError={(e) => {
                 e.currentTarget.onerror = null;
-                const fallback = 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=900&q=80';
-                if (imgSrc !== fallback) setImgSrc(fallback);
+                if (imgSrc !== topicFallbackImg) setImgSrc(topicFallbackImg);
               }}
             />
-            {imageSource && (
+            {mediaInfo.badgeLabel &&
+              (mediaInfo.badgeLabel === 'Representational Image' ||
+                mediaInfo.badgeLabel === 'AI Illustration' ||
+                mediaInfo.badgeLabel === 'Original Graphic' ||
+                mediaInfo.isFallback) && (
+                <div className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-md bg-[#0B1F3A]/80 text-white text-[9.5px] font-bold tracking-wide">
+                  {mediaInfo.badgeLabel}
+                </div>
+              )}
+            {mediaInfo.creditLabel && (
               <div
-                className="absolute bottom-2 left-2 z-10 inline-flex items-center px-2.5 py-0.5 rounded-full bg-black/65 text-white shadow-xs max-w-[85%]"
-                title={imageSource}
+                className="absolute bottom-2 left-2 z-10 inline-flex items-center px-2.5 py-0.5 rounded-full bg-black/65 text-white shadow-xs max-w-[72%]"
+                title={mediaInfo.creditLabel}
               >
-                <span className="text-[10.5px] font-medium leading-tight tracking-tight truncate">
-                  {imageSource}
+                <span className="text-[10px] font-medium leading-tight tracking-tight truncate">
+                  {mediaInfo.creditLabel}
                 </span>
               </div>
             )}
+            <button
+              type="button"
+              onTouchStart={(e) => e.stopPropagation()}
+              onMouseDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onOpenImageCredits?.(item);
+              }}
+              className="absolute bottom-2 right-2 z-10 inline-flex items-center gap-1 px-2 py-1 rounded-full bg-black/65 hover:bg-black/80 text-white text-[9.5px] font-semibold shadow-xs cursor-pointer transition-colors"
+              aria-label="Image credits and licence information"
+              title="Image Credits & Licence"
+            >
+              <Info className="w-3 h-3" />
+              <span>Credits</span>
+            </button>
           </div>
 
           {/* Complete News Text (clean flush alignment, zero line clamping) */}
@@ -344,8 +348,19 @@ export default function EditorialCurrentAffairsSection({
       ? 'reels'
       : initialViewMode
   );
-  const [bookmarkedIds, setBookmarkedIds] = useState({});
+  const [bookmarkedIds, setBookmarkedIds] = useState(() => {
+    try {
+      if (typeof window === 'undefined' || !window.localStorage) return {};
+      const saved = window.localStorage.getItem(BOOKMARKS_STORAGE_KEY);
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+  const [onlyBookmarked, setOnlyBookmarked] = useState(false);
   const [expandedIds, setExpandedIds] = useState({});
+  const [creditsArticle, setCreditsArticle] = useState(null);
+  const [reportArticle, setReportArticle] = useState(null);
   const [activeReelIdx, setActiveReelIdx] = useState(0);
   const reelsViewportRef = useRef(null);
   const reelsStageRef = useRef(null);
@@ -445,8 +460,20 @@ export default function EditorialCurrentAffairsSection({
   const toggleBookmark = (id, e) => {
     e.preventDefault();
     e.stopPropagation();
-    setBookmarkedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+    setBookmarkedIds((prev) => {
+      const next = { ...prev, [id]: !prev[id] };
+      if (!next[id]) delete next[id];
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          window.localStorage.setItem(BOOKMARKS_STORAGE_KEY, JSON.stringify(next));
+        }
+      } catch {
+        // ignore storage quota errors
+      }
+      return next;
+    });
   };
+  const savedBookmarksCount = Object.values(bookmarkedIds).filter(Boolean).length;
 
   const toggleExpand = (id) => {
     setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -471,9 +498,10 @@ export default function EditorialCurrentAffairsSection({
     return result;
   }, [articles]);
 
-  // Filter deduplicated articles based on search and selected topic
+  // Filter deduplicated articles based on search, bookmarks, and selected topic
   const filtered = React.useMemo(() => {
     return uniqueArticles.filter((item) => {
+      if (onlyBookmarked && !bookmarkedIds[item.id]) return false;
       const headline = getLocalized(item.headline).toLowerCase();
       const summary = getLocalized(item.summary).toLowerCase();
       const s = searchQuery.toLowerCase().trim();
@@ -482,15 +510,15 @@ export default function EditorialCurrentAffairsSection({
       const matchTopic = topicMatches(item.topic, selectedTopic);
       return matchSearch && matchTopic;
     });
-  }, [uniqueArticles, searchQuery, selectedTopic, getLocalized]);
+  }, [uniqueArticles, searchQuery, selectedTopic, onlyBookmarked, bookmarkedIds, getLocalized]);
 
-  // Preload and pre-decode upcoming 5 Reel images off the main thread so swiping never lags
+  // Preload and pre-decode upcoming 5 safe Reel images off the main thread so swiping never lags
   useEffect(() => {
     if (viewMode !== 'reels' || typeof window === 'undefined' || !filtered.length) return;
     const start = Math.max(0, activeReelIdx);
     const end = Math.min(filtered.length, start + 6);
     for (let i = start; i < end; i += 1) {
-      const url = sanitizeMediaUrl(filtered[i]?.imageUrl, '');
+      const url = sanitizeMediaUrl(resolvePublicArticleImage(filtered[i]).displayUrl, '');
       if (url && !preloadedUrlsRef.current.has(url)) {
         preloadedUrlsRef.current.add(url);
         const img = new window.Image();
@@ -814,11 +842,25 @@ export default function EditorialCurrentAffairsSection({
       {/* View Options Selector Bar (Flexible to switch between Editorial Dashboard, 3 in Row, Single Align, Grid) */}
       {showViewToggle && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-2.5 rounded-2xl border border-[#E3EAF2]">
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-600 px-2">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-600 px-2">
             <span className="w-2 h-2 rounded-full bg-[#2468B4]" />
             <span>
               Showing <strong className="text-slate-900">{filtered.length}</strong> {selectedTopic === 'All' ? 'Current Affairs articles' : `${selectedTopic} stories`}
             </span>
+            {savedBookmarksCount > 0 && (
+              <button
+                type="button"
+                onClick={() => setOnlyBookmarked((v) => !v)}
+                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
+                  onlyBookmarked
+                    ? 'bg-amber-50 border-amber-300 text-amber-800'
+                    : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-amber-50/50'
+                }`}
+              >
+                <Bookmark className={`w-3 h-3 ${onlyBookmarked ? 'fill-amber-400 text-amber-500' : ''}`} />
+                <span>Saved ({savedBookmarksCount})</span>
+              </button>
+            )}
           </div>
 
           <div className="flex items-center self-start sm:self-auto bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs max-w-full overflow-x-auto no-scrollbar">
@@ -1004,6 +1046,7 @@ export default function EditorialCurrentAffairsSection({
                           item={item}
                           isBookmarked={!!bookmarkedIds[item.id]}
                           onToggleBookmark={toggleBookmark}
+                          onOpenImageCredits={setCreditsArticle}
                           index={realIdx}
                           total={filtered.length}
                           isActive={realIdx === activeReelIdx}
@@ -1052,6 +1095,8 @@ export default function EditorialCurrentAffairsSection({
                 const detailSlug = item.slug || item.id;
                 const isBookmarked = !!bookmarkedIds[item.id];
                 const examTags = item.examRelevance || ['UPSC', 'APPSC', 'SSC'];
+                const mediaInfo = resolvePublicArticleImage(item);
+                const topicFallbackImg = getFallbackTopicIllustration(item.topic);
 
                 return (
                   <article
@@ -1059,19 +1104,43 @@ export default function EditorialCurrentAffairsSection({
                     className="py-4 sm:py-5 first:pt-3 last:pb-1 flex flex-col sm:flex-row gap-3.5 sm:gap-4 items-start group"
                   >
                     {/* Thumbnail */}
-                    <div className="w-full sm:w-52 aspect-[1.68/1] rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-100 relative">
-                      <img
-                        src={sanitizeMediaUrl(item.imageUrl, 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=600&q=80')}
-                        alt={headline}
-                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
-                        onError={(e) => {
-                          e.target.onerror = null;
-                          e.target.src = 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=600&q=80';
-                        }}
-                      />
-                      <span className="sm:hidden absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-xs text-white text-[9.5px] font-bold uppercase tracking-wider">
-                        {item.topic}
-                      </span>
+                    <div className="w-full sm:w-52 shrink-0 space-y-1">
+                      <div className="w-full aspect-[1.68/1] rounded-xl overflow-hidden bg-slate-100 border border-slate-100 relative">
+                        <img
+                          src={mediaInfo.displayUrl}
+                          alt={headline}
+                          className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                          onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            if (e.currentTarget.src !== topicFallbackImg) {
+                              e.currentTarget.src = topicFallbackImg;
+                            }
+                          }}
+                        />
+                        <span className="sm:hidden absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-xs text-white text-[9.5px] font-bold uppercase tracking-wider">
+                          {item.topic}
+                        </span>
+                        {mediaInfo.badgeLabel &&
+                          (mediaInfo.badgeLabel === 'Representational Image' ||
+                            mediaInfo.badgeLabel === 'AI Illustration') && (
+                            <span className="hidden sm:inline-block absolute top-2 left-2 px-1.5 py-0.5 rounded bg-[#0B1F3A]/80 text-white text-[9px] font-bold">
+                              {mediaInfo.badgeLabel}
+                            </span>
+                          )}
+                      </div>
+                      <div className="flex items-center justify-between gap-2 text-[10.5px] text-slate-500 px-0.5">
+                        <span className="truncate">
+                          {mediaInfo.creditLabel || (mediaInfo.isFallback ? 'ExamQuestHub Illustration' : '')}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setCreditsArticle(item)}
+                          className="inline-flex items-center gap-0.5 text-[#2468B4] hover:underline font-semibold shrink-0 cursor-pointer"
+                        >
+                          <Info className="w-3 h-3" />
+                          <span>Image Info</span>
+                        </button>
+                      </div>
                     </div>
 
                     {/* Content */}
@@ -1150,6 +1219,7 @@ export default function EditorialCurrentAffairsSection({
                   item={item}
                   isExpanded={!!expandedIds[item.id]}
                   onToggle={() => toggleExpand(item.id)}
+                  onOpenImageCredits={setCreditsArticle}
                 />
               ))}
             </section>
@@ -1163,7 +1233,12 @@ export default function EditorialCurrentAffairsSection({
               <MonthGroupHeader label={group.label} count={group.items.length} />
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 {group.items.map((item) => (
-                  <CurrentAffairCard key={item.id} item={item} layout="threeInRow" />
+                  <CurrentAffairCard
+                    key={item.id}
+                    item={item}
+                    layout="threeInRow"
+                    onOpenImageCredits={setCreditsArticle}
+                  />
                 ))}
               </div>
             </section>
@@ -1177,13 +1252,31 @@ export default function EditorialCurrentAffairsSection({
               <MonthGroupHeader label={group.label} count={group.items.length} />
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {group.items.map((item) => (
-                  <CurrentAffairCard key={item.id} item={item} layout="grid" />
+                  <CurrentAffairCard
+                    key={item.id}
+                    item={item}
+                    layout="grid"
+                    onOpenImageCredits={setCreditsArticle}
+                  />
                 ))}
               </div>
             </section>
           ))}
         </div>
       )}
+
+      <ImageCreditsSheet
+        article={creditsArticle}
+        isOpen={Boolean(creditsArticle)}
+        onClose={() => setCreditsArticle(null)}
+        onReportIssue={(art) => setReportArticle(art)}
+      />
+
+      <ReportCopyrightIssueModal
+        article={reportArticle}
+        isOpen={Boolean(reportArticle)}
+        onClose={() => setReportArticle(null)}
+      />
 
     </div>
   );

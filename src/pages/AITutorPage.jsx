@@ -103,7 +103,7 @@ function persistSavedChats(sessions) {
 
 export default function AITutorPage() {
   const { language: appLanguage } = useLanguage();
-  const { currentUser, loginUserWithGoogle, logoutUser, isFirebaseConfigured } = useAuth();
+  const { currentUser, loginUserWithGoogle, logoutUser, isFirebaseConfigured, authError, setAuthError } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const initialTopic = searchParams.get('topic') || '';
@@ -1869,14 +1869,32 @@ export default function AITutorPage() {
                     </button>
                   </>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => loginUserWithGoogle()}
-                    className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl border border-[#DCE6F5] bg-[#F8FAFF] hover:bg-[#EFF5FF] text-xs font-semibold text-[#1E3A8A] cursor-pointer"
-                  >
-                    <LogIn className="w-4 h-4" />
-                    <span>Sign in with Google</span>
-                  </button>
+                  <div className="w-full space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => loginUserWithGoogle()}
+                      className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl border border-[#DCE6F5] bg-[#F8FAFF] hover:bg-[#EFF5FF] text-xs font-semibold text-[#1E3A8A] cursor-pointer"
+                    >
+                      <LogIn className="w-4 h-4" />
+                      <span>Sign in with Google</span>
+                    </button>
+                    {authError && (
+                      <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 flex items-start justify-between gap-2">
+                        <div className="flex items-start gap-1.5">
+                          <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+                          <span>{authError}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setAuthError?.(null)}
+                          className="text-amber-700 hover:text-amber-950 shrink-0 cursor-pointer"
+                          aria-label="Dismiss message"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
             )}
