@@ -522,8 +522,8 @@ export default function ImageCopyrightAuditTab({
           )}
         </div>
 
-        {/* All 11 Real Statistics Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2.5 text-xs">
+        {/* All 11 Real Statistics Cards (horizontal swipe strip on mobile; responsive grid on sm+) */}
+        <div className="flex sm:grid overflow-x-auto no-scrollbar sm:overflow-visible sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2 sm:gap-2.5 text-xs pb-0.5 sm:pb-0">
           {[
             { label: 'Total Articles', value: stats.totalArticles, tone: 'text-[#12345A] bg-slate-50 border-slate-200' },
             { label: 'With Images', value: stats.articlesWithImages, tone: 'text-[#12345A] bg-slate-50 border-slate-200' },
@@ -537,21 +537,21 @@ export default function ImageCopyrightAuditTab({
             { label: 'AI Illustrations', value: stats.aiGeneratedIllustrations, tone: 'text-[#2468B4] bg-sky-50/70 border-sky-200' },
             { label: 'Without Images', value: stats.articlesWithoutImages, tone: 'text-slate-600 bg-slate-50 border-slate-200' }
           ].map((card) => (
-            <div key={card.label} className={`rounded-2xl border p-3 ${card.tone}`}>
-              <div className="text-xl font-heading font-extrabold tabular-nums">{card.value}</div>
-              <div className="text-[11px] font-semibold mt-0.5">{card.label}</div>
+            <div key={card.label} className={`rounded-2xl border p-2.5 sm:p-3 min-w-[118px] sm:min-w-0 shrink-0 ${card.tone}`}>
+              <div className="text-lg sm:text-xl font-heading font-extrabold tabular-nums">{card.value}</div>
+              <div className="text-[10.5px] sm:text-[11px] font-semibold mt-0.5 leading-tight">{card.label}</div>
             </div>
           ))}
         </div>
       </div>
 
       {/* 2. AUDIT SUB-VIEW SWITCHER */}
-      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2">
+      <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar sm:flex-wrap">
         {[
-          { id: 'table', label: `Image Audit Table (${filteredArticles.length})`, icon: Layers },
-          { id: 'duplicates', label: `Duplicate Images (${duplicateGroups.length})`, icon: Copy },
-          { id: 'migration', label: 'Existing Data Migration', icon: Database },
-          { id: 'complaints', label: `Copyright Complaints (${pendingComplaintsCount} open)`, icon: Flag }
+          { id: 'table', label: `Audit Table (${filteredArticles.length})`, icon: Layers },
+          { id: 'duplicates', label: `Duplicates (${duplicateGroups.length})`, icon: Copy },
+          { id: 'migration', label: 'Data Migration', icon: Database },
+          { id: 'complaints', label: `Complaints (${pendingComplaintsCount})`, icon: Flag }
         ].map((tab) => {
           const Icon = tab.icon;
           const active = subView === tab.id;
@@ -560,14 +560,14 @@ export default function ImageCopyrightAuditTab({
               key={tab.id}
               type="button"
               onClick={() => setSubView(tab.id)}
-              className={`inline-flex items-center justify-center sm:justify-start gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer min-w-0 ${
+              className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[38px] ${
                 active
                   ? 'bg-[#12345A] text-white border-[#12345A] shadow-xs'
                   : 'bg-white text-slate-600 border-[#E3EAF2] hover:bg-slate-50'
               }`}
             >
               <Icon className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">{tab.label}</span>
+              <span>{tab.label}</span>
             </button>
           );
         })}
@@ -665,13 +665,13 @@ export default function ImageCopyrightAuditTab({
           </div>
 
           {/* Bulk Operations Toolbar (dry-run guarded, never bulk-approves unverified photos) */}
-          <div className="rounded-2xl bg-[#F8FAFC] border border-[#E3EAF2] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+          <div className="rounded-2xl bg-[#F8FAFC] border border-[#E3EAF2] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
             <div className="font-semibold text-slate-600">
               {selectedArticleList.length > 0
                 ? `${selectedArticleList.length} selected for bulk action`
-                : `Bulk Actions apply to ${filteredArticles.length} filtered articles (select checkboxes to narrow)`}
+                : `Bulk Actions (${filteredArticles.length} matching — tap checkboxes to select)`}
             </div>
-            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 w-full sm:w-auto">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap w-full sm:w-auto pb-0.5 sm:pb-0">
               {[
                 { id: 'mark-needs-review', label: 'Mark Needs Review' },
                 { id: 'mark-unverified', label: 'Mark Unverified' },
@@ -684,7 +684,7 @@ export default function ImageCopyrightAuditTab({
                   key={b.id}
                   type="button"
                   onClick={() => handleTriggerBulkPreview(b.id)}
-                  className="px-2.5 py-2 sm:py-1.5 rounded-lg bg-white border border-slate-200 hover:border-[#2468B4] text-[#12345A] font-bold text-[11px] cursor-pointer text-center"
+                  className="px-2.5 py-2 sm:py-1.5 rounded-lg bg-white border border-slate-200 hover:border-[#2468B4] text-[#12345A] font-bold text-[11px] cursor-pointer whitespace-nowrap shrink-0"
                 >
                   {b.label}
                 </button>
@@ -958,32 +958,32 @@ export default function ImageCopyrightAuditTab({
                     <div className="truncate"><strong>Licence:</strong> {art.imageLicense || 'Unknown'}</div>
                     <div className="truncate"><strong>Reviewed:</strong> {art.imageLastReviewedAt ? new Date(art.imageLastReviewedAt).toLocaleDateString() : 'Never'}</div>
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-1.5 pt-0.5">
                     <button
                       type="button"
                       onClick={() => setModalConfig({ article: art, tab: 'editor' })}
-                      className="px-2.5 py-1.5 rounded-lg bg-[#12345A] text-white font-bold text-[11px]"
+                      className="px-3 py-2 rounded-lg bg-[#12345A] text-white font-bold text-[11px] min-h-[36px] cursor-pointer"
                     >
                       Replace / Edit
                     </button>
                     <button
                       type="button"
                       onClick={() => setModalConfig({ article: art, tab: 'source' })}
-                      className="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold text-[11px]"
+                      className="px-3 py-2 rounded-lg bg-slate-100 text-slate-700 font-semibold text-[11px] min-h-[36px] cursor-pointer"
                     >
                       Find Source
                     </button>
                     <button
                       type="button"
                       onClick={() => setModalConfig({ article: art, tab: 'verify' })}
-                      className="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[11px]"
+                      className="px-3 py-2 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[11px] min-h-[36px] cursor-pointer"
                     >
                       Verify
                     </button>
                     <button
                       type="button"
                       onClick={() => handleQuickStatusChange(art, 'Needs Review')}
-                      className="px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-semibold text-[11px]"
+                      className="px-3 py-2 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-semibold text-[11px] min-h-[36px] cursor-pointer"
                     >
                       Review
                     </button>
@@ -991,7 +991,7 @@ export default function ImageCopyrightAuditTab({
                       to={`/current-affairs/${art.slug || art.id}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold text-[11px] inline-flex items-center gap-1"
+                      className="px-3 py-2 rounded-lg bg-slate-100 text-slate-700 font-semibold text-[11px] inline-flex items-center gap-1 min-h-[36px]"
                     >
                       <span>Article</span>
                       <ExternalLink className="w-3 h-3" />
@@ -999,14 +999,14 @@ export default function ImageCopyrightAuditTab({
                     <button
                       type="button"
                       onClick={() => setModalConfig({ article: art, tab: 'history' })}
-                      className="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold text-[11px]"
+                      className="px-3 py-2 rounded-lg bg-slate-100 text-slate-700 font-semibold text-[11px] min-h-[36px] cursor-pointer"
                     >
                       History
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmRemoveItem(art)}
-                      className="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-semibold text-[11px]"
+                      className="px-3 py-2 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-semibold text-[11px] min-h-[36px] cursor-pointer"
                     >
                       Remove Image
                     </button>
@@ -1338,7 +1338,7 @@ export default function ImageCopyrightAuditTab({
       {/* Bulk Dry-Run Confirmation Modal */}
       {bulkPreview && (
         <div className="fixed inset-0 z-[135] bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-4 sm:p-5 space-y-4 border border-slate-200 shadow-2xl text-xs max-h-[90dvh] overflow-y-auto">
+          <div className="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-4 pb-6 sm:p-5 space-y-4 border border-slate-200 shadow-2xl text-xs max-h-[90dvh] overflow-y-auto">
             <h4 className="font-heading font-extrabold text-base text-[#182B45]">
               Confirm Bulk Image Action ({bulkPreview.action})
             </h4>
@@ -1383,7 +1383,7 @@ export default function ImageCopyrightAuditTab({
             if (e.target === e.currentTarget) setViewImageArticle(null);
           }}
         >
-          <div className="bg-white rounded-t-3xl sm:rounded-2xl max-w-xl w-full p-4 sm:p-5 space-y-3 max-h-[90dvh] overflow-y-auto">
+          <div className="bg-white rounded-t-3xl sm:rounded-2xl max-w-xl w-full p-4 pb-6 sm:p-5 space-y-3 max-h-[90dvh] overflow-y-auto">
             <div className="flex items-center justify-between gap-2">
               <h4 className="font-bold text-sm text-[#182B45] truncate pr-2">
                 {getLocalized(viewImageArticle.headline)}
@@ -1416,7 +1416,7 @@ export default function ImageCopyrightAuditTab({
             if (e.target === e.currentTarget) setViewLicenceArticle(null);
           }}
         >
-          <div className="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-4 sm:p-5 space-y-3 text-xs max-h-[90dvh] overflow-y-auto">
+          <div className="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-4 pb-6 sm:p-5 space-y-3 text-xs max-h-[90dvh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <h4 className="font-heading font-extrabold text-sm text-[#182B45] flex items-center gap-1.5">
                 <Scale className="w-4 h-4 text-[#2468B4]" />

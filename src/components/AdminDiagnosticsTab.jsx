@@ -141,20 +141,20 @@ export default function AdminDiagnosticsTab({ currentUser, lastSyncTime, onRefre
         </div>
 
         {/* 2. Authentication Status */}
-        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E3EAF2] space-y-2">
+        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E3EAF2] space-y-2 min-w-0">
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-[11px] font-bold uppercase tracking-wider">Auth Status</span>
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
+            <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
           </div>
           <div>
             {currentUser ? (
               <div className="flex items-center gap-1.5 text-emerald-700 font-bold text-sm">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>Authorized Admin</span>
               </div>
             ) : (
               <div className="flex items-center gap-1.5 text-amber-700 font-bold text-sm">
-                <AlertTriangle className="w-4 h-4 text-amber-600" />
+                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
                 <span>Not Authenticated</span>
               </div>
             )}
@@ -165,25 +165,25 @@ export default function AdminDiagnosticsTab({ currentUser, lastSyncTime, onRefre
         </div>
 
         {/* 3. Firestore Write Capability */}
-        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E3EAF2] space-y-2">
+        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E3EAF2] space-y-2 min-w-0">
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-[11px] font-bold uppercase tracking-wider">Write Capability</span>
-            <Server className="w-4 h-4 text-purple-600" />
+            <Server className="w-4 h-4 text-purple-600 shrink-0" />
           </div>
           <div>
             {writeStatus.testing ? (
               <div className="flex items-center gap-1.5 text-xs text-slate-500 font-semibold py-1">
-                <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#12345A]" />
+                <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#12345A] shrink-0" />
                 <span>Testing Write...</span>
               </div>
             ) : writeStatus.result?.success ? (
               <div className="flex items-center gap-1.5 text-emerald-700 font-bold text-sm">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>Write Verified ({writeStatus.result.latencyMs}ms)</span>
               </div>
             ) : (
               <div className="flex items-center gap-1.5 text-red-600 font-bold text-sm">
-                <XCircle className="w-4 h-4 text-red-500" />
+                <XCircle className="w-4 h-4 text-red-500 shrink-0" />
                 <span>Write Failed</span>
               </div>
             )}
@@ -198,18 +198,18 @@ export default function AdminDiagnosticsTab({ currentUser, lastSyncTime, onRefre
         </div>
 
         {/* 4. Client & Device Runtime */}
-        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E3EAF2] space-y-2">
+        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E3EAF2] space-y-2 min-w-0">
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-[11px] font-bold uppercase tracking-wider">Client Device</span>
-            <Smartphone className="w-4 h-4 text-[#12345A]" />
+            <Smartphone className="w-4 h-4 text-[#12345A] shrink-0" />
           </div>
           <div className="flex items-center gap-1.5 font-bold text-sm text-[#182B45]">
             {deviceInfo.online ? (
-              <Wifi className="w-4 h-4 text-emerald-600" />
+              <Wifi className="w-4 h-4 text-emerald-600 shrink-0" />
             ) : (
-              <WifiOff className="w-4 h-4 text-red-600" />
+              <WifiOff className="w-4 h-4 text-red-600 shrink-0" />
             )}
-            <span>{deviceInfo.os} • {deviceInfo.browser}</span>
+            <span className="truncate">{deviceInfo.os} • {deviceInfo.browser}</span>
           </div>
           <div className="text-[11px] text-slate-500">
             Viewport: <span className="font-semibold text-slate-700">{deviceInfo.screen}</span>

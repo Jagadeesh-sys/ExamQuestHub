@@ -209,18 +209,18 @@ export default function DocumentFileUploader({
       {/* Document Attached Preview Card */}
       {value ? (
         <div className="p-3.5 rounded-2xl border-2 border-emerald-200 bg-emerald-50/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 min-w-0 w-full">
             <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
               <FileCheck className="w-5 h-5" />
             </div>
-            <div className="text-xs space-y-0.5">
-              <div className="font-bold text-[#182B45] flex items-center gap-2">
-                <span className="truncate max-w-xs">{fileName || 'Document Attached'}</span>
-                <span className="px-2 py-0.2 rounded bg-emerald-100 text-emerald-800 text-[10px] font-semibold">
+            <div className="text-xs space-y-0.5 min-w-0 flex-1">
+              <div className="font-bold text-[#182B45] flex items-center gap-2 min-w-0">
+                <span className="truncate min-w-0 flex-1">{fileName || 'Document Attached'}</span>
+                <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-semibold shrink-0">
                   {currentFileSize || 'Ready'}
                 </span>
               </div>
-              <p className="text-[10px] text-slate-500 truncate max-w-sm">
+              <p className="text-[10px] text-slate-500 truncate">
                 {value.startsWith('data:') ? 'Stored document file (Base64 data URL ready for instant download)' : value}
               </p>
             </div>
@@ -252,43 +252,43 @@ export default function DocumentFileUploader({
       ) : null}
 
       {/* Tabs Switcher */}
-      <div className="flex items-center gap-1 border-b border-slate-200 pb-1">
+      <div className="flex items-center gap-1 border-b border-slate-200 pb-1.5 overflow-x-auto no-scrollbar">
         <button
           type="button"
           onClick={() => setActiveTab('upload')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors ${
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
             activeTab === 'upload'
               ? 'bg-[#12345A] text-white shadow-xs'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          <Upload className="w-3.5 h-3.5" />
+          <Upload className="w-3.5 h-3.5 shrink-0" />
           <span>Upload Document File</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('presets')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors ${
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
             activeTab === 'presets'
               ? 'bg-[#12345A] text-white shadow-xs'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          <Sparkles className="w-3.5 h-3.5 text-[#F2BE4F]" />
+          <Sparkles className="w-3.5 h-3.5 text-[#F2BE4F] shrink-0" />
           <span>Exam Paper Presets</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('url')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors ${
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
             activeTab === 'url'
               ? 'bg-[#12345A] text-white shadow-xs'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          <LinkIcon className="w-3.5 h-3.5" />
+          <LinkIcon className="w-3.5 h-3.5 shrink-0" />
           <span>External Link / Drive URL</span>
         </button>
       </div>
@@ -372,18 +372,18 @@ export default function DocumentFileUploader({
       {/* Tab 3: External URL */}
       {activeTab === 'url' && (
         <div className="space-y-2">
-          <div className="flex gap-2">
+          <div className="flex flex-col sm:flex-row gap-2">
             <input
               type="url"
               placeholder="https://upsc.gov.in/papers/exam.pdf or Google Drive link"
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
-              className="flex-1 p-2 bg-[#F6F8FC] border border-slate-300 rounded-xl text-xs focus:bg-white focus:outline-hidden focus:border-[#2468B4]"
+              className="w-full min-w-0 flex-1 p-2.5 sm:p-2 bg-[#F6F8FC] border border-slate-300 rounded-xl text-xs focus:bg-white focus:outline-hidden focus:border-[#2468B4]"
             />
             <button
               type="button"
               onClick={handleApplyUrl}
-              className="px-4 py-2 bg-[#12345A] text-white rounded-xl text-xs font-bold hover:bg-[#0B1F3A]"
+              className="w-full sm:w-auto shrink-0 px-4 py-2.5 sm:py-2 bg-[#12345A] text-white rounded-xl text-xs font-bold hover:bg-[#0B1F3A] cursor-pointer"
             >
               Connect URL
             </button>

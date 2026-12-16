@@ -253,7 +253,7 @@ export default function ImagePasteUploader({ value, onChange, onPresetSelect = n
             </div>
           </div>
 
-          <div className="flex-1 text-xs space-y-1.5 w-full">
+          <div className="flex-1 min-w-0 text-xs space-y-1.5 w-full">
             <div className="flex items-center gap-1.5 text-emerald-700 font-bold">
               <Check className="w-4 h-4 text-emerald-600" />
               <span>Image Attached</span>
@@ -287,56 +287,56 @@ export default function ImagePasteUploader({ value, onChange, onPresetSelect = n
       ) : null}
 
       {/* Mode Switcher Tabs */}
-      <div className="flex items-center gap-1 border-b border-slate-200 pb-1">
+      <div className="flex items-center gap-1 border-b border-slate-200 pb-1.5 overflow-x-auto no-scrollbar">
         <button
           type="button"
           onClick={() => setActiveMode('paste')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors ${
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
             activeMode === 'paste'
               ? 'bg-[#12345A] text-white shadow-xs'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          <Clipboard className="w-3.5 h-3.5" />
+          <Clipboard className="w-3.5 h-3.5 shrink-0" />
           <span>Copy-Paste Image</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveMode('url')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors ${
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
             activeMode === 'url'
               ? 'bg-[#12345A] text-white shadow-xs'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          <LinkIcon className="w-3.5 h-3.5" />
+          <LinkIcon className="w-3.5 h-3.5 shrink-0" />
           <span>Image URL</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveMode('upload')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors ${
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
             activeMode === 'upload'
               ? 'bg-[#12345A] text-white shadow-xs'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          <Upload className="w-3.5 h-3.5" />
+          <Upload className="w-3.5 h-3.5 shrink-0" />
           <span>Upload File</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveMode('presets')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors ${
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
             activeMode === 'presets'
               ? 'bg-[#12345A] text-white shadow-xs'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          <Sparkles className="w-3.5 h-3.5 text-[#F2BE4F]" />
+          <Sparkles className="w-3.5 h-3.5 text-[#F2BE4F] shrink-0" />
           <span>Presets</span>
         </button>
       </div>
@@ -391,18 +391,18 @@ export default function ImagePasteUploader({ value, onChange, onPresetSelect = n
       {/* Tab 2: URL Mode */}
       {activeMode === 'url' && (
         <div className="space-y-2">
-          <div className="flex gap-2">
+          <div className="flex flex-col sm:flex-row gap-2">
             <input
               type="url"
               placeholder="https://example.com/image.jpg"
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
-              className="flex-1 p-2 bg-[#F6F8FC] border border-slate-300 rounded-xl text-xs focus:bg-white focus:outline-hidden focus:border-[#2468B4]"
+              className="w-full min-w-0 flex-1 p-2.5 sm:p-2 bg-[#F6F8FC] border border-slate-300 rounded-xl text-xs focus:bg-white focus:outline-hidden focus:border-[#2468B4]"
             />
             <button
               type="button"
               onClick={handleApplyUrl}
-              className="px-4 py-2 bg-[#12345A] text-white rounded-xl text-xs font-bold hover:bg-[#0B1F3A]"
+              className="w-full sm:w-auto shrink-0 px-4 py-2.5 sm:py-2 bg-[#12345A] text-white rounded-xl text-xs font-bold hover:bg-[#0B1F3A] cursor-pointer"
             >
               Apply
             </button>

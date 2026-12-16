@@ -133,29 +133,29 @@ export default function AdminHierarchyConfigurator({ onNotify }) {
               <button
                 type="button"
                 onClick={() => setExpandedExamId(isOpen ? '' : exam.examId)}
-                className="w-full p-5 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-[#F6F8FC]/60 transition cursor-pointer"
+                className="w-full p-4 sm:p-5 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-[#F6F8FC]/60 transition cursor-pointer"
               >
-                <div className="space-y-0.5">
+                <div className="space-y-0.5 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="px-2.5 py-0.5 rounded-md bg-[#12345A] text-white text-[11px] font-black">
                       {exam.agency}
                     </span>
-                    <h4 className="font-black text-[#12345A] text-base">{exam.name}</h4>
+                    <h4 className="font-black text-[#12345A] text-sm sm:text-base break-words">{exam.name}</h4>
                     <span className="text-[11px] font-semibold text-[#2468B4]">
                       ({(exam.stages || []).length} {(exam.stages || []).length === 1 ? 'Stage' : 'Stages'})
                     </span>
                   </div>
                   <p className="text-xs text-slate-500">Syllabus Version: {exam.syllabusVersion}</p>
                 </div>
-                <span className="text-xs font-bold text-[#2468B4]">
+                <span className="text-xs font-bold text-[#2468B4] shrink-0">
                   {isOpen ? 'Collapse Stages ▲' : 'Configure Stages ▼'}
                 </span>
               </button>
 
               {isOpen && (
-                <div className="px-5 pb-5 pt-2 border-t border-[#E3EAF2] space-y-4 bg-[#F6F8FC]/40">
+                <div className="px-3 sm:px-5 pb-4 sm:pb-5 pt-2 border-t border-[#E3EAF2] space-y-3 sm:space-y-4 bg-[#F6F8FC]/40">
                   {(exam.stages || []).map((stage) => (
-                    <div key={stage.stageId} className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E3EAF2] space-y-4">
+                    <div key={stage.stageId} className="bg-white rounded-2xl p-3.5 sm:p-5 border border-[#E3EAF2] space-y-3 sm:space-y-4 min-w-0">
                       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-100">
                         <div>
                           <div className="flex items-center gap-2 flex-wrap">
@@ -259,10 +259,10 @@ export default function AdminHierarchyConfigurator({ onNotify }) {
                           {(stage.sections || []).map((sec) => (
                             <div
                               key={sec.id}
-                              className="p-3 rounded-xl bg-[#F6F8FC] border border-[#E3EAF2] flex items-center justify-between gap-3"
+                              className="p-3 rounded-xl bg-[#F6F8FC] border border-[#E3EAF2] flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 min-w-0"
                             >
-                              <div className="min-w-0">
-                                <div className="text-xs font-bold text-[#12345A] truncate">{sec.name}</div>
+                              <div className="min-w-0 flex-1">
+                                <div className="text-xs font-bold text-[#12345A] break-words sm:truncate">{sec.name}</div>
                                 <div className="text-[10px] text-slate-500 mt-0.5 flex flex-wrap gap-1">
                                   {(sec.subjectIds || []).map((sid) => (
                                     <span key={sid} className="px-1.5 py-0.5 rounded bg-white border border-slate-200">

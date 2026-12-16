@@ -1264,7 +1264,7 @@ export default function AdminPage() {
                 value={emailInput}
                 onChange={(e) => setEmailInput(e.target.value)}
                 placeholder="editor@examquesthub.com"
-                className="w-full px-3.5 py-2.5 text-xs bg-[#F6F8FC] border border-[#E3EAF2] rounded-xl focus:bg-white focus:outline-hidden focus:border-[#2468B4]"
+                className="w-full px-3.5 py-2.5 text-sm sm:text-xs bg-[#F6F8FC] border border-[#E3EAF2] rounded-xl focus:bg-white focus:outline-hidden focus:border-[#2468B4]"
               />
             </div>
 
@@ -1278,7 +1278,7 @@ export default function AdminPage() {
                 value={passwordInput}
                 onChange={(e) => setPasswordInput(e.target.value)}
                 placeholder="••••••••"
-                className="w-full px-3.5 py-2.5 text-xs bg-[#F6F8FC] border border-[#E3EAF2] rounded-xl focus:bg-white focus:outline-hidden focus:border-[#2468B4]"
+                className="w-full px-3.5 py-2.5 text-sm sm:text-xs bg-[#F6F8FC] border border-[#E3EAF2] rounded-xl focus:bg-white focus:outline-hidden focus:border-[#2468B4]"
               />
             </div>
 
@@ -1314,15 +1314,15 @@ export default function AdminPage() {
   // 2. AUTHENTICATED ADMIN DASHBOARD
   // -----------------------------------------------------------------
   return (
-    <div className="max-w-[1200px] mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-24 sm:pb-10 space-y-4 sm:space-y-6 overflow-x-hidden">
+    <div className="w-full min-w-0 max-w-[1200px] mx-auto px-3 sm:px-6 py-3 sm:py-6 pb-28 sm:pb-10 space-y-3.5 sm:space-y-6 overflow-x-hidden">
       
       {/* Top Banner & Header */}
-      <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-[#E3EAF2] flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 border border-[#E3EAF2] flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <img
             src="/assets/aistudio/examquesthub-logo.png"
             alt="ExamQuestHub Logo"
-            className="w-11 h-11 sm:w-12 sm:h-12 object-contain rounded-full shadow-xs shrink-0"
+            className="w-10 h-10 sm:w-12 sm:h-12 object-contain rounded-full shadow-xs shrink-0"
           />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
@@ -1333,7 +1333,7 @@ export default function AdminPage() {
                 Authorized
               </span>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5 break-all sm:break-normal">
+            <p className="text-xs text-slate-500 mt-0.5 truncate" title={currentUser.email || ''}>
               Signed in as <strong className="text-slate-700">{currentUser.email}</strong>
             </p>
           </div>
@@ -1346,9 +1346,9 @@ export default function AdminPage() {
             onClick={handleManualReload}
             aria-label="Reload data from server"
             title="Reload latest details from server"
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl border border-[#DCE6F3] bg-[#F6F8FC] hover:bg-[#EAF3FF] hover:border-[#2468B4]/40 text-[#12345A] text-xs font-bold transition-colors disabled:opacity-75 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 rounded-xl border border-[#DCE6F3] bg-[#F6F8FC] hover:bg-[#EAF3FF] hover:border-[#2468B4]/40 text-[#12345A] text-xs font-bold transition-colors disabled:opacity-75 cursor-pointer"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-[#2468B4] ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-[#2468B4] shrink-0 ${loading ? 'animate-spin' : ''}`} />
             <span>{loading ? 'Reloading...' : 'Reload'}</span>
           </button>
 
@@ -1356,10 +1356,10 @@ export default function AdminPage() {
           <button
             type="button"
             onClick={handleResetData}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-xl text-slate-600 hover:text-[#12345A] hover:bg-slate-100 text-xs font-semibold transition-colors col-span-2 sm:col-span-1"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 rounded-xl text-slate-600 hover:text-[#12345A] hover:bg-slate-100 text-xs font-semibold transition-colors col-span-2 sm:col-span-1 border border-slate-200 sm:border-0"
             title="Reset demonstration data to default"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <RotateCcw className="w-3.5 h-3.5 shrink-0" />
             <span>Reset Demo Data</span>
           </button>
           )}
@@ -1367,9 +1367,9 @@ export default function AdminPage() {
           <button
             type="button"
             onClick={logoutAdmin}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 text-xs font-semibold transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 text-xs font-semibold transition-colors"
           >
-            <LogOut className="w-3.5 h-3.5" />
+            <LogOut className="w-3.5 h-3.5 shrink-0" />
             <span>{t('logout')}</span>
           </button>
         </div>
@@ -1411,67 +1411,69 @@ export default function AdminPage() {
       )}
 
       {/* Real Summary Metrics Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-4">
-        <div className="bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 border border-[#E3EAF2]">
-          <span className="text-[10.5px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-2 sm:gap-4">
+        <div className="bg-white rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-[#E3EAF2] min-w-0">
+          <span className="text-[10.5px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider block truncate">
             {t('totalPublished')}
           </span>
-          <div className="text-xl sm:text-2xl font-extrabold text-[#12345A] mt-1 tabular-nums">
+          <div className="text-lg sm:text-2xl font-extrabold text-[#12345A] mt-0.5 sm:mt-1 tabular-nums">
             {totalPublished}
           </div>
-          <span className="text-[10px] text-emerald-600 font-medium">
+          <span className="text-[10px] text-emerald-600 font-medium block truncate">
             Active on public portal
           </span>
         </div>
 
-        <div className="bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 border border-[#E3EAF2]">
-          <span className="text-[10.5px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
+        <div className="bg-white rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-[#E3EAF2] min-w-0">
+          <span className="text-[10.5px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider block truncate">
             {t('draftsCount')}
           </span>
-          <div className="text-xl sm:text-2xl font-extrabold text-amber-900 mt-1 tabular-nums">
+          <div className="text-lg sm:text-2xl font-extrabold text-amber-900 mt-0.5 sm:mt-1 tabular-nums">
             {totalDrafts}
           </div>
-          <span className="text-[10px] text-amber-700 font-medium">
+          <span className="text-[10px] text-amber-700 font-medium block truncate">
             Hidden from public
           </span>
         </div>
 
-        <div className="bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 border border-[#E3EAF2]">
-          <span className="text-[10.5px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
+        <div className="bg-white rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-[#E3EAF2] min-w-0">
+          <span className="text-[10.5px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider block truncate">
             {t('needsVerification')}
           </span>
-          <div className="text-xl sm:text-2xl font-extrabold text-[#2468B4] mt-1 tabular-nums">
+          <div className="text-lg sm:text-2xl font-extrabold text-[#2468B4] mt-0.5 sm:mt-1 tabular-nums">
             {needsVerification}
           </div>
-          <span className="text-[10px] text-slate-400 font-medium">
+          <span className="text-[10px] text-slate-400 font-medium block truncate">
             Requires gazette check
           </span>
         </div>
 
-        <div className="bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 border border-[#E3EAF2]">
-          <span className="text-[10.5px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
+        <div className="bg-white rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-[#E3EAF2] min-w-0">
+          <span className="text-[10.5px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider block truncate">
             {t('closedCount')}
           </span>
-          <div className="text-xl sm:text-2xl font-extrabold text-slate-600 mt-1 tabular-nums">
+          <div className="text-lg sm:text-2xl font-extrabold text-slate-600 mt-0.5 sm:mt-1 tabular-nums">
             {totalClosed}
           </div>
-          <span className="text-[10px] text-slate-400 font-medium">
+          <span className="text-[10px] text-slate-400 font-medium block truncate">
             Past application window
           </span>
         </div>
 
         <div
           onClick={() => setActiveTab('mockTests')}
-          className="bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 border border-[#E3EAF2] hover:border-[#2468B4] transition cursor-pointer group col-span-2 lg:col-span-1 shadow-2xs"
+          className="bg-white rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-[#E3EAF2] hover:border-[#2468B4] transition cursor-pointer group col-span-2 lg:col-span-1 shadow-2xs flex sm:block items-center justify-between gap-2 min-w-0"
         >
-          <span className="text-[10.5px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider block group-hover:text-[#2468B4] transition">
-            Verified Mock Bank
-          </span>
-          <div className="text-xl sm:text-2xl font-extrabold text-[#12345A] mt-1 flex items-center gap-1.5 tabular-nums">
-            <span>{mockQuestions.length > 0 ? adminMockStats.verifiedQuestions.toLocaleString() : '...'}</span>
-            <Award className="w-4 h-4 text-[#F2BE4F]" />
+          <div className="min-w-0">
+            <span className="text-[10.5px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider block group-hover:text-[#2468B4] transition truncate">
+              Verified Mock Bank
+            </span>
+            <div className="text-lg sm:text-2xl font-extrabold text-[#12345A] mt-0.5 sm:mt-1 flex items-center gap-1.5 tabular-nums">
+              <span>{mockQuestions.length > 0 ? adminMockStats.verifiedQuestions.toLocaleString() : '...'}</span>
+              <Award className="w-4 h-4 text-[#F2BE4F] shrink-0" />
+            </div>
           </div>
-          <span className="text-[10px] text-[#2468B4] font-medium flex items-center gap-1">
+          <span className="text-[10px] text-[#2468B4] font-medium flex items-center gap-1 text-right sm:text-left">
             {mockQuestions.length > 0
               ? `${adminMockStats.importantQuestions.toLocaleString()} Important · ${adminMockStats.totalShifts} Shifts · ${adminMockStats.totalMockTests} Tests`
               : 'Loading Question Bank...'}
@@ -1530,12 +1532,12 @@ export default function AdminPage() {
         </div>
       )}
 
-      {/* Main Tab Bar (2-column mobile grid for 1-tap visibility; horizontal strip on desktop) */}
-      <div className="bg-white rounded-2xl p-1.5 border border-[#E3EAF2] grid grid-cols-2 sm:flex sm:items-center gap-1.5 sm:gap-1 sm:overflow-x-auto text-xs font-semibold no-scrollbar">
+      {/* Main Tab Bar (Single-row swipeable strip on mobile; wrapped/inline bar on desktop) */}
+      <div className="bg-white rounded-2xl p-1.5 border border-[#E3EAF2] flex items-center gap-1.5 sm:gap-1 overflow-x-auto no-scrollbar sm:flex-wrap text-xs font-semibold">
         <button
           type="button"
           onClick={() => setActiveTab('overview')}
-          className={`px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl transition-all whitespace-nowrap text-center cursor-pointer ${
+          className={`px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-0 rounded-xl transition-all whitespace-nowrap shrink-0 text-center cursor-pointer ${
             activeTab === 'overview'
               ? 'bg-[#12345A] text-white shadow-xs'
               : 'text-slate-600 hover:bg-slate-100 bg-slate-50 sm:bg-transparent'
@@ -1546,7 +1548,7 @@ export default function AdminPage() {
         <button
           type="button"
           onClick={() => setActiveTab('currentAffairs')}
-          className={`px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl transition-all whitespace-nowrap text-center cursor-pointer ${
+          className={`px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-0 rounded-xl transition-all whitespace-nowrap shrink-0 text-center cursor-pointer ${
             activeTab === 'currentAffairs'
               ? 'bg-[#12345A] text-white shadow-xs'
               : 'text-slate-600 hover:bg-slate-100 bg-slate-50 sm:bg-transparent'
@@ -1557,7 +1559,7 @@ export default function AdminPage() {
         <button
           type="button"
           onClick={() => setActiveTab('questions')}
-          className={`px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl transition-all whitespace-nowrap text-center cursor-pointer ${
+          className={`px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-0 rounded-xl transition-all whitespace-nowrap shrink-0 text-center cursor-pointer ${
             activeTab === 'questions'
               ? 'bg-[#12345A] text-white shadow-xs'
               : 'text-slate-600 hover:bg-slate-100 bg-slate-50 sm:bg-transparent'
@@ -1568,21 +1570,21 @@ export default function AdminPage() {
         <button
           type="button"
           onClick={() => setActiveTab('mockTests')}
-          className={`px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl transition-all whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer ${
+          className={`px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-0 rounded-xl transition-all whitespace-nowrap shrink-0 flex items-center justify-center gap-1.5 cursor-pointer ${
             activeTab === 'mockTests'
               ? 'bg-[#12345A] text-white shadow-xs'
               : 'text-slate-600 hover:bg-slate-100 bg-slate-50 sm:bg-transparent'
           }`}
         >
           <Award className="w-3.5 h-3.5 text-[#F2BE4F] shrink-0" />
-          <span className="truncate">
+          <span>
             Question Bank ({mockQuestions.length > 0 ? adminMockStats.totalQuestions.toLocaleString() : '...'})
           </span>
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('resources')}
-          className={`px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl transition-all whitespace-nowrap text-center cursor-pointer ${
+          className={`px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-0 rounded-xl transition-all whitespace-nowrap shrink-0 text-center cursor-pointer ${
             activeTab === 'resources'
               ? 'bg-[#12345A] text-white shadow-xs'
               : 'text-slate-600 hover:bg-slate-100 bg-slate-50 sm:bg-transparent'
@@ -1593,7 +1595,7 @@ export default function AdminPage() {
         <button
           type="button"
           onClick={() => setActiveTab('syllabus')}
-          className={`px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl transition-all whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer ${
+          className={`px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-0 rounded-xl transition-all whitespace-nowrap shrink-0 flex items-center justify-center gap-1.5 cursor-pointer ${
             activeTab === 'syllabus'
               ? 'bg-[#12345A] text-white shadow-xs'
               : 'text-slate-600 hover:bg-slate-100 bg-slate-50 sm:bg-transparent'
@@ -1605,7 +1607,7 @@ export default function AdminPage() {
         <button
           type="button"
           onClick={() => setActiveTab('diagnostics')}
-          className={`col-span-2 sm:col-span-1 px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl transition-all whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer ${
+          className={`px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-0 rounded-xl transition-all whitespace-nowrap shrink-0 flex items-center justify-center gap-1.5 cursor-pointer ${
             activeTab === 'diagnostics'
               ? 'bg-[#12345A] text-white shadow-xs'
               : 'text-slate-600 hover:bg-slate-100 bg-slate-50 sm:bg-transparent'
@@ -1862,11 +1864,11 @@ export default function AdminPage() {
                           )}
                         </div>
 
-                        <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/60">
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-200/60">
                           <button
                             type="button"
                             onClick={() => handleTogglePublish(item, 'update')}
-                            className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer ${
+                            className={`px-2.5 py-1.5 min-h-[36px] rounded-lg text-[10px] font-bold border transition-colors cursor-pointer ${
                               item.status === 'Draft'
                                 ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
                                 : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
@@ -1884,7 +1886,7 @@ export default function AdminPage() {
                                 setFormError('');
                                 setIsFormOpen(true);
                               }}
-                              className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1 active:bg-slate-100 cursor-pointer shadow-2xs"
+                              className="px-3 py-1.5 min-h-[36px] rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1 active:bg-slate-100 cursor-pointer shadow-2xs"
                             >
                               <Edit2 className="w-3.5 h-3.5 text-[#12345A]" />
                               <span>Edit Dates & Info</span>
@@ -1899,7 +1901,7 @@ export default function AdminPage() {
                                   title: getLocalized(item.title)
                                 });
                               }}
-                              className="px-2.5 py-1.5 rounded-lg bg-red-50 border border-red-100 text-red-600 text-xs font-semibold flex items-center gap-1 active:bg-red-100 cursor-pointer"
+                              className="px-2.5 py-1.5 min-h-[36px] min-w-[36px] rounded-lg bg-red-50 border border-red-100 text-red-600 text-xs font-semibold flex items-center justify-center gap-1 active:bg-red-100 cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -2172,7 +2174,7 @@ export default function AdminPage() {
           {/* Current Affairs Status, Topic Filter & Search Bar */}
           <div className="bg-[#F8FAFC] border border-[#E3EAF2] rounded-2xl p-2.5 sm:p-3 flex flex-col lg:flex-row gap-2.5 sm:gap-3 items-stretch lg:items-center justify-between">
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 min-w-0">
-              <div className="grid grid-cols-3 sm:flex items-center gap-1 bg-white border border-slate-200 rounded-xl p-1">
+              <div className="flex items-center gap-1 overflow-x-auto no-scrollbar sm:flex-wrap bg-white border border-slate-200 rounded-xl p-1">
                 {[
                   { key: 'ALL', label: `All (${currentAffairs.length})` },
                   { key: 'Published', label: `Published (${publishedCaCount})` },
@@ -2185,7 +2187,7 @@ export default function AdminPage() {
                       setCaStatusFilter(opt.key);
                       setCaPage(1);
                     }}
-                    className={`px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer text-center truncate ${
+                    className={`px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer text-center whitespace-nowrap shrink-0 ${
                       caStatusFilter === opt.key
                         ? 'bg-[#12345A] text-white'
                         : 'text-slate-600 hover:bg-slate-100'
@@ -2306,7 +2308,7 @@ export default function AdminPage() {
                         Img: {ca.imageAuditStatus || 'Unverified'}
                       </span>
                       {ca.examRelevance && (
-                        <div className="flex items-center gap-1">
+                        <div className="flex flex-wrap items-center gap-1">
                           {ca.examRelevance.map((r, i) => (
                             <span key={i} className="px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 text-[9px] font-medium">
                               {r}
@@ -2315,10 +2317,10 @@ export default function AdminPage() {
                         </div>
                       )}
                     </div>
-                    <h4 className="font-bold text-[#182B45] text-sm leading-snug line-clamp-2">
+                    <h4 className="font-bold text-[#182B45] text-sm leading-snug line-clamp-2 break-words">
                       {getLocalized(ca.headline)}
                     </h4>
-                    <div className="text-[11px] text-slate-400 flex items-center gap-2 flex-wrap">
+                    <div className="text-[11px] text-slate-400 flex items-center gap-x-2 gap-y-0.5 flex-wrap">
                       <span>Event Date: {ca.eventDate}</span>
                       <span>•</span>
                       <span>Article Source: {ca.sourceName || '—'}</span>
@@ -2329,11 +2331,11 @@ export default function AdminPage() {
                 </div>
 
                 {/* Actions: Quick Publish, Image Paste, Edit, Delete */}
-                <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-0 border-slate-100 shrink-0">
+                <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto pt-2.5 sm:pt-0 border-t sm:border-0 border-slate-100 shrink-0">
                   <button
                     type="button"
                     onClick={() => handleTogglePublish(ca, 'ca')}
-                    className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1.5 sm:py-1 min-h-[36px] sm:min-h-0 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer ${
                       ca.status === 'Draft'
                         ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
                         : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
@@ -2342,71 +2344,73 @@ export default function AdminPage() {
                     {ca.status === 'Draft' ? 'Draft • Publish' : 'Published'}
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setImageModalItem(ca);
-                      setQuickImageUrl(ca.imageUrl || '');
-                      setQuickImageMeta({
-                        imageSourceName: ca.imageSourceName || '',
-                        imageSourceUrl: ca.imageSourceUrl || '',
-                        imageAuthor: ca.imageAuthor || '',
-                        imageCopyrightOwner: ca.imageCopyrightOwner || '',
-                        imageLicense: ca.imageLicense || 'Unknown',
-                        imageLicenseUrl: ca.imageLicenseUrl || '',
-                        imageType: ca.imageType || 'Representational Image',
-                        imageCredit: ca.imageCredit || ''
-                      });
-                    }}
-                    className="px-2.5 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-[#12345A] hover:bg-blue-100 text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
-                    title="Update image & copyright source"
-                  >
-                    <ImageIcon className="w-3.5 h-3.5 text-[#2468B4]" />
-                    <span>Image</span>
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setImageModalItem(ca);
+                        setQuickImageUrl(ca.imageUrl || '');
+                        setQuickImageMeta({
+                          imageSourceName: ca.imageSourceName || '',
+                          imageSourceUrl: ca.imageSourceUrl || '',
+                          imageAuthor: ca.imageAuthor || '',
+                          imageCopyrightOwner: ca.imageCopyrightOwner || '',
+                          imageLicense: ca.imageLicense || 'Unknown',
+                          imageLicenseUrl: ca.imageLicenseUrl || '',
+                          imageType: ca.imageType || 'Representational Image',
+                          imageCredit: ca.imageCredit || ''
+                        });
+                      }}
+                      className="px-2.5 py-1.5 min-h-[36px] sm:min-h-0 rounded-lg bg-blue-50 border border-blue-200 text-[#12345A] hover:bg-blue-100 text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                      title="Update image & copyright source"
+                    >
+                      <ImageIcon className="w-3.5 h-3.5 text-[#2468B4]" />
+                      <span>Image</span>
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditingItem({
-                        ...ca,
-                        imageUrl: ca.imageUrl || '',
-                        imageSourceName: ca.imageSourceName || '',
-                        imageSourceUrl: ca.imageSourceUrl || '',
-                        imageAuthor: ca.imageAuthor || '',
-                        imageCopyrightOwner: ca.imageCopyrightOwner || '',
-                        imageLicense: ca.imageLicense || 'Unknown',
-                        imageLicenseUrl: ca.imageLicenseUrl || '',
-                        imageCredit: ca.imageCredit || '',
-                        imageType: ca.imageType || (ca.imageUrl ? 'Representational Image' : 'No Image'),
-                        status: ca.status || 'Published',
-                        examRelevance: ca.examRelevance || ['UPSC', 'APPSC', 'SSC']
-                      });
-                      setEditType('ca');
-                      setFormError('');
-                      setIsFormOpen(true);
-                    }}
-                    className="p-1.5 rounded-lg text-slate-600 hover:text-[#12345A] hover:bg-slate-100 cursor-pointer"
-                    title="Edit full article"
-                  >
-                    <Edit2 className="w-3.5 h-3.5" />
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingItem({
+                          ...ca,
+                          imageUrl: ca.imageUrl || '',
+                          imageSourceName: ca.imageSourceName || '',
+                          imageSourceUrl: ca.imageSourceUrl || '',
+                          imageAuthor: ca.imageAuthor || '',
+                          imageCopyrightOwner: ca.imageCopyrightOwner || '',
+                          imageLicense: ca.imageLicense || 'Unknown',
+                          imageLicenseUrl: ca.imageLicenseUrl || '',
+                          imageCredit: ca.imageCredit || '',
+                          imageType: ca.imageType || (ca.imageUrl ? 'Representational Image' : 'No Image'),
+                          status: ca.status || 'Published',
+                          examRelevance: ca.examRelevance || ['UPSC', 'APPSC', 'SSC']
+                        });
+                        setEditType('ca');
+                        setFormError('');
+                        setIsFormOpen(true);
+                      }}
+                      className="p-2 sm:p-1.5 min-h-[36px] min-w-[36px] sm:min-h-0 sm:min-w-0 flex items-center justify-center rounded-lg text-slate-600 hover:text-[#12345A] hover:bg-slate-100 border border-slate-200 sm:border-0 cursor-pointer"
+                      title="Edit full article"
+                    >
+                      <Edit2 className="w-3.5 h-3.5" />
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDeleteConfirm({
-                        isOpen: true,
-                        id: ca.id,
-                        type: 'ca',
-                        title: getLocalized(ca.headline)
-                      });
-                    }}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50"
-                    title="Delete"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDeleteConfirm({
+                          isOpen: true,
+                          id: ca.id,
+                          type: 'ca',
+                          title: getLocalized(ca.headline)
+                        });
+                      }}
+                      className="p-2 sm:p-1.5 min-h-[36px] min-w-[36px] sm:min-h-0 sm:min-w-0 flex items-center justify-center rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 border border-slate-200 sm:border-0"
+                      title="Delete"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
               </div>
               );
@@ -2544,7 +2548,7 @@ export default function AdminPage() {
                       setEditType('gk');
                       setIsFormOpen(true);
                     }}
-                    className="p-2 sm:p-1.5 rounded-lg text-slate-600 hover:text-[#12345A] hover:bg-slate-100 border border-slate-200 sm:border-0"
+                    className="p-2 sm:p-1.5 min-h-[36px] min-w-[36px] sm:min-h-0 sm:min-w-0 flex items-center justify-center rounded-lg text-slate-600 hover:text-[#12345A] hover:bg-slate-100 border border-slate-200 sm:border-0"
                     title="Edit"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
@@ -2559,7 +2563,7 @@ export default function AdminPage() {
                         title: getLocalized(q.question)
                       });
                     }}
-                    className="p-2 sm:p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 border border-slate-200 sm:border-0"
+                    className="p-2 sm:p-1.5 min-h-[36px] min-w-[36px] sm:min-h-0 sm:min-w-0 flex items-center justify-center rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 border border-slate-200 sm:border-0"
                     title="Delete"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -2681,14 +2685,14 @@ export default function AdminPage() {
                         </span>
                       )}
                     </div>
-                    <h4 className="font-bold text-[#182B45] text-sm leading-snug">
+                    <h4 className="font-bold text-[#182B45] text-sm leading-snug break-words">
                       {getLocalized(res.title)}
                     </h4>
                   </div>
                 </div>
 
                 {/* Actions: Quick Document Upload, Edit, Delete */}
-                <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-0 border-slate-100 shrink-0">
+                <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto pt-2.5 sm:pt-0 border-t sm:border-0 border-slate-100 shrink-0">
                   <button
                     type="button"
                     onClick={() => {
@@ -2696,41 +2700,43 @@ export default function AdminPage() {
                       setQuickDocUrl(res.downloadUrl || '');
                       setQuickDocSize(res.fileSize || '');
                     }}
-                    className="px-2.5 py-1.5 rounded-lg bg-purple-50 border border-purple-200 text-purple-800 hover:bg-purple-100 text-[11px] font-semibold flex items-center gap-1 transition-colors"
+                    className="px-3 py-1.5 min-h-[36px] sm:min-h-0 rounded-lg bg-purple-50 border border-purple-200 text-purple-800 hover:bg-purple-100 text-[11px] font-semibold flex items-center gap-1 transition-colors"
                     title="Upload or change document file"
                   >
                     <FileText className="w-3.5 h-3.5 text-purple-600" />
                     <span>Upload Doc</span>
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditingItem(res);
-                      setEditType('resource');
-                      setIsFormOpen(true);
-                    }}
-                    className="p-1.5 rounded-lg text-slate-600 hover:text-[#12345A] hover:bg-slate-100"
-                    title="Edit resource"
-                  >
-                    <Edit2 className="w-3.5 h-3.5" />
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingItem(res);
+                        setEditType('resource');
+                        setIsFormOpen(true);
+                      }}
+                      className="p-2 sm:p-1.5 min-h-[36px] min-w-[36px] sm:min-h-0 sm:min-w-0 flex items-center justify-center rounded-lg text-slate-600 hover:text-[#12345A] hover:bg-slate-100 border border-slate-200 sm:border-0"
+                      title="Edit resource"
+                    >
+                      <Edit2 className="w-3.5 h-3.5" />
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDeleteConfirm({
-                        isOpen: true,
-                        id: res.id,
-                        type: 'resource',
-                        title: getLocalized(res.title)
-                      });
-                    }}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50"
-                    title="Delete"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDeleteConfirm({
+                          isOpen: true,
+                          id: res.id,
+                          type: 'resource',
+                          title: getLocalized(res.title)
+                        });
+                      }}
+                      className="p-2 sm:p-1.5 min-h-[36px] min-w-[36px] sm:min-h-0 sm:min-w-0 flex items-center justify-center rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 border border-slate-200 sm:border-0"
+                      title="Delete"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -2763,16 +2769,17 @@ export default function AdminPage() {
          ------------------------------------------------------------- */}
       {isFormOpen && editingItem && (
         <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-t-3xl sm:rounded-3xl border border-slate-200 max-w-2xl w-full p-4 sm:p-7 shadow-2xl space-y-4 sm:space-y-5 animate-in fade-in duration-150 max-h-[92dvh] overflow-y-auto">
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl border border-slate-200 max-w-2xl w-full p-4 pb-6 sm:p-7 shadow-2xl space-y-4 sm:space-y-5 animate-in fade-in duration-150 max-h-[92dvh] overflow-y-auto overflow-x-hidden">
             
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="font-heading font-bold text-lg text-[#182B45]">
+            <div className="sticky top-0 z-10 bg-white -mx-4 -mt-4 px-4 pt-4 pb-3 sm:static sm:m-0 sm:p-0 sm:pb-3 flex items-center justify-between gap-2 border-b border-slate-100">
+              <h3 className="font-heading font-bold text-base sm:text-lg text-[#182B45] min-w-0 truncate">
                 {editingItem.id ? 'Edit Entry' : 'Create New Entry'} ({editType.toUpperCase()})
               </h3>
               <button
                 type="button"
                 onClick={() => setIsFormOpen(false)}
-                className="text-slate-400 hover:text-slate-600 p-1"
+                className="text-slate-400 hover:text-slate-600 p-2 sm:p-1 rounded-lg hover:bg-slate-100 shrink-0 cursor-pointer"
+                aria-label="Close"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2935,31 +2942,31 @@ export default function AdminPage() {
                     <select
                       value={editingItem.jobType || 'Government'}
                       onChange={(e) => setEditingItem({ ...editingItem, jobType: e.target.value })}
-                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                      className="w-full min-w-0 p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
                     >
                       {JOB_TYPES.map((jt) => (
                         <option key={jt} value={jt}>{jt}</option>
                       ))}
                     </select>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="block font-semibold text-slate-700 mb-1">Sector *</label>
                     <select
                       value={editingItem.sector || 'Central Government'}
                       onChange={(e) => setEditingItem({ ...editingItem, sector: e.target.value })}
-                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                      className="w-full min-w-0 p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
                     >
                       {JOB_SECTORS.map((sec) => (
                         <option key={sec} value={sec}>{sec}</option>
                       ))}
                     </select>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="block font-semibold text-slate-700 mb-1">Board Category *</label>
                     <select
                       value={editingItem.category || 'State PSC'}
                       onChange={(e) => setEditingItem({ ...editingItem, category: e.target.value })}
-                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                      className="w-full min-w-0 p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
                     >
                       <option value="UPSC">UPSC</option>
                       <option value="SSC">SSC</option>
@@ -2972,62 +2979,62 @@ export default function AdminPage() {
                       <option value="Private Sector">Private Sector</option>
                     </select>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="block font-semibold text-slate-700 mb-1">Exam Name</label>
                     <input
                       type="text"
                       placeholder="e.g. SSC CGL 2026"
                       value={editingItem.examName || ''}
                       onChange={(e) => setEditingItem({ ...editingItem, examName: e.target.value })}
-                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                      className="w-full min-w-0 p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
                     />
                   </div>
                 </div>
 
                 {/* Location: Region, State, City, Locations */}
                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                  <div>
+                  <div className="min-w-0">
                     <label className="block font-semibold text-slate-700 mb-1">Coverage Region *</label>
                     <select
                       value={editingItem.region || 'All India'}
                       onChange={(e) => setEditingItem({ ...editingItem, region: e.target.value })}
-                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                      className="w-full min-w-0 p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
                     >
                       <option value="All India">All India</option>
                       <option value="Andhra Pradesh">Andhra Pradesh</option>
                       <option value="Telangana">Telangana</option>
                     </select>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="block font-semibold text-slate-700 mb-1">State</label>
                     <select
                       value={editingItem.state || 'All India'}
                       onChange={(e) => setEditingItem({ ...editingItem, state: e.target.value })}
-                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                      className="w-full min-w-0 p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
                     >
                       {INDIAN_STATES.map((st) => (
                         <option key={st} value={st}>{st}</option>
                       ))}
                     </select>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="block font-semibold text-slate-700 mb-1">City</label>
                     <input
                       type="text"
                       placeholder="e.g. Hyderabad, Bengaluru"
                       value={editingItem.city || ''}
                       onChange={(e) => setEditingItem({ ...editingItem, city: e.target.value })}
-                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                      className="w-full min-w-0 p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
                     />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="block font-semibold text-slate-700 mb-1">Other Locations</label>
                     <input
                       type="text"
                       placeholder="Comma separated cities"
                       value={editingItem.locationsText || ''}
                       onChange={(e) => setEditingItem({ ...editingItem, locationsText: e.target.value })}
-                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                      className="w-full min-w-0 p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
                     />
                   </div>
                 </div>
@@ -3072,12 +3079,12 @@ export default function AdminPage() {
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
+                    <div className="min-w-0">
                       <label className="block font-semibold text-slate-700 mb-1">Minimum Qualification</label>
                       <select
                         value={editingItem.minimumQualification || ''}
                         onChange={(e) => setEditingItem({ ...editingItem, minimumQualification: e.target.value })}
-                        className="w-full p-2 bg-white border rounded-lg"
+                        className="w-full min-w-0 p-2 bg-white border rounded-lg"
                       >
                         <option value="">Auto-detect from eligibility</option>
                         {QUALIFICATION_CATEGORIES.map((qc) => (
@@ -3085,46 +3092,46 @@ export default function AdminPage() {
                         ))}
                       </select>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <label className="block font-semibold text-slate-700 mb-1">Required Streams / Subjects</label>
                       <input
                         type="text"
                         placeholder="e.g. CS, ECE, Any Discipline"
                         value={editingItem.streamsText || ''}
                         onChange={(e) => setEditingItem({ ...editingItem, streamsText: e.target.value })}
-                        className="w-full p-2 bg-white border rounded-lg"
+                        className="w-full min-w-0 p-2 bg-white border rounded-lg"
                       />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <label className="block font-semibold text-slate-700 mb-1">Specialization</label>
                       <input
                         type="text"
                         placeholder="e.g. Computer Science"
                         value={editingItem.specialization || ''}
                         onChange={(e) => setEditingItem({ ...editingItem, specialization: e.target.value })}
-                        className="w-full p-2 bg-white border rounded-lg"
+                        className="w-full min-w-0 p-2 bg-white border rounded-lg"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
+                    <div className="min-w-0">
                       <label className="block font-semibold text-slate-700 mb-1">Qualification Summary (English)</label>
                       <input
                         type="text"
                         placeholder="e.g. Bachelor's Degree from a recognized university"
                         value={editingItem.qualification?.en || ''}
                         onChange={(e) => setEditingItem({ ...editingItem, qualification: { ...editingItem.qualification, en: e.target.value } })}
-                        className="w-full p-2 bg-white border rounded-lg"
+                        className="w-full min-w-0 p-2 bg-white border rounded-lg"
                       />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <label className="block font-semibold text-slate-700 mb-1">Experience &amp; Certifications</label>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <select
                           value={editingItem.experienceLevel || 'Freshers'}
                           onChange={(e) => setEditingItem({ ...editingItem, experienceLevel: e.target.value })}
-                          className="w-full p-2 bg-white border rounded-lg"
+                          className="w-full min-w-0 p-2 bg-white border rounded-lg"
                         >
                           <option value="Freshers">Freshers Eligible</option>
                           <option value="Experienced">Experienced</option>
@@ -3134,7 +3141,7 @@ export default function AdminPage() {
                           placeholder="Skills / Certs (comma separated)"
                           value={editingItem.skillsText || ''}
                           onChange={(e) => setEditingItem({ ...editingItem, skillsText: e.target.value })}
-                          className="w-full p-2 bg-white border rounded-lg"
+                          className="w-full min-w-0 p-2 bg-white border rounded-lg"
                         />
                       </div>
                     </div>
@@ -3565,21 +3572,21 @@ export default function AdminPage() {
                     <span>Preview Before Publishing</span>
                   </button>
 
-                  <div className="flex items-center justify-end gap-2">
+                  <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 w-full sm:w-auto">
                     <button
                       type="button"
                       onClick={() => setIsFormOpen(false)}
-                      className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold cursor-pointer"
+                      className="px-4 py-2.5 sm:py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold cursor-pointer text-center"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={isSaving}
-                      className="px-5 py-2 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white font-semibold shadow-xs flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                      className="px-4 sm:px-5 py-2.5 sm:py-2 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white font-semibold shadow-xs flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
                     >
-                      {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                      <span>{isSaving ? 'Saving to Firestore...' : editingItem.isDraft ? 'Save Draft' : 'Publish Notification'}</span>
+                      {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />}
+                      <span className="truncate">{isSaving ? 'Saving to Firestore...' : editingItem.isDraft ? 'Save Draft' : 'Publish Notification'}</span>
                     </button>
                   </div>
                 </div>
@@ -3660,37 +3667,37 @@ export default function AdminPage() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div>
+                  <div className="min-w-0">
                     <label className="block font-semibold text-slate-700 mb-1">Category / Topic *</label>
                     <select
                       value={editingItem.topic || 'National Affairs'}
                       onChange={(e) => setEditingItem({ ...editingItem, topic: e.target.value })}
-                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                      className="w-full min-w-0 p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
                     >
                       {CURRENT_AFFAIR_TOPICS.map((topicName) => (
                         <option key={topicName} value={topicName}>{topicName}</option>
                       ))}
                     </select>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="block font-semibold text-slate-700 mb-1">Published Status *</label>
                     <select
                       value={editingItem.status || 'Published'}
                       onChange={(e) => setEditingItem({ ...editingItem, status: e.target.value })}
-                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                      className="w-full min-w-0 p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
                     >
                       <option value="Published">Published (Live)</option>
                       <option value="Draft">Draft (Hidden)</option>
                     </select>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="block font-semibold text-slate-700 mb-1">Important / Event Date *</label>
                     <input
                       type="date"
                       required
                       value={editingItem.eventDate || ''}
                       onChange={(e) => setEditingItem({ ...editingItem, eventDate: e.target.value })}
-                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                      className="w-full min-w-0 p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
                     />
                   </div>
                 </div>
@@ -3819,19 +3826,19 @@ export default function AdminPage() {
                   />
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
+                    <div className="min-w-0">
                       <label className="block font-semibold text-slate-700 mb-1">Image Type</label>
                       <select
                         value={editingItem.imageType || 'No Image'}
                         onChange={(e) => setEditingItem({ ...editingItem, imageType: e.target.value })}
-                        className="w-full p-2 bg-white border rounded-lg"
+                        className="w-full min-w-0 p-2 bg-white border rounded-lg"
                       >
                         {IMAGE_TYPES.map((typeName) => (
                           <option key={typeName} value={typeName}>{typeName}</option>
                         ))}
                       </select>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <label className="block font-semibold text-slate-700 mb-1">Image Licence</label>
                       <select
                         value={editingItem.imageLicense || 'Unknown'}
@@ -3844,7 +3851,7 @@ export default function AdminPage() {
                             imageLicenseUrl: editingItem.imageLicenseUrl || defUrl
                           });
                         }}
-                        className="w-full p-2 bg-white border rounded-lg"
+                        className="w-full min-w-0 p-2 bg-white border rounded-lg"
                       >
                         {IMAGE_LICENSES.map((lic) => (
                           <option key={lic} value={lic}>{lic}</option>
@@ -3971,20 +3978,20 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-2 border-t">
+                <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 pt-2 border-t">
                   <button
                     type="button"
                     onClick={() => setIsFormOpen(false)}
-                    className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold cursor-pointer"
+                    className="px-4 py-2.5 sm:py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold cursor-pointer text-center"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isSaving}
-                    className="px-5 py-2 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white font-semibold shadow-xs flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                    className="px-5 py-2.5 sm:py-2 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white font-semibold shadow-xs flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
                   >
-                    {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                    {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />}
                     <span>{isSaving ? 'Saving to Firestore...' : 'Save Article'}</span>
                   </button>
                 </div>
@@ -4105,20 +4112,20 @@ export default function AdminPage() {
                   />
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-2 border-t">
+                <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 pt-2 border-t">
                   <button
                     type="button"
                     onClick={() => setIsFormOpen(false)}
-                    className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold"
+                    className="px-4 py-2.5 sm:py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold text-center"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isSaving}
-                    className="px-5 py-2 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white font-semibold disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
+                    className="px-5 py-2.5 sm:py-2 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white font-semibold disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5"
                   >
-                    {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                    {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />}
                     <span>{isSaving ? 'Saving to Firestore...' : 'Save Question'}</span>
                   </button>
                 </div>
@@ -4158,12 +4165,12 @@ export default function AdminPage() {
                   />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div>
+                  <div className="min-w-0">
                     <label className="block font-semibold text-slate-700 mb-1">Category *</label>
                     <select
                       value={editingItem.category || 'Previous-Year Papers'}
                       onChange={(e) => setEditingItem({ ...editingItem, category: e.target.value })}
-                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                      className="w-full min-w-0 p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
                     >
                       <option value="Previous-Year Papers">Previous-Year Papers</option>
                       <option value="Syllabus & Exam Pattern">Syllabus & Exam Pattern</option>
@@ -4171,7 +4178,7 @@ export default function AdminPage() {
                       <option value="Model Question Papers">Model Question Papers</option>
                     </select>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="block font-semibold text-slate-700 mb-1">Exam Board *</label>
                     <input
                       type="text"
@@ -4179,17 +4186,17 @@ export default function AdminPage() {
                       placeholder="e.g. UPSC, SSC, APPSC, TGPSC"
                       value={editingItem.examBoard || ''}
                       onChange={(e) => setEditingItem({ ...editingItem, examBoard: e.target.value })}
-                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                      className="w-full min-w-0 p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
                     />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="block font-semibold text-slate-700 mb-1">Year / Edition</label>
                     <input
                       type="text"
                       placeholder="e.g. 2025"
                       value={editingItem.year || ''}
                       onChange={(e) => setEditingItem({ ...editingItem, year: e.target.value })}
-                      className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                      className="w-full min-w-0 p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
                     />
                   </div>
                 </div>
@@ -4202,20 +4209,20 @@ export default function AdminPage() {
                   onFileSizeChange={(size) => setEditingItem(prev => ({ ...prev, fileSize: size }))}
                   label="Document File (Upload PDF, DOC, or Select Official Compendium)"
                 />
-                <div className="flex items-center justify-end gap-2 pt-2 border-t">
+                <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 pt-2 border-t">
                   <button
                     type="button"
                     onClick={() => setIsFormOpen(false)}
-                    className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold"
+                    className="px-4 py-2.5 sm:py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold text-center"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isSaving}
-                    className="px-5 py-2 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white font-semibold disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
+                    className="px-5 py-2.5 sm:py-2 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white font-semibold disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5"
                   >
-                    {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                    {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />}
                     <span>{isSaving ? 'Saving to Firestore...' : 'Save Resource'}</span>
                   </button>
                 </div>
@@ -4229,12 +4236,12 @@ export default function AdminPage() {
       {/* Bulk Import Modal — Notifications */}
       {importOpen && (
         <div className="fixed inset-0 z-[120] bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-2xl w-full p-4 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[92dvh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div>
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-2xl w-full p-4 pb-6 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[92dvh] overflow-y-auto overflow-x-hidden">
+            <div className="sticky top-0 z-10 bg-white -mx-4 -mt-4 px-4 pt-4 pb-3 sm:static sm:m-0 sm:p-0 sm:pb-3 flex items-start justify-between gap-2 border-b border-slate-100">
+              <div className="min-w-0">
                 <h3 className="font-heading font-extrabold text-base text-[#182B45] flex items-center gap-1.5">
-                  <Clipboard className="w-5 h-5 text-[#2468B4]" />
-                  Bulk Import Notifications
+                  <Clipboard className="w-5 h-5 text-[#2468B4] shrink-0" />
+                  <span>Bulk Import Notifications</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
                   Paste a JSON array, load sample templates, or upload a .json file. Application status is automatically computed based on start and closing dates in Asia/Kolkata (IST).
@@ -4243,7 +4250,7 @@ export default function AdminPage() {
               <button
                 type="button"
                 onClick={() => setImportOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer"
+                className="p-2 sm:p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer shrink-0"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" />
@@ -4287,7 +4294,7 @@ export default function AdminPage() {
               <button
                 type="button"
                 onClick={handleDownloadSample}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-600 text-xs font-medium transition-colors cursor-pointer border border-slate-200 ml-auto"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-600 text-xs font-medium transition-colors cursor-pointer border border-slate-200 sm:ml-auto"
                 title="Download sample template as JSON"
               >
                 <Download className="w-3.5 h-3.5 text-slate-500" />
@@ -4473,11 +4480,11 @@ export default function AdminPage() {
             )}
 
             {/* Modal Action Buttons */}
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-2 border-t border-slate-100">
               <button
                 type="button"
                 onClick={() => setImportOpen(false)}
-                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer text-xs"
+                className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer text-xs text-center"
               >
                 Close
               </button>
@@ -4485,9 +4492,9 @@ export default function AdminPage() {
                 type="button"
                 disabled={importBusy || !importJson.trim() || importParseStatus?.valid === false}
                 onClick={handleBulkImport}
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white font-bold text-xs disabled:opacity-50 cursor-pointer shadow-xs transition-colors"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 sm:py-2 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white font-bold text-xs text-center disabled:opacity-50 cursor-pointer shadow-xs transition-colors"
               >
-                {importBusy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                {importBusy && <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />}
                 <span>
                   {importBusy
                     ? 'Importing...'
@@ -4506,12 +4513,12 @@ export default function AdminPage() {
       {/* Bulk Import Modal — Current Affairs (supports per-article images) */}
       {caImportOpen && (
         <div className="fixed inset-0 z-[120] bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-2xl w-full p-4 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[92dvh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div>
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-2xl w-full p-4 pb-6 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[92dvh] overflow-y-auto overflow-x-hidden">
+            <div className="sticky top-0 z-10 bg-white -mx-4 -mt-4 px-4 pt-4 pb-3 sm:static sm:m-0 sm:p-0 sm:pb-3 flex items-start justify-between gap-2 border-b border-slate-100">
+              <div className="min-w-0">
                 <h3 className="font-heading font-extrabold text-base text-[#182B45] flex items-center gap-1.5">
-                  <Clipboard className="w-4 h-4 text-[#2468B4]" />
-                  Bulk Import Current Affairs
+                  <Clipboard className="w-4 h-4 text-[#2468B4] shrink-0" />
+                  <span>Bulk Import Current Affairs</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
                   Paste a JSON array below. Each article is written to Firestore and is editable here afterwards.
@@ -4520,7 +4527,7 @@ export default function AdminPage() {
               <button
                 type="button"
                 onClick={() => setCaImportOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer"
+                className="p-2 sm:p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer shrink-0"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" />
@@ -4618,11 +4625,11 @@ export default function AdminPage() {
               </div>
             )}
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+            <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 pt-2 border-t border-slate-100">
               <button
                 type="button"
                 onClick={() => setCaImportOpen(false)}
-                className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold cursor-pointer"
+                className="px-4 py-2.5 sm:py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold cursor-pointer text-center"
               >
                 Close
               </button>
@@ -4630,10 +4637,10 @@ export default function AdminPage() {
                 type="button"
                 disabled={caImportBusy || !caImportJson.trim()}
                 onClick={handleCaBulkImport}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white font-bold disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white font-bold disabled:opacity-50 cursor-pointer"
               >
-                {caImportBusy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                {caImportBusy ? 'Importing...' : 'Import'}
+                {caImportBusy && <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />}
+                <span>{caImportBusy ? 'Importing...' : 'Import'}</span>
               </button>
             </div>
           </div>
@@ -4643,12 +4650,12 @@ export default function AdminPage() {
       {/* Bulk Import Modal — GK Practice Questions */}
       {gkImportOpen && (
         <div className="fixed inset-0 z-[120] bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-2xl w-full p-4 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[92dvh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div>
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-2xl w-full p-4 pb-6 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[92dvh] overflow-y-auto overflow-x-hidden">
+            <div className="sticky top-0 z-10 bg-white -mx-4 -mt-4 px-4 pt-4 pb-3 sm:static sm:m-0 sm:p-0 sm:pb-3 flex items-start justify-between gap-2 border-b border-slate-100">
+              <div className="min-w-0">
                 <h3 className="font-heading font-extrabold text-base text-[#182B45] flex items-center gap-1.5">
-                  <Clipboard className="w-4 h-4 text-[#2468B4]" />
-                  Bulk Import GK Questions
+                  <Clipboard className="w-4 h-4 text-[#2468B4] shrink-0" />
+                  <span>Bulk Import GK Questions</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
                   Paste a JSON array below. Each question is written to Firestore and is editable here afterwards.
@@ -4657,7 +4664,7 @@ export default function AdminPage() {
               <button
                 type="button"
                 onClick={() => setGkImportOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer"
+                className="p-2 sm:p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer shrink-0"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" />
@@ -4727,11 +4734,11 @@ export default function AdminPage() {
               </div>
             )}
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+            <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 pt-2 border-t border-slate-100">
               <button
                 type="button"
                 onClick={() => setGkImportOpen(false)}
-                className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold cursor-pointer"
+                className="px-4 py-2.5 sm:py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold cursor-pointer text-center"
               >
                 Close
               </button>
@@ -4739,10 +4746,10 @@ export default function AdminPage() {
                 type="button"
                 disabled={gkImportBusy || !gkImportJson.trim()}
                 onClick={handleGkBulkImport}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white font-bold disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white font-bold disabled:opacity-50 cursor-pointer"
               >
-                {gkImportBusy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                {gkImportBusy ? 'Importing...' : 'Import'}
+                {gkImportBusy && <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />}
+                <span>{gkImportBusy ? 'Importing...' : 'Import'}</span>
               </button>
             </div>
           </div>
@@ -4752,12 +4759,12 @@ export default function AdminPage() {
       {/* Quick Image Paste & Copyright Metadata Modal for Current Affairs */}
       {imageModalItem && (
         <div className="fixed inset-0 z-[120] bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-xl w-full p-4 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[92dvh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div>
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-xl w-full p-4 pb-6 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[92dvh] overflow-y-auto overflow-x-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div className="sticky top-0 z-10 bg-white -mx-4 -mt-4 px-4 pt-4 pb-3 sm:static sm:m-0 sm:p-0 sm:pb-3 flex items-start justify-between gap-2 border-b border-slate-100">
+              <div className="min-w-0">
                 <h3 className="font-heading font-extrabold text-base text-[#182B45] flex items-center gap-1.5">
-                  <ImageIcon className="w-4 h-4 text-[#2468B4]" />
-                  <span>Update Current Affair Image &amp; Rights</span>
+                  <ImageIcon className="w-4 h-4 text-[#2468B4] shrink-0" />
+                  <span className="truncate">Update Current Affair Image &amp; Rights</span>
                 </h3>
                 <p className="text-xs text-slate-500 line-clamp-1 mt-0.5">
                   {getLocalized(imageModalItem.headline)}
@@ -4766,7 +4773,8 @@ export default function AdminPage() {
               <button
                 type="button"
                 onClick={() => setImageModalItem(null)}
-                className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition-colors"
+                className="p-2 sm:p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition-colors shrink-0 cursor-pointer"
+                aria-label="Close"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -4797,24 +4805,24 @@ export default function AdminPage() {
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div>
+              <div className="min-w-0">
                 <label className="block font-semibold text-slate-700 mb-1">Image Type</label>
                 <select
                   value={quickImageMeta.imageType || 'Representational Image'}
                   onChange={(e) => setQuickImageMeta((p) => ({ ...p, imageType: e.target.value }))}
-                  className="w-full p-2 rounded-lg border bg-[#F6F8FC]"
+                  className="w-full min-w-0 p-2 rounded-lg border bg-[#F6F8FC]"
                 >
                   {IMAGE_TYPES.map((tName) => (
                     <option key={tName} value={tName}>{tName}</option>
                   ))}
                 </select>
               </div>
-              <div>
+              <div className="min-w-0">
                 <label className="block font-semibold text-slate-700 mb-1">Image Licence</label>
                 <select
                   value={quickImageMeta.imageLicense || 'Unknown'}
                   onChange={(e) => setQuickImageMeta((p) => ({ ...p, imageLicense: e.target.value }))}
-                  className="w-full p-2 rounded-lg border bg-[#F6F8FC]"
+                  className="w-full min-w-0 p-2 rounded-lg border bg-[#F6F8FC]"
                 >
                   {IMAGE_LICENSES.map((lic) => (
                     <option key={lic} value={lic}>{lic}</option>
@@ -4863,11 +4871,11 @@ export default function AdminPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+            <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 pt-3 border-t border-slate-100">
               <button
                 type="button"
                 onClick={() => setImageModalItem(null)}
-                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors"
+                className="px-4 py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors text-center"
               >
                 Cancel
               </button>
@@ -4904,7 +4912,7 @@ export default function AdminPage() {
                     setImageSaving(false);
                   }
                 }}
-                className="px-5 py-2 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white text-xs font-bold transition-all shadow-xs"
+                className="px-5 py-2.5 sm:py-2 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white text-xs font-bold transition-all shadow-xs text-center"
               >
                 {imageSaving ? 'Saving...' : 'Save Image'}
               </button>
@@ -4916,12 +4924,12 @@ export default function AdminPage() {
       {/* Quick Document Upload Modal for Study Materials & Previous Papers */}
       {documentModalItem && (
         <div className="fixed inset-0 z-[120] bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-4 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[92dvh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div>
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-4 pb-6 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[92dvh] overflow-y-auto overflow-x-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div className="sticky top-0 z-10 bg-white -mx-4 -mt-4 px-4 pt-4 pb-3 sm:static sm:m-0 sm:p-0 sm:pb-3 flex items-start justify-between gap-2 border-b border-slate-100">
+              <div className="min-w-0">
                 <h3 className="font-heading font-extrabold text-base text-[#182B45] flex items-center gap-1.5">
-                  <FileText className="w-4 h-4 text-purple-600" />
-                  <span>Upload Document / Previous Paper</span>
+                  <FileText className="w-4 h-4 text-purple-600 shrink-0" />
+                  <span className="truncate">Upload Document / Previous Paper</span>
                 </h3>
                 <p className="text-xs text-slate-500 line-clamp-1 mt-0.5">
                   {getLocalized(documentModalItem.title)} ({documentModalItem.examBoard} {documentModalItem.year})
@@ -4930,7 +4938,8 @@ export default function AdminPage() {
               <button
                 type="button"
                 onClick={() => setDocumentModalItem(null)}
-                className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition-colors"
+                className="p-2 sm:p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition-colors shrink-0 cursor-pointer"
+                aria-label="Close"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -4944,11 +4953,11 @@ export default function AdminPage() {
               label="Document File (PDF, DOC, or Select Official Compendium)"
             />
 
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+            <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 pt-3 border-t border-slate-100">
               <button
                 type="button"
                 onClick={() => setDocumentModalItem(null)}
-                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors"
+                className="px-4 py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors text-center"
               >
                 Cancel
               </button>
@@ -4972,7 +4981,7 @@ export default function AdminPage() {
                     setDocSaving(false);
                   }
                 }}
-                className="px-5 py-2 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white text-xs font-bold transition-all shadow-xs"
+                className="px-5 py-2.5 sm:py-2 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white text-xs font-bold transition-all shadow-xs text-center"
               >
                 {docSaving ? 'Saving...' : 'Save Document'}
               </button>
@@ -4984,18 +4993,19 @@ export default function AdminPage() {
       {/* Job Preview Before Publishing Modal */}
       {previewJobModal && (
         <div className="fixed inset-0 z-[130] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-xl w-full p-4 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[92dvh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div className="flex items-center gap-2">
-                <Eye className="w-4 h-4 text-[#2468B4]" />
-                <h3 className="font-heading font-extrabold text-base text-[#182B45]">
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-xl w-full p-4 pb-6 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[92dvh] overflow-y-auto overflow-x-hidden">
+            <div className="sticky top-0 z-10 bg-white -mx-4 -mt-4 px-4 pt-4 pb-3 sm:static sm:m-0 sm:p-0 sm:pb-3 flex items-center justify-between gap-2 border-b border-slate-100">
+              <div className="flex items-center gap-2 min-w-0">
+                <Eye className="w-4 h-4 text-[#2468B4] shrink-0" />
+                <h3 className="font-heading font-extrabold text-base text-[#182B45] truncate">
                   Portal Preview (Before Publishing)
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setPreviewJobModal(null)}
-                className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 cursor-pointer"
+                className="p-2 sm:p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 cursor-pointer shrink-0"
+                aria-label="Close"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -5007,7 +5017,7 @@ export default function AdminPage() {
               <button
                 type="button"
                 onClick={() => setPreviewJobModal(null)}
-                className="px-4 py-2 rounded-xl bg-[#12345A] text-white text-xs font-bold cursor-pointer"
+                className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl bg-[#12345A] text-white text-xs font-bold cursor-pointer text-center"
               >
                 Close Preview
               </button>

@@ -559,20 +559,19 @@ export default function AdminMockTestsTab({
     }
 
     return (
-      <div className={`flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 bg-white rounded-2xl p-3 sm:p-4 border border-[#E3EAF2] text-xs shadow-xs ${position === 'top' ? 'mb-2' : 'mt-4'}`}>
-        <div className="flex items-center gap-2 flex-wrap text-slate-600">
+      <div className={`flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 sm:gap-3 bg-white rounded-2xl p-3 sm:p-4 border border-[#E3EAF2] text-xs shadow-xs min-w-0 ${position === 'top' ? 'mb-2' : 'mt-4'}`}>
+        <div className="flex items-center justify-between sm:justify-start gap-2 flex-wrap text-slate-600">
           <span className="font-medium">
-            Showing <strong className="text-[#12345A]">{startIdx.toLocaleString()}</strong> to{' '}
-            <strong className="text-[#12345A]">{endIdx.toLocaleString()}</strong> of{' '}
+            Showing <strong className="text-[#12345A]">{startIdx.toLocaleString()}</strong>–<strong className="text-[#12345A]">{endIdx.toLocaleString()}</strong> of{' '}
             <strong className="text-[#12345A]">{filteredRrbQuestions.length.toLocaleString()}</strong>
           </span>
-          <span className="text-slate-300">|</span>
+          <span className="hidden sm:inline text-slate-300">|</span>
           <span className="font-bold text-[#12345A]">
-            Page {rrbPage} of {totalPages}
+            Page {rrbPage} / {totalPages}
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2">
           <div className="flex items-center gap-1 bg-[#F6F8FC] p-1 rounded-xl border border-slate-200">
             <button
               type="button"
@@ -1376,13 +1375,13 @@ export default function AdminMockTestsTab({
       {/* Top Studio Header & 7 Sub-Tab Navigation */}
       <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-[#E3EAF2] shadow-xs space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EAF3FF] text-[#12345A] text-[11px] sm:text-xs font-bold mb-2">
+          <div className="min-w-0">
+            <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-[#EAF3FF] text-[#12345A] text-[10.5px] sm:text-xs font-bold mb-2 max-w-full">
               <Award className="w-3.5 h-3.5 text-[#2468B4] shrink-0" />
-              <span>Official CBT Examination Studio · Conceptual Taxonomy &amp; Audit</span>
+              <span className="truncate">Official CBT Studio · Conceptual Taxonomy &amp; Audit</span>
             </div>
-            <h2 className="text-lg sm:text-2xl font-black text-[#12345A]">
-              Question Bank, Classification &amp; Exam Hierarchy Studio
+            <h2 className="text-base sm:text-2xl font-black text-[#12345A] leading-snug">
+              Question Bank &amp; Exam Hierarchy Studio
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
               {displayTotal.toLocaleString()} unique bank questions ({displayVerified.toLocaleString()} Verified · {displayImportant.toLocaleString()} Review) across {displayShifts} CBT shifts &amp; {Object.keys(SUBJECT_TOPIC_TREE).length} canonical subjects.
@@ -1437,50 +1436,50 @@ export default function AdminMockTestsTab({
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full md:w-auto shrink-0">
                 <button
                   type="button"
                   onClick={handleTriggerReExtract}
                   disabled={isExtracting}
-                  className="px-4 py-2 rounded-full bg-[#F2BE4F] hover:bg-[#e0ac39] text-[#0B1F3A] font-black text-xs flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+                  className="px-3 sm:px-4 py-2 rounded-full bg-[#F2BE4F] hover:bg-[#e0ac39] text-[#0B1F3A] font-black text-xs flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-50"
                 >
-                  <RefreshCw className={`w-3.5 h-3.5 ${isExtracting ? 'animate-spin' : ''}`} />
-                  <span>{isExtracting ? 'Reloading...' : 'Refresh Bank'}</span>
+                  <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${isExtracting ? 'animate-spin' : ''}`} />
+                  <span className="truncate">{isExtracting ? 'Reloading...' : 'Refresh Bank'}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleExportJson()}
                   disabled={rrbQuestions.length === 0}
-                  className="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center gap-1.5 transition border border-white/20 cursor-pointer disabled:opacity-50"
+                  className="px-3 sm:px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition border border-white/20 cursor-pointer disabled:opacity-50"
                 >
-                  <Download className="w-3.5 h-3.5" />
+                  <Download className="w-3.5 h-3.5 shrink-0" />
                   <span>Export JSON</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleSeedAppscPrelims2024ToFirestore}
                   disabled={isSeeding || rrbLoading}
-                  className="px-4 py-2 rounded-full bg-teal-500 hover:bg-teal-400 text-white font-black text-xs flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+                  className="px-3 sm:px-4 py-2 rounded-full bg-teal-500 hover:bg-teal-400 text-white font-black text-xs flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-50"
                 >
-                  <Upload className="w-3.5 h-3.5" />
-                  <span>Upload APPSC 2024</span>
+                  <Upload className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">Upload APPSC 2024</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleSeedGroupDToFirestore}
                   disabled={isSeeding || rrbLoading || rrbStats.groupD2025 === 0}
-                  className="px-4 py-2 rounded-full bg-sky-500 hover:bg-sky-400 text-white font-black text-xs flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+                  className="px-3 sm:px-4 py-2 rounded-full bg-sky-500 hover:bg-sky-400 text-white font-black text-xs flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-50"
                 >
-                  <Upload className="w-3.5 h-3.5" />
-                  <span>Upload Group D</span>
+                  <Upload className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">Upload Group D</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleSeedToFirestore}
                   disabled={isSeeding || rrbLoading || rrbQuestions.length === 0}
-                  className="px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white font-black text-xs flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+                  className="col-span-2 sm:col-span-1 px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white font-black text-xs flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-50"
                 >
-                  <Upload className="w-3.5 h-3.5" />
+                  <Upload className="w-3.5 h-3.5 shrink-0" />
                   <span>{isSeeding ? 'Uploading...' : 'Store All on Server'}</span>
                 </button>
               </div>
@@ -1498,79 +1497,79 @@ export default function AdminMockTestsTab({
               </div>
             )}
 
-            {/* Confidence Tiers & Audit Drill-Down */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3 pt-1">
+            {/* Confidence Tiers & Audit Drill-Down (horizontal scroll strip on mobile) */}
+            <div className="flex overflow-x-auto no-scrollbar sm:overflow-visible sm:grid sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3 pt-1 pb-0.5 sm:pb-0">
               <button
                 type="button"
                 onClick={() => setSubTab('questionBank')}
-                className="text-left bg-white/10 hover:bg-white/15 transition rounded-2xl p-3 border border-white/10 cursor-pointer"
+                className="text-left bg-white/10 hover:bg-white/15 transition rounded-2xl p-3 border border-white/10 cursor-pointer min-w-[140px] sm:min-w-0 shrink-0"
               >
-                <div className="text-xl font-black text-emerald-300">
+                <div className="text-lg sm:text-xl font-black text-emerald-300 tabular-nums">
                   {(auditBreakdown.tiers.HIGH || 0).toLocaleString()}
                 </div>
-                <div className="text-[11px] text-slate-200 font-semibold">High Confidence (95%+)</div>
+                <div className="text-[11px] text-slate-200 font-semibold leading-tight mt-0.5">High Confidence (95%+)</div>
               </button>
               <button
                 type="button"
                 onClick={() => { setReviewTierFilter('REVIEW'); setSubTab('reviewQueue'); }}
-                className="text-left bg-white/10 hover:bg-amber-500/20 transition rounded-2xl p-3 border border-amber-400/30 cursor-pointer"
+                className="text-left bg-white/10 hover:bg-amber-500/20 transition rounded-2xl p-3 border border-amber-400/30 cursor-pointer min-w-[140px] sm:min-w-0 shrink-0"
               >
-                <div className="text-xl font-black text-amber-300">
+                <div className="text-lg sm:text-xl font-black text-amber-300 tabular-nums">
                   {(auditBreakdown.tiers.REVIEW || 0).toLocaleString()}
                 </div>
-                <div className="text-[11px] text-amber-100 font-semibold">Suggested Review (80-94%)</div>
+                <div className="text-[11px] text-amber-100 font-semibold leading-tight mt-0.5">Suggested Review (80-94%)</div>
               </button>
               <button
                 type="button"
                 onClick={() => { setReviewTierFilter('MANUAL_REVIEW'); setSubTab('reviewQueue'); }}
-                className="text-left bg-white/10 hover:bg-rose-500/25 transition rounded-2xl p-3 border border-rose-400/40 cursor-pointer"
+                className="text-left bg-white/10 hover:bg-rose-500/25 transition rounded-2xl p-3 border border-rose-400/40 cursor-pointer min-w-[140px] sm:min-w-0 shrink-0"
               >
-                <div className="text-xl font-black text-rose-300">
+                <div className="text-lg sm:text-xl font-black text-rose-300 tabular-nums">
                   {(auditBreakdown.tiers.MANUAL_REVIEW || 0).toLocaleString()}
                 </div>
-                <div className="text-[11px] text-rose-100 font-semibold">Manual Review (&lt;80%)</div>
+                <div className="text-[11px] text-rose-100 font-semibold leading-tight mt-0.5">Manual Review (&lt;80%)</div>
               </button>
               <button
                 type="button"
                 onClick={() => { setQualityFlagFilter('EMPTY_QUESTION_TEXT'); setSubTab('quality'); }}
-                className="text-left bg-white/10 hover:bg-white/15 transition rounded-2xl p-3 border border-white/10 cursor-pointer"
+                className="text-left bg-white/10 hover:bg-white/15 transition rounded-2xl p-3 border border-white/10 cursor-pointer min-w-[140px] sm:min-w-0 shrink-0"
               >
-                <div className="text-xl font-black text-orange-300">
+                <div className="text-lg sm:text-xl font-black text-orange-300 tabular-nums">
                   {(auditBreakdown.flags.EMPTY_QUESTION_TEXT || 0).toLocaleString()}
                 </div>
-                <div className="text-[11px] text-slate-200 font-semibold">Empty / Diagram Stems</div>
+                <div className="text-[11px] text-slate-200 font-semibold leading-tight mt-0.5">Empty / Diagram Stems</div>
               </button>
               <button
                 type="button"
                 onClick={() => { setQualityFlagFilter('MISSING_OPTIONS'); setSubTab('quality'); }}
-                className="text-left bg-white/10 hover:bg-white/15 transition rounded-2xl p-3 border border-white/10 cursor-pointer"
+                className="text-left bg-white/10 hover:bg-white/15 transition rounded-2xl p-3 border border-white/10 cursor-pointer min-w-[140px] sm:min-w-0 shrink-0"
               >
-                <div className="text-xl font-black text-sky-300">
+                <div className="text-lg sm:text-xl font-black text-sky-300 tabular-nums">
                   {(auditBreakdown.flags.MISSING_OPTIONS || 0).toLocaleString()}
                 </div>
-                <div className="text-[11px] text-slate-200 font-semibold">Missing Options</div>
+                <div className="text-[11px] text-slate-200 font-semibold leading-tight mt-0.5">Missing Options</div>
               </button>
               <button
                 type="button"
                 onClick={() => setSubTab('shiftsConfig')}
-                className="text-left bg-white/10 hover:bg-white/15 transition rounded-2xl p-3 border border-white/10 cursor-pointer"
+                className="text-left bg-white/10 hover:bg-white/15 transition rounded-2xl p-3 border border-white/10 cursor-pointer min-w-[140px] sm:min-w-0 shrink-0"
               >
-                <div className="text-xl font-black text-violet-300">{displayShifts}</div>
-                <div className="text-[11px] text-slate-200 font-semibold">CBT Shift Papers</div>
+                <div className="text-lg sm:text-xl font-black text-violet-300 tabular-nums">{displayShifts}</div>
+                <div className="text-[11px] text-slate-200 font-semibold leading-tight mt-0.5">CBT Shift Papers</div>
               </button>
             </div>
 
             {/* Paper Inventory Breakdown */}
             {paperInventory && (
               <div className="bg-black/20 rounded-2xl p-3.5 border border-white/10 space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-[#F2BE4F]">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-bold text-[#F2BE4F] min-w-0">
                     Paper Inventory Audit ({paperInventory.rawPaperTotal?.toLocaleString()} raw → {paperInventory.uniqueStaticTotal?.toLocaleString()} unique static Qs)
                   </span>
                   <button
                     type="button"
                     onClick={() => setShowInventoryDetails((v) => !v)}
-                    className="text-slate-300 hover:text-white font-semibold cursor-pointer"
+                    className="text-slate-300 hover:text-white font-semibold cursor-pointer shrink-0"
                   >
                     {showInventoryDetails ? 'Hide' : 'Show'}
                   </button>
@@ -1578,7 +1577,7 @@ export default function AdminMockTestsTab({
                 {showInventoryDetails && (
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 text-[11px]">
                     {(paperInventory.fileBreakdown || []).map((f) => (
-                      <div key={f.fileName} className="px-2.5 py-2 rounded-xl border bg-white/5 border-white/10 text-slate-200">
+                      <div key={f.fileName} className="px-2.5 py-2 rounded-xl border bg-white/5 border-white/10 text-slate-200 min-w-0">
                         <div className="font-bold truncate">{f.fileName.replace('Full.json', '')}</div>
                         <div className="text-[10px] text-slate-300 mt-0.5">
                           {f.uniqueCount.toLocaleString()} unique / {f.rawCount.toLocaleString()} raw ({f.shiftsCount} shifts)
@@ -1592,19 +1591,19 @@ export default function AdminMockTestsTab({
 
             {/* Subject Matrix */}
             <div className="pt-2 border-t border-white/10 space-y-3">
-              <div className="flex items-center justify-between text-xs text-slate-200 font-bold">
-                <span>Canonical Subject Matrix (Click any subject to inspect in Question Bank)</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200 font-bold">
+                <span>Canonical Subject Matrix (Tap to inspect)</span>
                 <button
                   type="button"
                   onClick={() => setShowTopicGrid((v) => !v)}
-                  className="text-[#F2BE4F] hover:underline flex items-center gap-1 cursor-pointer"
+                  className="text-[#F2BE4F] hover:underline flex items-center gap-1 cursor-pointer shrink-0"
                 >
                   <span>{showTopicGrid ? 'Hide Topics' : `Show Topic Counts (${Object.keys(rrbStats.byTopic).length})`}</span>
                   {showTopicGrid ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+              <div className="flex overflow-x-auto no-scrollbar sm:overflow-visible sm:grid sm:grid-cols-4 lg:grid-cols-7 gap-2 sm:gap-2.5 pb-0.5 sm:pb-0">
                 {CANONICAL_SUBJECTS.map((sub) => {
                   const count = rrbQuestions.length > 0
                     ? (rrbStats.bySubject[sub.name] || rrbStats.subjectCounts[sub.id] || 0)
@@ -1619,10 +1618,10 @@ export default function AdminMockTestsTab({
                         setRrbPage(1);
                         setSubTab('questionBank');
                       }}
-                      className="text-left p-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/10 transition cursor-pointer"
+                      className="text-left p-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/10 transition cursor-pointer min-w-[110px] sm:min-w-0 shrink-0"
                     >
                       <div className="text-[11px] font-bold text-slate-200 truncate">{sub.shortName}</div>
-                      <div className="text-xl font-black text-white mt-0.5">{count.toLocaleString()}</div>
+                      <div className="text-lg sm:text-xl font-black text-white mt-0.5 tabular-nums">{count.toLocaleString()}</div>
                     </button>
                   );
                 })}
@@ -2009,7 +2008,7 @@ export default function AdminMockTestsTab({
                       </div>
                     </div>
 
-                    <p className="text-sm font-bold text-slate-900 leading-relaxed">
+                    <p className="text-sm font-bold text-slate-900 leading-relaxed break-words">
                       {getQuestionText(q) || '(Empty stem — needs extraction repair)'}
                     </p>
 
@@ -2019,7 +2018,7 @@ export default function AdminMockTestsTab({
                         return (
                           <div
                             key={letter}
-                            className={`p-2 rounded-xl border flex items-start gap-2 ${
+                            className={`p-2 rounded-xl border flex items-start gap-2 min-w-0 ${
                               isCorrect ? 'bg-emerald-50/60 border-emerald-300 text-emerald-900 font-bold' : 'bg-[#F6F8FC] border-slate-200 text-slate-700'
                             }`}
                           >
@@ -2028,7 +2027,7 @@ export default function AdminMockTestsTab({
                             }`}>
                               {letter}
                             </span>
-                            <span className="flex-1">{q.options?.en?.[optIdx] || '(Empty)'}</span>
+                            <span className="flex-1 min-w-0 break-words">{q.options?.en?.[optIdx] || '(Empty)'}</span>
                           </div>
                         );
                       })}
@@ -2522,8 +2521,8 @@ export default function AdminMockTestsTab({
       {/* QUESTION EDIT MODAL */}
       {editingQuestion && editFormData && (
         <div className="fixed inset-0 z-[130] bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-3xl w-full p-4 sm:p-8 space-y-4 sm:space-y-5 shadow-2xl border border-[#E3EAF2] max-h-[92dvh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 gap-2">
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-3xl w-full p-4 pb-6 sm:p-8 space-y-4 sm:space-y-5 shadow-2xl border border-[#E3EAF2] max-h-[92dvh] overflow-y-auto">
+            <div className="sticky top-0 z-10 bg-white -mx-4 -mt-4 px-4 pt-4 pb-3 sm:static sm:m-0 sm:p-0 sm:pb-3 flex items-center justify-between border-b border-slate-100 gap-2">
               <div className="min-w-0">
                 <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate block">
                   Edit Question {editFormData.questionNumber || editFormData.id}
@@ -2732,8 +2731,8 @@ export default function AdminMockTestsTab({
       {/* SHIFT EDIT MODAL */}
       {editingShift && shiftFormData && (
         <div className="fixed inset-0 z-[130] bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-4 sm:p-6 space-y-4 shadow-2xl border border-[#E3EAF2] max-h-[92dvh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-4 pb-6 sm:p-6 space-y-4 shadow-2xl border border-[#E3EAF2] max-h-[92dvh] overflow-y-auto">
+            <div className="sticky top-0 z-10 bg-white -mx-4 -mt-4 px-4 pt-4 pb-2 sm:static sm:m-0 sm:p-0 sm:pb-2 flex items-center justify-between border-b border-slate-100">
               <h3 className="text-base font-black text-[#12345A]">Edit Shift {editingShift.shiftNumber}</h3>
               <button
                 type="button"
@@ -2829,8 +2828,8 @@ export default function AdminMockTestsTab({
       {/* BULK RECLASSIFY SHIFT MODAL */}
       {bulkShiftTarget && (
         <div className="fixed inset-0 z-[130] bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-4 sm:p-6 space-y-4 shadow-2xl border border-[#E3EAF2] text-xs max-h-[90dvh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-4 pb-6 sm:p-6 space-y-4 shadow-2xl border border-[#E3EAF2] text-xs max-h-[90dvh] overflow-y-auto">
+            <div className="sticky top-0 z-10 bg-white -mx-4 -mt-4 px-4 pt-4 pb-2 sm:static sm:m-0 sm:p-0 sm:pb-2 flex items-center justify-between border-b border-slate-100">
               <h3 className="text-base font-black text-[#12345A]">Bulk Map Shift Questions</h3>
               <button type="button" onClick={() => setBulkShiftTarget(null)} className="p-1 text-slate-400 cursor-pointer">
                 <X className="w-4 h-4" />
