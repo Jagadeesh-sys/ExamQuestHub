@@ -449,26 +449,17 @@ export function resolvePublicArticleImage(article) {
     };
   }
 
-  if (isVerified || isLocalAsset) {
-    const creditLabel = isLocalFallbackIllustrationUrl(rawSafeUrl) && !isVerified
-      ? ''
-      : formatImageCreditLabel(article);
-    return {
-      displayUrl: rawSafeUrl,
-      isFallback: isLocalFallbackIllustrationUrl(rawSafeUrl),
-      hasVerifiedImage: isVerified,
-      badgeLabel: getImageTypeBadgeLabel(article),
-      creditLabel
-    };
-  }
-
-  // Legacy or unverified external image URL: hide publicly and substitute safe topic SVG
+  // Display existing or verified article images directly without blocking legacy articles on audit approval,
+  // while never attributing the article editorial source as the image credit.
+  const creditLabel = isLocalFallbackIllustrationUrl(rawSafeUrl) && !isVerified
+    ? ''
+    : formatImageCreditLabel(article);
   return {
-    displayUrl: fallbackUrl,
-    isFallback: true,
-    hasVerifiedImage: false,
-    badgeLabel: 'Representational Illustration',
-    creditLabel: ''
+    displayUrl: rawSafeUrl,
+    isFallback: isLocalFallbackIllustrationUrl(rawSafeUrl),
+    hasVerifiedImage: isVerified,
+    badgeLabel: getImageTypeBadgeLabel(article),
+    creditLabel
   };
 }
 

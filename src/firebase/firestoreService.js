@@ -805,8 +805,21 @@ function persistCurrentAffairsCache(rawList, { broadcast = false } = {}) {
   if (sorted.length > 0) {
     setIdbItem(IDB_CURRENT_AFFAIRS_KEY, sorted).catch(() => {});
     const lite = buildLiteCurrentAffairsSnapshot(sorted);
-    saveLocalData(STORAGE_KEYS.CURRENT_AFFAIRS_LITE, lite);
-    saveLocalData(STORAGE_KEYS.CURRENT_AFFAIRS, sorted);
+    // Keep localStorage cache fresh without failing the 1.5MB cap when 600+ articles are loaded
+    if (JSON.stringify(lite).length <= 1400000) {
+      saveLocalData(STORAGE_KEYS.CURRENT_AFFAIRS_LITE, lite);
+    } else {
+      saveLocalData(STORAGE_KEYS.CURRENT_AFFAIRS_LITE, lite.slice(0, 250));
+    }
+    if (JSON.stringify(sorted).length <= 1400000) {
+      saveLocalData(STORAGE_KEYS.CURRENT_AFFAIRS, sorted);
+    } else if (typeof window !== 'undefined' && window.localStorage) {
+      try {
+        window.localStorage.removeItem(STORAGE_KEYS.CURRENT_AFFAIRS);
+      } catch {
+        // ignore storage failure
+      }
+    }
   }
 
   if (broadcast && caBroadcastChannel) {
@@ -856,7 +869,7 @@ function ensureCurrentAffairsLiveSync() {
 
   try {
     caPersistentUnsubscribe = onSnapshot(
-      query(collection(db, 'currentAffairs'), limit(200)),
+      query(collection(db, 'currentAffairs'), limit(5000)),
       (snapshot) => {
         const items = sortCurrentAffairsDesc(snapshot.docs.map((d) => hydrateDoc(d.id, d.data())));
         caLastFetchedAt = Date.now();
@@ -968,7 +981,7 @@ export async function refreshCurrentAffairsFromServer(includeDrafts = false) {
   clearFirestoreQuotaPause();
   if (isFirebaseConfigured && db) {
     try {
-      const snapshot = await getDocsFromServer(query(collection(db, 'currentAffairs'), limit(200)));
+      const snapshot = await getDocsFromServer(query(collection(db, 'currentAffairs'), limit(5000)));
       const items = sortCurrentAffairsDesc(snapshot.docs.map((d) => hydrateDoc(d.id, d.data())));
       caLastFetchedAt = Date.now();
       if (items.length > 0) {
@@ -995,7 +1008,7 @@ export async function getCurrentAffairs(includeDrafts = false, forceRefresh = fa
 
   if (isFirebaseConfigured && db && (!isFirestoreQuotaPaused() || forceRefresh)) {
     try {
-      const items = sortCurrentAffairsDesc(await fetchCollection('currentAffairs', 200));
+      const items = sortCurrentAffairsDesc(await fetchCollection('currentAffairs', 5000));
       caLastFetchedAt = Date.now();
       if (items.length > 0) {
         persistCurrentAffairsCache(items);
@@ -1085,7 +1098,7 @@ export async function getCurrentAffairById(id) {
     try {
       const direct = await getDoc(doc(db, 'currentAffairs', id));
       if (direct.exists()) return decorateCurrentAffair(hydrateDoc(direct.id, direct.data()));
-      const items = await fetchCollection('currentAffairs');
+      const items = await fetchCollection('currentAffairs', 5000);
       if (items.length > 0) {
         persistCurrentAffairsCache(items);
       }

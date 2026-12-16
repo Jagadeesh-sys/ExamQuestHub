@@ -29,23 +29,32 @@ test('Canonical copyright enums match specification', () => {
   assert.equal(VERIFICATION_CHECKLIST_ITEMS.length, 7);
 });
 
-test('Public image gate hides unverified external URLs and never uses article source as image credit', () => {
-  const unverifiedExternal = {
+test('Public image gate displays existing images without fake article-source credit and falls back when No Image or Broken', () => {
+  const legacyArticleWithImage = {
     id: 'ca-1',
     topic: 'Economy',
     sourceName: 'PIB New Delhi',
     sourceUrl: 'https://pib.gov.in/PressRelease.aspx?ID=123',
-    imageUrl: 'https://example-news.com/stolen-photo.jpg',
+    imageUrl: 'https://example-news.com/photo.jpg',
     imageRightsVerified: false,
     imageAuditStatus: 'Unverified'
   };
 
-  const resolved = resolvePublicArticleImage(unverifiedExternal);
-  assert.equal(resolved.isFallback, true);
+  const resolved = resolvePublicArticleImage(legacyArticleWithImage);
+  assert.equal(resolved.isFallback, false);
   assert.equal(resolved.hasVerifiedImage, false);
-  assert.equal(resolved.displayUrl, getFallbackTopicIllustration('Economy'));
-  assert.equal(isLocalFallbackIllustrationUrl(resolved.displayUrl), true);
+  assert.equal(resolved.displayUrl, 'https://example-news.com/photo.jpg');
   assert.equal(resolved.creditLabel, '');
+
+  const noImageResolved = resolvePublicArticleImage({
+    id: 'ca-1b',
+    topic: 'Economy',
+    imageUrl: '',
+    imageType: 'No Image'
+  });
+  assert.equal(noImageResolved.isFallback, true);
+  assert.equal(noImageResolved.displayUrl, getFallbackTopicIllustration('Economy'));
+  assert.equal(isLocalFallbackIllustrationUrl(noImageResolved.displayUrl), true);
 });
 
 test('Public image gate displays verified image with accurate photographer and source credit', () => {

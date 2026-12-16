@@ -2240,6 +2240,8 @@ export default function AdminPage() {
                       <img
                         src={caMedia.displayUrl}
                         alt={getLocalized(ca.headline)}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                         onError={(e) => {
                           e.currentTarget.onerror = null;

@@ -190,7 +190,7 @@ export async function probeImageUrl(url, { force = false } = {}) {
 export async function fetchAdminAuditRecords() {
   if (!isFirebaseConfigured || !db || !auth?.currentUser) return new Map();
   try {
-    const snap = await getDocs(query(collection(db, 'currentAffairsAuditRecords'), limit(300)));
+    const snap = await getDocs(query(collection(db, 'currentAffairsAuditRecords'), limit(5000)));
     const map = new Map();
     snap.docs.forEach((d) => map.set(d.id, d.data()));
     return map;
