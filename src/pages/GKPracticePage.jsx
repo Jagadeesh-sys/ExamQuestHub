@@ -24,6 +24,7 @@ import {
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { getQuestions } from '../firebase/firestoreService.js';
 import SkeletonLoader from '../components/SkeletonLoader.jsx';
+import AIQuestionTutor from '../components/AIQuestionTutor.jsx';
 import practiceBannerImg from '../assets/images/practice_banner_3d_exact.webp';
 
 export default function GKPracticePage() {
@@ -143,7 +144,7 @@ export default function GKPracticePage() {
             fetchPriority="high"
             onError={(e) => {
               e.currentTarget.onerror = null;
-              e.currentTarget.src = '/assets/aistudio/image_64ced5a3.webp';
+              e.currentTarget.src = '/assets/aistudio/image_64ced5a3.png';
             }}
           />
 
@@ -537,6 +538,40 @@ export default function GKPracticePage() {
                 </div>
               </div>
             )}
+
+            {selectedAnswers[currentQ.id] !== undefined && (() => {
+              const hasTeOpts = language === 'te' && Array.isArray(currentQ.options?.te) && currentQ.options.te.length > 0;
+              const opts = hasTeOpts
+                ? currentQ.options.te
+                : (currentQ.options?.en || (Array.isArray(currentQ.options) ? currentQ.options : []));
+              const qText =
+                language === 'te'
+                  ? (currentQ.question?.te || currentQ.question?.en || currentQ.questionText || '')
+                  : (currentQ.question?.en || currentQ.questionText || currentQ.question?.te || '');
+              const expText =
+                language === 'te'
+                  ? (currentQ.explanation?.te || currentQ.explanation?.en || '')
+                  : (currentQ.explanation?.en || (typeof currentQ.explanation === 'string' ? currentQ.explanation : ''));
+              const chosenIdx = selectedAnswers[currentQ.id];
+              return (
+                <AIQuestionTutor
+                  key={`gk-ai-${currentQ.id}`}
+                  questionText={qText}
+                  options={opts}
+                  correctAnswer={`${String.fromCharCode(65 + Number(currentQ.correctAnswer || 0))}. ${opts[currentQ.correctAnswer] || ''}`}
+                  userAnswer={
+                    chosenIdx !== undefined
+                      ? `${String.fromCharCode(65 + Number(chosenIdx))}. ${opts[chosenIdx] || ''}`
+                      : ''
+                  }
+                  subject="General Knowledge"
+                  topic={currentQ.topic || selectedTopic}
+                  examName="Daily GK Practice"
+                  existingExplanation={expText}
+                  defaultLanguage={language}
+                />
+              );
+            })()}
 
             {/* Bottom Navigation Buttons Row (Previous Question / Next Question) */}
             <div className="pt-2 flex items-center justify-between gap-3">

@@ -163,6 +163,18 @@ export async function testFirestoreConnection(timeoutMs = 4000) {
       return { connected: false, latencyMs, error: 'Connection check timed out.' };
     }
 
+    if (
+      code === 'resource-exhausted' ||
+      code === 'firestore/resource-exhausted' ||
+      msg.toLowerCase().includes('quota exceeded')
+    ) {
+      return {
+        connected: false,
+        latencyMs,
+        error: 'Firestore daily free-tier quota exceeded (resets midnight Pacific). Using cached/local data.'
+      };
+    }
+
     if (msg.includes('offline') || code === 'firestore/unavailable') {
       return { connected: false, latencyMs, error: 'Client is offline or operating with local cache.' };
     }
@@ -189,6 +201,13 @@ export async function testFirestoreWrite() {
     return { success: true, latencyMs: Date.now() - startTime };
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
+    const code = String(err?.code || '').toLowerCase();
+    if (code.includes('resource-exhausted') || msg.toLowerCase().includes('quota exceeded')) {
+      return {
+        success: false,
+        error: 'Firestore daily free-tier quota exceeded (resets midnight Pacific). Writes pause until reset.'
+      };
+    }
     return { success: false, error: msg };
   }
 }

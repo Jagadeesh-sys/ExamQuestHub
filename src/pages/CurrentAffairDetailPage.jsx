@@ -18,6 +18,7 @@ import useSeo from '../hooks/useSeo.js';
 import { buildArticlePageSeo, buildNotFoundSeo, getOrigin } from '../utils/seo.js';
 import Breadcrumbs from '../components/Breadcrumbs.jsx';
 import SkeletonLoader from '../components/SkeletonLoader.jsx';
+import AICurrentAffairsCoach from '../components/AICurrentAffairsCoach.jsx';
 import { sanitizeExternalUrl, sanitizeMediaUrl } from '../utils/security.js';
 
 export default function CurrentAffairDetailPage() {
@@ -192,6 +193,14 @@ export default function CurrentAffairDetailPage() {
             ))}
           </div>
         )}
+
+        {/* Free AI Exam Revision Notes & Self-Test MCQs */}
+        <AICurrentAffairsCoach
+          key={article.id}
+          headline={headline}
+          content={content}
+          topic={article.topic}
+        />
 
         {/* Bottom Practice Navigation */}
         <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">

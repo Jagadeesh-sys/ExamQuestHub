@@ -108,6 +108,15 @@ export const STATIC_PAGES = [
     priority: '0.9'
   },
   {
+    path: '/ai-tutor',
+    title: 'Free AI Study Tutor & Topic Micro-Quiz',
+    h1: 'AI Concept Tutor & Quick Recall Studio',
+    description:
+      'Free bilingual (English and Telugu) AI study tutor and active-recall micro-quiz generator for UPSC, SSC, RRB, APPSC, TSPSC and Banking examinations.',
+    changefreq: 'weekly',
+    priority: '0.8'
+  },
+  {
     // Never prerendered as a public page: it is disallowed in robots.txt and
     // carries a noindex directive whenever the SPA renders it.
     path: '/admin',

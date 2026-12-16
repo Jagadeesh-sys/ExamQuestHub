@@ -86,7 +86,7 @@ export default function HomePage() {
   const homeBanners = [
     {
       id: 'banner-govt-exams',
-      image: '/assets/aistudio/file_0000000010cc8207b72f593050b0fa7c_1f1ac3d0.webp',
+      image: '/assets/aistudio/file_0000000010cc8207b72f593050b0fa7c_1f1ac3d0.png',
       fallbackImage: '/assets/aistudio/file_0000000010cc8207b72f593050b0fa7c_1f1ac3d0.png',
       alt: 'Your Next Government Exams Starts Here',
       eyebrow: 'All Govt Exams — One Platform',
@@ -98,7 +98,7 @@ export default function HomePage() {
     },
     {
       id: 'banner-mock-tests',
-      image: '/assets/aistudio/image_3a3807e5.webp',
+      image: '/assets/aistudio/image_3a3807e5.png',
       fallbackImage: '/assets/aistudio/image_3a3807e5.png',
       alt: 'Ace Your Government Exams - Mock Tests & Practice Tests with Real Exam Pattern',
       eyebrow: 'Mock Tests & Practice Tests',
@@ -107,7 +107,7 @@ export default function HomePage() {
     },
     {
       id: 'banner-current-affairs',
-      image: '/assets/aistudio/file_00000000c4d882118daba62104aebfa5_00c0281b.webp',
+      image: '/assets/aistudio/file_00000000c4d882118daba62104aebfa5_00c0281b.png',
       fallbackImage: '/assets/aistudio/file_00000000c4d882118daba62104aebfa5_00c0281b.png',
       alt: 'Daily Current Affairs & Monthly Editorial GK Practice',
       eyebrow: 'Daily GK • Monthly PDF Capsules',
@@ -283,10 +283,10 @@ export default function HomePage() {
       iconClass: 'text-[#4F46E5]'
     },
     {
-      id: 'boards',
-      label: 'Exam Boards',
-      icon: Layers,
-      to: '/jobs',
+      id: 'ai-tutor',
+      label: 'AI Tutor',
+      icon: Sparkles,
+      to: '/ai-tutor',
       bgClass: 'bg-[#F0FDFA] border-[#CCFBF1]',
       iconClass: 'text-[#0D9488]'
     },
@@ -689,15 +689,11 @@ export default function HomePage() {
         >
           {/* Background Image: Clean 3D Globe, books & laptop on purple desk */}
           <img
-            src="/assets/aistudio/file_00000000c4d882118daba62104aebfa5_00c0281b.webp"
+            src="/assets/aistudio/file_00000000c4d882118daba62104aebfa5_00c0281b.png"
             alt="Current Affairs & Practice — Daily updates, quizzes & full mock tests"
             className="w-full h-full object-cover block"
             loading="eager"
             decoding="async"
-            onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = '/assets/aistudio/file_00000000c4d882118daba62104aebfa5_00c0281b.png';
-            }}
           />
 
           {/* Real Live Text & Button Overlay */}

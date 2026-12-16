@@ -163,8 +163,12 @@ if (typeof window !== 'undefined') {
     const reason = event.reason;
     const msg = reason instanceof Error ? reason.message : String(reason);
 
-    // Ignore benign Firestore offline mode or stream timeout rejections
+    // Ignore benign Firestore offline mode, stream timeout, or intentional fetch abort rejections
     if (
+      reason?.name === 'AbortError' ||
+      msg.includes('AbortError') ||
+      msg.includes('signal is aborted') ||
+      msg.includes('The user aborted a request') ||
       msg.includes('Could not reach Cloud Firestore backend') ||
       msg.includes('Backend didn\'t respond within 10 seconds') ||
       msg.includes('operate in offline mode') ||

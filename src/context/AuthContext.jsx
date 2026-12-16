@@ -7,6 +7,7 @@ import {
 } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { auth, db, googleProvider, isFirebaseConfigured } from '../firebase/config.js';
+import { isFirestoreQuotaPaused, notifyFirestoreQuotaError } from '../firebase/firestoreService.js';
 import { logAppError } from '../utils/errorLogger.js';
 
 const AuthContext = createContext(null);
@@ -39,6 +40,9 @@ async function resolveAdminStatus(user) {
   const isBootstrapAdmin = isVerifiedBootstrapAccount(user);
 
   if (db) {
+    if (isFirestoreQuotaPaused()) {
+      return isBootstrapAdmin;
+    }
     try {
       const adminDoc = await getDoc(doc(db, 'admins', user.uid));
       if (adminDoc.exists()) return true;
@@ -54,12 +58,14 @@ async function resolveAdminStatus(user) {
             { merge: true }
           );
         } catch (writeErr) {
+          notifyFirestoreQuotaError(writeErr);
           console.warn('Could not write admin profile (rules may require Console setup):', writeErr);
         }
         return true;
       }
       return false;
     } catch (e) {
+      notifyFirestoreQuotaError(e);
       console.warn('Could not verify admin document in Firestore:', e);
       return isBootstrapAdmin;
     }

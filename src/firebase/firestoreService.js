@@ -9,7 +9,9 @@ import {
   deleteDoc,
   writeBatch,
   serverTimestamp,
-  onSnapshot
+  onSnapshot,
+  query,
+  limit
 } from 'firebase/firestore';
 import { db, auth, isFirebaseConfigured } from './config.js';
 import {
@@ -71,6 +73,7 @@ export function handleFirestoreError(error, operationType, path) {
     message: `${operationType} on ${path}: ${errInfo.error}`,
     component: 'firestoreService'
   });
+  notifyFirestoreQuotaError(error);
   return errInfo;
 }
 
@@ -78,9 +81,12 @@ export async function testConnection() {
   if (!isFirebaseConfigured || !db) return false;
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
+    markSyncSuccess();
     return true;
   } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
+    if (isQuotaError(error)) {
+      notifyFirestoreQuotaError(error);
+    } else if (error instanceof Error && error.message.includes('the client is offline')) {
       console.warn('[Firestore] Client is offline; operating with cached data.');
     }
     return false;
@@ -105,13 +111,74 @@ const STORAGE_KEYS = {
 };
 
 const IDB_CURRENT_AFFAIRS_KEY = 'eqh_idb_current_affairs_v1';
+const IDB_MOCK_QUESTIONS_KEY = 'eqh_idb_mock_questions_v1';
+const STORAGE_MOCK_SYNC_TS_KEY = 'eqh_mock_stats_synced_at_v1';
+const QUOTA_PAUSE_STORAGE_KEY = 'eqh_firestore_quota_paused_until_v1';
+const QUOTA_COOLDOWN_MS = 5 * 60 * 1000;
+const COLLECTION_TTL_MS = 2 * 60 * 1000;
+const MOCK_CACHE_TTL_MS = 30 * 60 * 1000;
 const MAX_INLINE_BYTES = 700000;
+
 let lastFirestoreError = null;
 let inMemoryCurrentAffairs = null;
 let caIdbHydrated = false;
 let caPersistentUnsubscribe = null;
 let caPrefetchPromise = null;
 let lastServerRefreshMs = 0;
+
+let updatesPersistentUnsubscribe = null;
+let inMemoryUpdates = null;
+let updatesLastFetchedAt = 0;
+let caLastFetchedAt = 0;
+let inMemoryQuestions = null;
+let questionsLastFetchedAt = 0;
+let inMemoryResources = null;
+let resourcesLastFetchedAt = 0;
+let inMemoryMockQuestions = null;
+let mockQuestionsLastFetchedAt = 0;
+let quotaPausedUntil = 0;
+
+try {
+  if (typeof window !== 'undefined' && window.sessionStorage) {
+    const rawPause = Number(window.sessionStorage.getItem(QUOTA_PAUSE_STORAGE_KEY) || 0);
+    if (Number.isFinite(rawPause) && rawPause > Date.now()) {
+      quotaPausedUntil = rawPause;
+    }
+  }
+} catch {
+  // ignore sessionStorage failure
+}
+
+export function isQuotaError(err) {
+  if (!err) return false;
+  const code = String(err?.code || '').toLowerCase();
+  const msg = String(err?.message || err || '').toLowerCase();
+  return (
+    code === 'resource-exhausted' ||
+    code === 'firestore/resource-exhausted' ||
+    msg.includes('quota exceeded') ||
+    msg.includes('resource-exhausted')
+  );
+}
+
+export function isFirestoreQuotaPaused() {
+  if (quotaPausedUntil > Date.now()) return true;
+  if (quotaPausedUntil !== 0) {
+    quotaPausedUntil = 0;
+  }
+  return false;
+}
+
+export function clearFirestoreQuotaPause() {
+  quotaPausedUntil = 0;
+  try {
+    if (typeof window !== 'undefined' && window.sessionStorage) {
+      window.sessionStorage.removeItem(QUOTA_PAUSE_STORAGE_KEY);
+    }
+  } catch {
+    // ignore
+  }
+}
 
 export function getLastFirestoreError() {
   return lastFirestoreError;
@@ -125,7 +192,10 @@ export function getLastFirestoreError() {
 const syncState = {
   configured: !!(isFirebaseConfigured && db),
   live: false,
-  lastError: null,
+  quotaExceeded: isFirestoreQuotaPaused(),
+  lastError: isFirestoreQuotaPaused()
+    ? 'Firestore daily free-tier quota exceeded (resets midnight Pacific). Using cached/local data.'
+    : null,
   lastSyncAt: null
 };
 const syncSubscribers = new Set();
@@ -142,14 +212,60 @@ function updateSyncState(patch) {
   });
 }
 
+function detachActiveListenersOnQuotaExhausted() {
+  if (caPersistentUnsubscribe) {
+    try {
+      caPersistentUnsubscribe();
+    } catch {
+      // ignore
+    }
+    caPersistentUnsubscribe = null;
+  }
+  if (updatesPersistentUnsubscribe) {
+    try {
+      updatesPersistentUnsubscribe();
+    } catch {
+      // ignore
+    }
+    updatesPersistentUnsubscribe = null;
+  }
+}
+
+export function notifyFirestoreQuotaError(err) {
+  if (!isQuotaError(err)) return false;
+  quotaPausedUntil = Date.now() + QUOTA_COOLDOWN_MS;
+  try {
+    if (typeof window !== 'undefined' && window.sessionStorage) {
+      window.sessionStorage.setItem(QUOTA_PAUSE_STORAGE_KEY, String(quotaPausedUntil));
+    }
+  } catch {
+    // ignore
+  }
+  detachActiveListenersOnQuotaExhausted();
+  const friendly =
+    'Firestore daily free-tier quota exceeded (resets midnight Pacific). Operating safely on local/offline cache.';
+  lastFirestoreError = friendly;
+  updateSyncState({ live: false, quotaExceeded: true, lastError: friendly });
+  return true;
+}
+
 function markSyncSuccess() {
+  clearFirestoreQuotaPause();
   lastFirestoreError = null;
-  updateSyncState({ live: true, lastError: null, lastSyncAt: new Date().toISOString() });
+  updateSyncState({
+    live: true,
+    quotaExceeded: false,
+    lastError: null,
+    lastSyncAt: new Date().toISOString()
+  });
 }
 
 function markSyncFailure(err) {
+  if (notifyFirestoreQuotaError(err)) {
+    return lastFirestoreError;
+  }
   const msg = err instanceof Error ? err.message : String(err);
-  updateSyncState({ live: false, lastError: msg });
+  updateSyncState({ live: false, quotaExceeded: false, lastError: msg });
   return msg;
 }
 
@@ -271,6 +387,7 @@ function recordError(component, err) {
     message: msg,
     component
   });
+  notifyFirestoreQuotaError(err);
   return msg;
 }
 
@@ -287,8 +404,10 @@ function requireFirebaseWrite() {
   }
 }
 
-async function fetchCollection(name) {
-  const snapshot = await getDocs(collection(db, name));
+async function fetchCollection(name, maxDocs = 250) {
+  const ref = collection(db, name);
+  const q = maxDocs > 0 ? query(ref, limit(maxDocs)) : ref;
+  const snapshot = await getDocs(q);
   return snapshot.docs.map((d) => hydrateDoc(d.id, d.data()));
 }
 
@@ -340,10 +459,44 @@ if (typeof window !== 'undefined') {
   });
 }
 
-export async function getUpdates(includeDrafts = false) {
-  if (isFirebaseConfigured && db) {
+function ensureUpdatesLiveSync() {
+  if (!isFirebaseConfigured || !db || updatesPersistentUnsubscribe || isFirestoreQuotaPaused()) return;
+  try {
+    updatesPersistentUnsubscribe = onSnapshot(
+      query(collection(db, 'updates'), limit(150)),
+      (snapshot) => {
+        const items = sortByDateDesc(snapshot.docs.map((d) => hydrateDoc(d.id, d.data())));
+        inMemoryUpdates = items;
+        updatesLastFetchedAt = Date.now();
+        saveLocalData(STORAGE_KEYS.UPDATES, items);
+        markSyncSuccess();
+        notifyUpdatesSubscribers(items);
+      },
+      (error) => {
+        recordError('subscribeToUpdates', error);
+        markSyncFailure(error);
+        updatesPersistentUnsubscribe = null;
+      }
+    );
+  } catch (err) {
+    recordError('subscribeToUpdates', err);
+    markSyncFailure(err);
+    updatesPersistentUnsubscribe = null;
+  }
+}
+
+export async function getUpdates(includeDrafts = false, forceRefresh = false) {
+  const now = Date.now();
+  if (!forceRefresh && Array.isArray(inMemoryUpdates) && now - updatesLastFetchedAt < COLLECTION_TTL_MS) {
+    const merged = mergeUpdatesWithInitial(inMemoryUpdates);
+    return withEffectiveStatusList(includeDrafts ? merged : merged.filter((item) => !isDraft(item)));
+  }
+
+  if (isFirebaseConfigured && db && (!isFirestoreQuotaPaused() || forceRefresh)) {
     try {
-      const items = sortByDateDesc(await fetchCollection('updates'));
+      const items = sortByDateDesc(await fetchCollection('updates', 150));
+      inMemoryUpdates = items;
+      updatesLastFetchedAt = Date.now();
       if (items.length > 0) {
         saveLocalData(STORAGE_KEYS.UPDATES, items);
       }
@@ -365,20 +518,16 @@ export async function getUpdates(includeDrafts = false) {
 }
 
 export function subscribeToUpdates(callback, includeDrafts = false) {
-  let settled = false;
-  const emit = (rawItems) => {
-    settled = true;
-    const resolved = mergeUpdatesWithInitial(rawItems);
-    callback(
-      withEffectiveStatusList(includeDrafts ? resolved : resolved.filter((item) => !isDraft(item)))
-    );
-  };
-
   // 1. Immediately emit current cached/local updates so UI doesn't hang or delay
-  const cached = cachedOrEmpty(STORAGE_KEYS.UPDATES);
-  emit(cached.length ? cached : INITIAL_UPDATES);
+  const cached = Array.isArray(inMemoryUpdates) && inMemoryUpdates.length
+    ? inMemoryUpdates
+    : cachedOrEmpty(STORAGE_KEYS.UPDATES);
+  const initialMerged = mergeUpdatesWithInitial(cached.length ? cached : INITIAL_UPDATES);
+  callback(
+    withEffectiveStatusList(includeDrafts ? initialMerged : initialMerged.filter((item) => !isDraft(item)))
+  );
 
-  // 2. Register in-memory reactive listener
+  // 2. Register in-memory reactive listener (shared across all pages)
   const memoryListener = (mergedItems) => {
     callback(
       withEffectiveStatusList(includeDrafts ? mergedItems : mergedItems.filter((item) => !isDraft(item)))
@@ -386,59 +535,25 @@ export function subscribeToUpdates(callback, includeDrafts = false) {
   };
   updatesSubscribers.add(memoryListener);
 
-  let unsubscribeFirestore = () => {};
-
-  if (isFirebaseConfigured && db) {
-    const timeoutId = setTimeout(() => {
-      if (!settled) {
-        const c = cachedOrEmpty(STORAGE_KEYS.UPDATES);
-        emit(c.length ? c : INITIAL_UPDATES);
-      }
-    }, 8000);
-
-    try {
-      unsubscribeFirestore = onSnapshot(
-        collection(db, 'updates'),
-        (snapshot) => {
-          clearTimeout(timeoutId);
-          const items = sortByDateDesc(snapshot.docs.map((d) => hydrateDoc(d.id, d.data())));
-          saveLocalData(STORAGE_KEYS.UPDATES, items);
-          markSyncSuccess();
-          emit(items);
-        },
-        (error) => {
-          clearTimeout(timeoutId);
-          recordError('subscribeToUpdates', error);
-          markSyncFailure(error);
-          const c = cachedOrEmpty(STORAGE_KEYS.UPDATES);
-          emit(c.length ? c : INITIAL_UPDATES);
-        }
-      );
-    } catch (err) {
-      clearTimeout(timeoutId);
-      recordError('subscribeToUpdates', err);
-      const c = cachedOrEmpty(STORAGE_KEYS.UPDATES);
-      emit(c.length ? c : INITIAL_UPDATES);
-    }
-  }
+  // 3. Attach single shared bounded Firestore listener when quota permits
+  ensureUpdatesLiveSync();
 
   return () => {
     updatesSubscribers.delete(memoryListener);
-    unsubscribeFirestore();
   };
 }
 
 export async function getUpdateById(id) {
   if (!id) return null;
 
-  if (isFirebaseConfigured && db) {
+  if (isFirebaseConfigured && db && !isFirestoreQuotaPaused()) {
     try {
       const direct = await getDoc(doc(db, 'updates', id));
       if (direct.exists()) {
         markSyncSuccess();
         return withEffectiveStatus(hydrateDoc(direct.id, direct.data()));
       }
-      const items = await fetchCollection('updates');
+      const items = await fetchCollection('updates', 150);
       if (items.length > 0) {
         saveLocalData(STORAGE_KEYS.UPDATES, sortByDateDesc(items));
       }
@@ -513,13 +628,14 @@ export async function saveUpdate(item, options = {}) {
     ? options.existingJobs
     : mergeUpdatesWithInitial(cachedOrEmpty(STORAGE_KEYS.UPDATES));
 
-  if (!Array.isArray(options?.existingJobs) && !options?.skipRemoteCheck && isFirebaseConfigured && db) {
+  if (!Array.isArray(options?.existingJobs) && !options?.skipRemoteCheck && isFirebaseConfigured && db && !isFirestoreQuotaPaused()) {
     try {
-      const remoteItems = await fetchCollection('updates');
+      const remoteItems = await fetchCollection('updates', 150);
       if (Array.isArray(remoteItems) && remoteItems.length > 0) {
         existingPool = mergeUpdatesWithInitial(remoteItems);
       }
-    } catch {
+    } catch (err) {
+      notifyFirestoreQuotaError(err);
       // Offline/cache fallback already loaded above
     }
   }
@@ -718,13 +834,14 @@ async function hydrateCurrentAffairsFromIdb({ notify = true } = {}) {
 }
 
 function ensureCurrentAffairsLiveSync() {
-  if (!isFirebaseConfigured || !db || caPersistentUnsubscribe) return;
+  if (!isFirebaseConfigured || !db || caPersistentUnsubscribe || isFirestoreQuotaPaused()) return;
 
   try {
     caPersistentUnsubscribe = onSnapshot(
-      collection(db, 'currentAffairs'),
+      query(collection(db, 'currentAffairs'), limit(200)),
       (snapshot) => {
         const items = sortCurrentAffairsDesc(snapshot.docs.map((d) => hydrateDoc(d.id, d.data())));
+        caLastFetchedAt = Date.now();
         if (items.length > 0) {
           persistCurrentAffairsCache(items);
         }
@@ -739,6 +856,7 @@ function ensureCurrentAffairsLiveSync() {
     );
   } catch (err) {
     recordError('subscribeToCurrentAffairs', err);
+    markSyncFailure(err);
     caPersistentUnsubscribe = null;
   }
 }
@@ -784,10 +902,11 @@ if (typeof window !== 'undefined') {
   const handleResumeResync = () => {
     if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
     if (currentAffairsSubscribers.size === 0 || !isFirebaseConfigured || !db) return;
+    if (isFirestoreQuotaPaused() || caPersistentUnsubscribe) return;
     const now = Date.now();
-    if (now - lastServerRefreshMs < 15000) return;
+    if (now - lastServerRefreshMs < 5 * 60 * 1000) return;
     lastServerRefreshMs = now;
-    refreshCurrentAffairsFromServer().catch(() => {});
+    getCurrentAffairs(false).catch(() => {});
   };
 
   if (typeof document !== 'undefined') {
@@ -815,7 +934,9 @@ export function prefetchCurrentAffairs() {
   if (caPrefetchPromise) return caPrefetchPromise;
   caPrefetchPromise = (async () => {
     await hydrateCurrentAffairsFromIdb({ notify: true });
-    ensureCurrentAffairsLiveSync();
+    if (!isFirestoreQuotaPaused()) {
+      ensureCurrentAffairsLiveSync();
+    }
   })();
   return caPrefetchPromise;
 }
@@ -826,15 +947,12 @@ export function prefetchCurrentAffairs() {
  */
 export async function refreshCurrentAffairsFromServer(includeDrafts = false) {
   lastServerRefreshMs = Date.now();
+  clearFirestoreQuotaPause();
   if (isFirebaseConfigured && db) {
     try {
-      let snapshot;
-      try {
-        snapshot = await getDocsFromServer(collection(db, 'currentAffairs'));
-      } catch {
-        snapshot = await getDocs(collection(db, 'currentAffairs'));
-      }
+      const snapshot = await getDocsFromServer(query(collection(db, 'currentAffairs'), limit(200)));
       const items = sortCurrentAffairsDesc(snapshot.docs.map((d) => hydrateDoc(d.id, d.data())));
+      caLastFetchedAt = Date.now();
       if (items.length > 0) {
         persistCurrentAffairsCache(items);
       }
@@ -850,10 +968,17 @@ export async function refreshCurrentAffairsFromServer(includeDrafts = false) {
   return getCurrentAffairs(includeDrafts);
 }
 
-export async function getCurrentAffairs(includeDrafts = false) {
-  if (isFirebaseConfigured && db) {
+export async function getCurrentAffairs(includeDrafts = false, forceRefresh = false) {
+  const now = Date.now();
+  if (!forceRefresh && Array.isArray(inMemoryCurrentAffairs) && inMemoryCurrentAffairs.length > 0 && now - caLastFetchedAt < COLLECTION_TTL_MS) {
+    const decorated = decorateCurrentAffairsList(inMemoryCurrentAffairs);
+    return includeDrafts ? decorated : decorated.filter((item) => !isDraft(item));
+  }
+
+  if (isFirebaseConfigured && db && (!isFirestoreQuotaPaused() || forceRefresh)) {
     try {
-      const items = sortCurrentAffairsDesc(await fetchCollection('currentAffairs'));
+      const items = sortCurrentAffairsDesc(await fetchCollection('currentAffairs', 200));
+      caLastFetchedAt = Date.now();
       if (items.length > 0) {
         persistCurrentAffairsCache(items);
       }
@@ -1108,14 +1233,23 @@ export async function deleteCurrentAffair(id) {
   return true;
 }
 
-export async function getQuestions() {
-  if (isFirebaseConfigured && db) {
+export async function getQuestions(forceRefresh = false) {
+  const now = Date.now();
+  if (!forceRefresh && Array.isArray(inMemoryQuestions) && now - questionsLastFetchedAt < MOCK_CACHE_TTL_MS) {
+    return inMemoryQuestions;
+  }
+
+  if (isFirebaseConfigured && db && (!isFirestoreQuotaPaused() || forceRefresh)) {
     try {
-      const items = await fetchCollection('questions');
+      const items = await fetchCollection('questions', 300);
+      inMemoryQuestions = items;
+      questionsLastFetchedAt = Date.now();
       saveLocalData(STORAGE_KEYS.QUESTIONS, items);
+      markSyncSuccess();
       return items;
     } catch (err) {
       recordError('firestoreService.getQuestions', err);
+      markSyncFailure(err);
       const cached = cachedOrEmpty(STORAGE_KEYS.QUESTIONS);
       return cached.length ? cached : INITIAL_QUESTIONS;
     }
@@ -1429,18 +1563,72 @@ export async function getDirectFirestoreMockStats() {
  */
 export async function getMockQuestions(forceRefresh = false) {
   let firestoreOrCached = [];
-  if (isFirebaseConfigured && db) {
-    try {
-      firestoreOrCached = await fetchCollection('mockQuestions');
-      saveLocalData(STORAGE_KEYS.MOCK_QUESTIONS, firestoreOrCached);
-      markSyncSuccess();
-    } catch (err) {
-      recordError('firestoreService.getMockQuestions', err);
-      markSyncFailure(err);
-      firestoreOrCached = cachedOrEmpty(STORAGE_KEYS.MOCK_QUESTIONS);
-    }
+  const now = Date.now();
+
+  if (!forceRefresh && Array.isArray(inMemoryMockQuestions) && now - mockQuestionsLastFetchedAt < MOCK_CACHE_TTL_MS) {
+    firestoreOrCached = inMemoryMockQuestions;
   } else {
-    firestoreOrCached = cachedOrEmpty(STORAGE_KEYS.MOCK_QUESTIONS);
+    let idbCached = null;
+    try {
+      idbCached = await getIdbItem(IDB_MOCK_QUESTIONS_KEY);
+    } catch {
+      idbCached = null;
+    }
+
+    const storedSyncedAt = getLocalData(STORAGE_MOCK_SYNC_TS_KEY, '');
+
+    if (!forceRefresh && Array.isArray(idbCached) && idbCached.length > 0 && now - mockQuestionsLastFetchedAt < MOCK_CACHE_TTL_MS) {
+      firestoreOrCached = idbCached;
+      inMemoryMockQuestions = idbCached;
+      if (!mockQuestionsLastFetchedAt) mockQuestionsLastFetchedAt = now;
+    } else if (isFirebaseConfigured && db && (!isFirestoreQuotaPaused() || forceRefresh)) {
+      if (forceRefresh) clearFirestoreQuotaPause();
+      try {
+        // Check 1-doc _stats_ stamp first so unchanged question banks skip multi-thousand-doc collection scans
+        let remoteStats = null;
+        if (!forceRefresh) {
+          try {
+            const statsSnap = await getDoc(doc(db, 'mockQuestions', '_stats_'));
+            if (statsSnap.exists()) remoteStats = statsSnap.data();
+          } catch (statsErr) {
+            if (isQuotaError(statsErr)) throw statsErr;
+          }
+        }
+
+        if (
+          !forceRefresh &&
+          remoteStats?.syncedAt &&
+          storedSyncedAt &&
+          remoteStats.syncedAt === storedSyncedAt &&
+          Array.isArray(idbCached)
+        ) {
+          firestoreOrCached = idbCached;
+          inMemoryMockQuestions = idbCached;
+          mockQuestionsLastFetchedAt = Date.now();
+          markSyncSuccess();
+        } else {
+          // Bound read to 1000 custom/override docs; the 19,858 official shift questions load from /data/*.json
+          firestoreOrCached = await fetchCollection('mockQuestions', 1000);
+          inMemoryMockQuestions = firestoreOrCached;
+          mockQuestionsLastFetchedAt = Date.now();
+          setIdbItem(IDB_MOCK_QUESTIONS_KEY, firestoreOrCached).catch(() => {});
+          if (remoteStats?.syncedAt) {
+            saveLocalData(STORAGE_MOCK_SYNC_TS_KEY, remoteStats.syncedAt);
+          }
+          markSyncSuccess();
+        }
+      } catch (err) {
+        recordError('firestoreService.getMockQuestions', err);
+        markSyncFailure(err);
+        firestoreOrCached = Array.isArray(idbCached) && idbCached.length > 0
+          ? idbCached
+          : cachedOrEmpty(STORAGE_KEYS.MOCK_QUESTIONS);
+      }
+    } else {
+      firestoreOrCached = Array.isArray(idbCached) && idbCached.length > 0
+        ? idbCached
+        : cachedOrEmpty(STORAGE_KEYS.MOCK_QUESTIONS);
+    }
   }
 
   // Combine with the extracted RRB & SSC examination banks
@@ -1835,15 +2023,24 @@ function mergeResourcesWithInitial(customItems) {
   return [...custom, ...nonOverlapping];
 }
 
-export async function getResources() {
-  if (isFirebaseConfigured && db) {
+export async function getResources(forceRefresh = false) {
+  const now = Date.now();
+  if (!forceRefresh && Array.isArray(inMemoryResources) && now - resourcesLastFetchedAt < MOCK_CACHE_TTL_MS) {
+    return inMemoryResources;
+  }
+
+  if (isFirebaseConfigured && db && (!isFirestoreQuotaPaused() || forceRefresh)) {
     try {
-      const items = await fetchCollection('resources');
+      const items = await fetchCollection('resources', 200);
       const merged = mergeResourcesWithInitial(items);
+      inMemoryResources = merged;
+      resourcesLastFetchedAt = Date.now();
       saveLocalData(STORAGE_KEYS.RESOURCES, merged);
+      markSyncSuccess();
       return merged;
     } catch (err) {
       recordError('firestoreService.getResources', err);
+      markSyncFailure(err);
       const cached = cachedOrEmpty(STORAGE_KEYS.RESOURCES);
       return cached.length ? mergeResourcesWithInitial(cached) : INITIAL_RESOURCES;
     }
@@ -1958,7 +2155,7 @@ function saveLocalJobProfile(profile) {
 
 export async function getUserJobProfile(userId = null) {
   const localProfile = getLocalJobProfile();
-  if (!userId || !isFirebaseConfigured || !db) {
+  if (!userId || !isFirebaseConfigured || !db || isFirestoreQuotaPaused()) {
     return localProfile;
   }
 
@@ -1981,7 +2178,7 @@ export function subscribeToUserJobProfile(callback, userId = null) {
   callback(getLocalJobProfile());
 
   let unsubFirestore = () => {};
-  if (userId && isFirebaseConfigured && db) {
+  if (userId && isFirebaseConfigured && db && !isFirestoreQuotaPaused()) {
     try {
       unsubFirestore = onSnapshot(
         doc(db, 'userJobProfiles', userId),
@@ -1993,6 +2190,13 @@ export function subscribeToUserJobProfile(callback, userId = null) {
         },
         (err) => {
           handleFirestoreError(err, OperationType.GET, `userJobProfiles/${userId}`);
+          if (isQuotaError(err)) {
+            try {
+              unsubFirestore();
+            } catch {
+              // ignore
+            }
+          }
         }
       );
     } catch (err) {
@@ -2019,7 +2223,7 @@ export async function saveUserJobProfile(patch, userId = null) {
 
   saveLocalJobProfile(next);
 
-  if (userId && isFirebaseConfigured && db) {
+  if (userId && isFirebaseConfigured && db && !isFirestoreQuotaPaused()) {
     try {
       await setDoc(
         doc(db, 'userJobProfiles', userId),

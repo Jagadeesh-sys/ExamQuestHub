@@ -55,6 +55,8 @@ import {
 } from '../constants/mockTaxonomy.js';
 import { getEngineMockTest, getQuestionsByIds, summarizeIncludedExams } from '../services/rrbMockService.js';
 import { safeJsonParse, sanitizeDocumentUrl, sanitizeMediaUrl } from '../utils/security.js';
+import AIQuestionTutor from '../components/AIQuestionTutor.jsx';
+import AIMockCoachPanel from '../components/AIMockCoachPanel.jsx';
 
 /**
  * Builds engine metadata for a Firestore-backed subject test
@@ -1445,6 +1447,14 @@ export default function MockTestEnginePage() {
               </div>
             </div>
 
+            {/* Free AI Post-Mock Performance Coach */}
+            <AIMockCoachPanel
+              testTitle={mockMeta?.title || 'Mock Test'}
+              stats={stats}
+              subjects={breakdownStats.subjects}
+              topics={breakdownStats.topics}
+            />
+
             {/* Subject-Wise Performance Breakdown Table */}
             {breakdownStats.subjects.length > 0 && (
               <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#E3EAF2] shadow-xs space-y-3">
@@ -1702,6 +1712,23 @@ export default function MockTestEnginePage() {
                         )}
                       </p>
                     )}
+
+                    <AIQuestionTutor
+                      key={`sol-ai-${q.id}`}
+                      questionText={q.question}
+                      options={['A', 'B', 'C', 'D'].map((opt) => q.options?.[opt] || '').filter(Boolean)}
+                      correctAnswer={`${q.correctAnswer}. ${q.options?.[q.correctAnswer] || ''}`}
+                      userAnswer={
+                        selectedAnswers[q.id]
+                          ? `${selectedAnswers[q.id]}. ${q.options?.[selectedAnswers[q.id]] || ''}`
+                          : ''
+                      }
+                      subject={q.subject || mockMeta?.month || ''}
+                      topic={q.topic || ''}
+                      examName={q.examName || mockMeta?.title || ''}
+                      existingExplanation={q.explanation || ''}
+                      compact
+                    />
                   </div>
                 </div>
               ))}
@@ -1952,6 +1979,23 @@ export default function MockTestEnginePage() {
                         )}
                       </div>
                     )}
+
+                    <AIQuestionTutor
+                      key={`prac-ai-${currentQ.id}`}
+                      questionText={currentQ.question}
+                      options={['A', 'B', 'C', 'D'].map((opt) => currentQ.options?.[opt] || '').filter(Boolean)}
+                      correctAnswer={`${currentQ.correctAnswer}. ${currentQ.options?.[currentQ.correctAnswer] || ''}`}
+                      userAnswer={
+                        selectedAnswers[currentQ.id]
+                          ? `${selectedAnswers[currentQ.id]}. ${currentQ.options?.[selectedAnswers[currentQ.id]] || ''}`
+                          : ''
+                      }
+                      subject={currentQ.subject || mockMeta?.month || ''}
+                      topic={currentQ.topic || ''}
+                      examName={currentQ.examName || mockMeta?.title || ''}
+                      existingExplanation={currentQ.explanation || ''}
+                      compact
+                    />
                   </div>
                 )}
 

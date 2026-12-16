@@ -1386,23 +1386,49 @@ export default function AdminPage() {
       {!syncState.live && (
         <div className="rounded-2xl border border-red-200 bg-red-50 p-4 flex items-start gap-3">
           <AlertTriangle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
-          <div className="min-w-0 flex-1 space-y-1">
+          <div className="min-w-0 flex-1 space-y-1.5">
             <p className="text-xs sm:text-sm font-bold text-red-800">
-              Live Firebase sync is not active
+              {syncState.quotaExceeded
+                ? 'Firestore daily free-tier quota exceeded'
+                : 'Live Firebase sync is not active'}
             </p>
             <p className="text-[11px] sm:text-xs text-red-700 leading-relaxed break-words">
-              {syncState.configured
-                ? 'Firestore has not answered yet. Anything you publish now is stored only in this browser and will NOT reach other devices.'
-                : 'Firebase is not configured in this build. Changes stay local to this browser only.'}
-              {syncState.lastError ? ` (${syncState.lastError})` : ''}
+              {syncState.quotaExceeded
+                ? 'Daily Firestore read/write quota has been reached and resets tomorrow at midnight Pacific. Any updates you make now stay cached in this browser until quota resets or your project plan is upgraded.'
+                : syncState.configured
+                  ? 'Firestore has not answered yet. Anything you publish now is stored only in this browser and will NOT reach other devices.'
+                  : 'Firebase is not configured in this build. Changes stay local to this browser only.'}
+              {!syncState.quotaExceeded && syncState.lastError ? ` (${syncState.lastError})` : ''}
             </p>
-            <button
-              type="button"
-              onClick={() => setActiveTab('diagnostics')}
-              className="text-[11px] font-bold text-red-800 underline underline-offset-2 cursor-pointer"
-            >
-              Open diagnostics to see the exact cause
-            </button>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5">
+              <button
+                type="button"
+                onClick={() => setActiveTab('diagnostics')}
+                className="text-[11px] font-bold text-red-800 underline underline-offset-2 cursor-pointer"
+              >
+                Open diagnostics
+              </button>
+              {syncState.quotaExceeded && (
+                <>
+                  <a
+                    href="https://console.firebase.google.com/project/examquesthub/firestore/databases/(default)/data?openUpgradeDialog=true"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[11px] font-bold text-red-900 underline underline-offset-2"
+                  >
+                    Upgrade Firestore plan in Firebase Console
+                  </a>
+                  <a
+                    href="https://firebase.google.com/pricing#cloud-firestore"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[11px] font-semibold text-red-700 underline underline-offset-2"
+                  >
+                    View Spark &amp; Blaze quota limits
+                  </a>
+                </>
+              )}
+            </div>
           </div>
         </div>
       )}

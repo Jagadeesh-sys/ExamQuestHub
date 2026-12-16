@@ -6,9 +6,12 @@ import {
   setDoc,
   deleteDoc,
   writeBatch,
-  serverTimestamp
+  serverTimestamp,
+  query,
+  limit
 } from 'firebase/firestore';
 import { db, auth, isFirebaseConfigured } from '../firebase/config.js';
+import { isFirestoreQuotaPaused, notifyFirestoreQuotaError } from '../firebase/firestoreService.js';
 import {
   EXAM_CATEGORIES,
   INITIAL_EXAM_SYLLABI,
@@ -32,6 +35,12 @@ const STORAGE_KEYS = {
 };
 
 const MAX_INLINE_BYTES = 700000;
+const SYLLABUS_CACHE_TTL_MS = 5 * 60 * 1000;
+
+let inMemoryCategories = null;
+let categoriesLastFetchedAt = 0;
+let inMemorySyllabi = null;
+let syllabiLastFetchedAt = 0;
 
 function getLocal(key, fallback) {
   try {
@@ -92,6 +101,7 @@ function handleFirestoreError(error, operationType, path) {
     message: JSON.stringify(errInfo),
     component: `syllabusService.${operationType}`
   });
+  notifyFirestoreQuotaError(error);
   return errInfo.error;
 }
 
@@ -102,10 +112,15 @@ function isDraftExam(exam) {
 
 export { mergeSyllabiWithInitial };
 
-export async function getExamCategories() {
-  if (isFirebaseConfigured && db) {
+export async function getExamCategories(forceRefresh = false) {
+  const now = Date.now();
+  if (!forceRefresh && Array.isArray(inMemoryCategories) && now - categoriesLastFetchedAt < SYLLABUS_CACHE_TTL_MS) {
+    return inMemoryCategories;
+  }
+
+  if (isFirebaseConfigured && db && (!isFirestoreQuotaPaused() || forceRefresh)) {
     try {
-      const snap = await getDocs(collection(db, 'examCategories'));
+      const snap = await getDocs(query(collection(db, 'examCategories'), limit(100)));
       if (!snap.empty) {
         const remote = snap.docs
           .map((d) => ({ id: d.id, ...d.data() }))
@@ -113,27 +128,45 @@ export async function getExamCategories() {
         const byId = new Map(EXAM_CATEGORIES.map((c) => [c.id, c]));
         remote.forEach((c) => byId.set(c.id, c));
         const merged = Array.from(byId.values()).sort((a, b) => (a.order || 99) - (b.order || 99));
+        inMemoryCategories = merged;
+        categoriesLastFetchedAt = Date.now();
         saveLocal(STORAGE_KEYS.CATEGORIES, merged);
         return merged;
       }
+      inMemoryCategories = EXAM_CATEGORIES;
+      categoriesLastFetchedAt = Date.now();
+      return EXAM_CATEGORIES;
     } catch (err) {
       handleFirestoreError(err, 'list', 'examCategories');
     }
   }
   const cached = getLocal(STORAGE_KEYS.CATEGORIES, null);
-  return Array.isArray(cached) && cached.length > 0 ? cached : EXAM_CATEGORIES;
+  const resolved = Array.isArray(cached) && cached.length > 0 ? cached : EXAM_CATEGORIES;
+  inMemoryCategories = resolved;
+  return resolved;
 }
 
-export async function getExamSyllabi(includeDrafts = false) {
+export async function getExamSyllabi(includeDrafts = false, forceRefresh = false) {
+  const now = Date.now();
+  if (!forceRefresh && Array.isArray(inMemorySyllabi) && now - syllabiLastFetchedAt < SYLLABUS_CACHE_TTL_MS) {
+    const mergedCached = mergeSyllabiWithInitial(inMemorySyllabi);
+    return includeDrafts ? mergedCached : mergedCached.filter((item) => !isDraftExam(item));
+  }
+
   let customItems = getLocal(STORAGE_KEYS.SYLLABI, []);
 
-  if (isFirebaseConfigured && db) {
+  if (isFirebaseConfigured && db && (!isFirestoreQuotaPaused() || forceRefresh)) {
     try {
-      const snap = await getDocs(collection(db, 'examSyllabi'));
+      const snap = await getDocs(query(collection(db, 'examSyllabi'), limit(100)));
       if (!snap.empty) {
         const remote = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         customItems = remote;
+        inMemorySyllabi = remote;
+        syllabiLastFetchedAt = Date.now();
         saveLocal(STORAGE_KEYS.SYLLABI, remote);
+      } else {
+        inMemorySyllabi = customItems;
+        syllabiLastFetchedAt = Date.now();
       }
     } catch (err) {
       handleFirestoreError(err, 'list', 'examSyllabi');
@@ -150,7 +183,7 @@ export async function getExamSyllabusById(id, includeDrafts = false) {
   const direct = all.find((item) => item.id === id || item.examCode?.toLowerCase() === id.toLowerCase());
   if (direct) return direct;
 
-  if (isFirebaseConfigured && db) {
+  if (isFirebaseConfigured && db && !isFirestoreQuotaPaused()) {
     try {
       const snap = await getDoc(doc(db, 'examSyllabi', id));
       if (snap.exists()) {
@@ -231,15 +264,21 @@ export async function saveExamSyllabus(exam, existingList = null) {
   if (idx >= 0) cached[idx] = payload;
   else cached.unshift(payload);
   saveLocal(STORAGE_KEYS.SYLLABI, cached);
+  inMemorySyllabi = cached;
+  syllabiLastFetchedAt = Date.now();
 
   let firestoreSynced = false;
   let syncError = null;
   if (isFirebaseConfigured && db) {
-    try {
-      await setDoc(doc(db, 'examSyllabi', id), { ...payload, serverUpdatedAt: serverTimestamp() }, { merge: true });
-      firestoreSynced = true;
-    } catch (err) {
-      syncError = handleFirestoreError(err, 'write', `examSyllabi/${id}`);
+    if (isFirestoreQuotaPaused()) {
+      syncError = 'Firestore daily free-tier quota exceeded (resets midnight Pacific). Saved locally only.';
+    } else {
+      try {
+        await setDoc(doc(db, 'examSyllabi', id), { ...payload, serverUpdatedAt: serverTimestamp() }, { merge: true });
+        firestoreSynced = true;
+      } catch (err) {
+        syncError = handleFirestoreError(err, 'write', `examSyllabi/${id}`);
+      }
     }
   }
 
@@ -249,12 +288,11 @@ export async function saveExamSyllabus(exam, existingList = null) {
 export async function deleteExamSyllabus(id) {
   if (!id) return false;
   const cached = getLocal(STORAGE_KEYS.SYLLABI, []);
-  saveLocal(
-    STORAGE_KEYS.SYLLABI,
-    cached.filter((item) => item.id !== id)
-  );
+  const nextCached = cached.filter((item) => item.id !== id);
+  saveLocal(STORAGE_KEYS.SYLLABI, nextCached);
+  inMemorySyllabi = nextCached;
 
-  if (isFirebaseConfigured && db) {
+  if (isFirebaseConfigured && db && !isFirestoreQuotaPaused()) {
     try {
       await deleteDoc(doc(db, 'examSyllabi', id));
     } catch (err) {
@@ -430,7 +468,7 @@ export async function getSyllabusProgress(examId) {
   const all = getAllSyllabusProgress();
   const localEntry = all[examId] || { examId, completedChapters: [], totalChapters: 0, completionPercent: 0 };
 
-  if (isFirebaseConfigured && db && auth?.currentUser?.uid) {
+  if (isFirebaseConfigured && db && auth?.currentUser?.uid && !isFirestoreQuotaPaused()) {
     const progressId = `${auth.currentUser.uid}__${safeId(examId, 'exam')}`;
     try {
       const snap = await getDoc(doc(db, 'syllabusProgress', progressId));
@@ -471,7 +509,7 @@ export async function toggleChapterProgress(exam, chapterId) {
   all[exam.id] = updated;
   saveLocal(STORAGE_KEYS.PROGRESS, all);
 
-  if (isFirebaseConfigured && db && auth?.currentUser?.uid) {
+  if (isFirebaseConfigured && db && auth?.currentUser?.uid && !isFirestoreQuotaPaused()) {
     const progressId = `${auth.currentUser.uid}__${safeId(exam.id, 'exam')}`;
     try {
       await setDoc(

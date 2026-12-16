@@ -60,6 +60,7 @@ export default function Header() {
     { to: '/jobs', label: t('navJobs') || 'Jobs' },
     { to: '/syllabus', label: 'Syllabus' },
     { to: '/mocks', label: 'Mock Tests', isHot: true },
+    { to: '/ai-tutor', label: 'AI Tutor' },
     { to: '/results', label: t('navResults') || 'Results' },
     { to: '/current-affairs', label: t('navCurrentAffairs') || 'Current Affairs' },
     { to: '/previous-papers', label: t('navPreviousPapers') || 'Previous Papers' },
@@ -132,9 +133,9 @@ export default function Header() {
         <div className="max-w-[1240px] mx-auto px-3 sm:px-6">
           <div className="flex items-center justify-between h-[60px] sm:h-[68px]">
             
-            {/* Left Slot: Mobile Back button (on /mocks) or Hamburger and Brand Logo */}
+            {/* Left Slot: Mobile Back button (on /mocks and /ai-tutor) or Hamburger and Brand Logo */}
             <div className="flex items-center gap-1 sm:gap-1.5">
-              {location.pathname.startsWith('/mocks') ? (
+              {(location.pathname.startsWith('/mocks') || location.pathname.startsWith('/ai-tutor')) ? (
                 <button
                   type="button"
                   onClick={() => {
@@ -167,13 +168,9 @@ export default function Header() {
                 aria-label="ExamQuestHub Home"
               >
                 <img
-                  src="/assets/aistudio/examquesthub_cap_logo.webp"
+                  src="/assets/aistudio/examquesthub_cap_logo.png"
                   alt="ExamQuest Hub Logo"
                   decoding="async"
-                  onError={(e) => {
-                    e.currentTarget.onerror = null;
-                    e.currentTarget.src = '/assets/aistudio/examquesthub_cap_logo.png';
-                  }}
                   className="h-[24px] sm:h-[27px] w-auto object-contain shrink-0 drop-shadow-xs group-hover:scale-105 transition-transform"
                 />
                 
@@ -189,14 +186,14 @@ export default function Header() {
             </div>
 
             {/* Desktop Center Navigation */}
-            <nav className="hidden lg:flex items-center gap-1">
+            <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1">
               {navLinks.map((link) => (
                 <NavLink
                   key={link.to}
                   to={link.to}
                   end={link.to === '/'}
                   className={({ isActive }) =>
-                    `px-3 py-1.5 text-xs font-bold rounded-lg transition-colors relative flex items-center gap-1.5 ${
+                    `px-2.5 py-1.5 text-xs font-bold rounded-lg transition-colors relative flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                       isActive
                         ? 'text-white bg-white/15 shadow-2xs'
                         : 'text-slate-300 hover:text-white hover:bg-white/10'
@@ -302,13 +299,9 @@ export default function Header() {
             <div className="p-4 bg-[#1F224D] text-white flex items-center justify-between border-b border-[#2C3867]">
               <div className="flex items-center gap-1.5">
                 <img
-                  src="/assets/aistudio/examquesthub_cap_logo.webp"
+                  src="/assets/aistudio/examquesthub_cap_logo.png"
                   alt="ExamQuest Hub Logo"
                   decoding="async"
-                  onError={(e) => {
-                    e.currentTarget.onerror = null;
-                    e.currentTarget.src = '/assets/aistudio/examquesthub_cap_logo.png';
-                  }}
                   className="h-[24px] w-auto object-contain shrink-0"
                 />
                 <div>

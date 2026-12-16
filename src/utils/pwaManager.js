@@ -206,6 +206,19 @@ export function initPWAManager() {
 
   // Register Service Worker & background update checker for installed mobile/desktop apps
   if ('serviceWorker' in navigator) {
+    if (import.meta.env?.DEV) {
+      navigator.serviceWorker
+        .getRegistrations()
+        .then((regs) => {
+          regs.forEach((reg) => {
+            const url = reg.active?.scriptURL || reg.installing?.scriptURL || reg.waiting?.scriptURL || '';
+            if (url.includes('dev-sw.js')) {
+              reg.unregister().catch(() => {});
+            }
+          });
+        })
+        .catch(() => {});
+    }
     let hadController = !!navigator.serviceWorker.controller;
 
     navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -222,8 +235,9 @@ export function initPWAManager() {
       }
     });
 
-    try {
-      updateSWFn = registerSW({
+    if (!import.meta.env?.DEV) {
+      try {
+        updateSWFn = registerSW({
         immediate: true,
         onNeedRefresh() {
           state.updateAvailable = true;
@@ -258,8 +272,9 @@ export function initPWAManager() {
           // ignore SW registration failure in restricted environments
         }
       });
-    } catch {
-      // ignore if virtual:pwa-register is stubbed
+      } catch {
+        // ignore if virtual:pwa-register is stubbed
+      }
     }
   }
 }

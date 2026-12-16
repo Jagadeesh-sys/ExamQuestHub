@@ -28,6 +28,7 @@ const PreviousPapersPage = lazyWithRetry(() => import('./pages/PreviousPapersPag
 const StudyMaterialPage = lazyWithRetry(() => import('./pages/StudyMaterialPage.jsx'), 'StudyMaterialPage');
 const SyllabusHubPage = lazyWithRetry(() => import('./pages/SyllabusHubPage.jsx'), 'SyllabusHubPage');
 const SyllabusDetailPage = lazyWithRetry(() => import('./pages/SyllabusDetailPage.jsx'), 'SyllabusDetailPage');
+const AITutorPage = lazyWithRetry(() => import('./pages/AITutorPage.jsx'), 'AITutorPage');
 const MockTestsHubPage = lazyWithRetry(() => import('./pages/MockTestsHubPage.jsx'), 'MockTestsHubPage');
 const MockCategoryPage = lazyWithRetry(() => import('./pages/MockCategoryPage.jsx'), 'MockCategoryPage');
 const MockSubjectPage = lazyWithRetry(() => import('./pages/MockSubjectPage.jsx'), 'MockSubjectPage');
@@ -60,15 +61,19 @@ function AppLayout({ children, introOpen }) {
     !pathname.startsWith('/mocks/category') &&
     !pathname.startsWith('/mocks/series');
 
+  const isAiTutor = pathname === '/ai-tutor' || pathname.startsWith('/ai-tutor/');
+  const showHeader = !isMockEngine;
+  const showBottomChrome = !isMockEngine && !isAiTutor;
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F8FC] text-[#182B45] selection:bg-[#EAF3FF] selection:text-[#12345A] overflow-x-hidden w-full">
-      {!isMockEngine && <Header />}
-      <main className={`flex-1 ${!isMockEngine ? 'pb-16 lg:pb-0' : ''}`}>
+      {showHeader && <Header />}
+      <main className={`flex-1 flex flex-col ${showBottomChrome ? 'pb-16 lg:pb-0' : ''}`}>
         {children}
       </main>
-      {!isMockEngine && <Footer />}
-      {!isMockEngine && !introOpen && <PWAInstallBanner />}
-      {!isMockEngine && <MobileBottomNav />}
+      {showBottomChrome && <Footer />}
+      {showBottomChrome && !introOpen && <PWAInstallBanner />}
+      {showBottomChrome && <MobileBottomNav />}
     </div>
   );
 }
@@ -164,6 +169,7 @@ export default function App() {
                 <Route path="/study-material" element={<StudyMaterialPage />} />
                 <Route path="/syllabus" element={<SyllabusHubPage />} />
                 <Route path="/syllabus/:examId" element={<SyllabusDetailPage />} />
+                <Route path="/ai-tutor" element={<AITutorPage />} />
                 <Route path="/admin" element={<AdminPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>

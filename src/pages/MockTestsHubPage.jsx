@@ -984,16 +984,12 @@ export default function MockTestsHubPage() {
           className="relative w-full min-h-[145px] sm:min-h-[210px] md:min-h-[270px] lg:min-h-[340px] aspect-[2.5/1] sm:aspect-[2.7/1] md:aspect-[2.9/1] rounded-2xl sm:rounded-[20px] overflow-hidden shadow-xl shadow-[#081F44]/25 border border-white/10 select-none bg-[#021242] flex items-center"
         >
           <img
-            src="/assets/aistudio/image_3a3807e5.webp"
+            src="/assets/aistudio/image_3a3807e5.png"
             alt="Ace Your Government Exams - Mock Tests & Practice Tests"
             className="absolute top-0 bottom-0 right-0 w-[66%] sm:w-full h-full object-cover object-right sm:object-center block select-none pointer-events-none"
             loading="eager"
             decoding="async"
             fetchPriority="high"
-            onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = '/assets/aistudio/image_3a3807e5.png';
-            }}
           />
           {/* Smooth left-to-right feather so artwork remains sharp on right while text has high contrast on left */}
           <div className="absolute inset-0 bg-gradient-to-r from-[#021242] via-[#021242]/90 via-42% to-transparent sm:from-[#021242]/75 sm:via-[#021242]/30 sm:via-50% sm:to-transparent pointer-events-none" />
