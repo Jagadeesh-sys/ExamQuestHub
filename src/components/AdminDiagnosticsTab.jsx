@@ -78,14 +78,14 @@ export default function AdminDiagnosticsTab({ currentUser, lastSyncTime, onRefre
   const categories = ['All', 'React', 'Firebase', 'Firestore', 'Auth', 'Network', 'JavaScript', 'UnhandledPromise'];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Top Banner & Quick Trigger */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-[#12345A] to-[#1E3A5F] p-5 rounded-3xl text-white shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-[#12345A] to-[#1E3A5F] p-4 sm:p-5 rounded-2xl sm:rounded-3xl text-white shadow-sm">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <Activity className="w-5 h-5 text-[#F2BE4F]" />
+            <Activity className="w-5 h-5 text-[#F2BE4F] shrink-0" />
             <h2 className="font-heading font-extrabold text-base sm:text-lg">
-              System Health & Diagnostics Center
+              System Health &amp; Diagnostics Center
             </h2>
           </div>
           <p className="text-xs text-slate-300 max-w-xl">
@@ -97,7 +97,7 @@ export default function AdminDiagnosticsTab({ currentUser, lastSyncTime, onRefre
           type="button"
           disabled={connectionStatus.testing || writeStatus.testing}
           onClick={runFullDiagnostics}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#F2BE4F] hover:bg-[#e0ac3c] text-[#0B1F3A] text-xs font-bold transition-all shadow-xs disabled:opacity-50 cursor-pointer self-start sm:self-center"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#F2BE4F] hover:bg-[#e0ac3c] text-[#0B1F3A] text-xs font-bold transition-all shadow-xs disabled:opacity-50 cursor-pointer w-full sm:w-auto shrink-0"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${connectionStatus.testing || writeStatus.testing ? 'animate-spin' : ''}`} />
           <span>{connectionStatus.testing ? 'Testing...' : 'Run Diagnostics Test'}</span>
@@ -105,9 +105,9 @@ export default function AdminDiagnosticsTab({ currentUser, lastSyncTime, onRefre
       </div>
 
       {/* 4 Health Status Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* 1. Firebase Connectivity */}
-        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E3EAF2] space-y-2">
+        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E3EAF2] space-y-2 min-w-0">
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-[11px] font-bold uppercase tracking-wider">Database Connection</span>
             <Database className="w-4 h-4 text-[#2468B4]" />
@@ -218,22 +218,22 @@ export default function AdminDiagnosticsTab({ currentUser, lastSyncTime, onRefre
       </div>
 
       {/* Sync State & Config Details Card */}
-      <div className="bg-white rounded-3xl p-5 border border-[#E3EAF2] space-y-3">
+      <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-[#E3EAF2] space-y-3">
         <h3 className="font-heading font-bold text-sm text-[#182B45] flex items-center gap-2">
           <Layers className="w-4 h-4 text-[#2468B4]" />
           <span>Firebase & Environment Configuration Summary</span>
         </h3>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 min-w-0">
             <div className="text-slate-400 font-semibold text-[10px] uppercase">GCP Project ID</div>
-            <div className="font-mono font-bold text-slate-800 mt-0.5">{resolvedConfig.projectId || 'N/A'}</div>
+            <div className="font-mono font-bold text-slate-800 mt-0.5 truncate">{resolvedConfig.projectId || 'N/A'}</div>
           </div>
-          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 min-w-0">
             <div className="text-slate-400 font-semibold text-[10px] uppercase">Firestore Database ID</div>
-            <div className="font-mono font-bold text-slate-800 mt-0.5">{resolvedConfig.firestoreDatabaseId || '(default)'}</div>
+            <div className="font-mono font-bold text-slate-800 mt-0.5 truncate">{resolvedConfig.firestoreDatabaseId || '(default)'}</div>
           </div>
-          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 min-w-0">
             <div className="text-slate-400 font-semibold text-[10px] uppercase">Last Data Sync</div>
             <div className="font-semibold text-slate-800 mt-0.5 flex items-center gap-1">
               <Clock className="w-3 h-3 text-slate-400" />
@@ -244,7 +244,7 @@ export default function AdminDiagnosticsTab({ currentUser, lastSyncTime, onRefre
       </div>
 
       {/* Runtime Error Logs & Telemetry Section */}
-      <div className="bg-white rounded-3xl p-5 border border-[#E3EAF2] space-y-4">
+      <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-[#E3EAF2] space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
@@ -334,7 +334,7 @@ export default function AdminDiagnosticsTab({ currentUser, lastSyncTime, onRefre
                         <span className="text-[11px] text-slate-400 font-mono">
                           {new Date(log.timestamp).toLocaleTimeString()}
                         </span>
-                        <span className="text-[11px] text-slate-500 truncate max-w-[200px]">
+                        <span className="text-[11px] text-slate-500 truncate max-w-full sm:max-w-[200px]">
                           in <strong className="text-slate-700">{log.component}</strong>
                         </span>
                       </div>

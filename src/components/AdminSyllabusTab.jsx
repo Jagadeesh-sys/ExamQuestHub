@@ -435,7 +435,7 @@ export default function AdminSyllabusTab({ onNotify }) {
   };
 
   return (
-    <div className="bg-white rounded-3xl p-4 sm:p-6 border border-[#E3EAF2] space-y-5">
+    <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-[#E3EAF2] space-y-4 sm:space-y-5">
       {/* Header & Action Controls */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
@@ -447,12 +447,12 @@ export default function AdminSyllabusTab({ onNotify }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full lg:w-auto flex-wrap">
           <button
             type="button"
             disabled={syncBusy}
             onClick={handleSeedFirestore}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors shadow-xs disabled:opacity-60 cursor-pointer"
+            className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors shadow-xs disabled:opacity-60 cursor-pointer"
           >
             {syncBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Database className="w-4 h-4" />}
             <span>
@@ -469,7 +469,7 @@ export default function AdminSyllabusTab({ onNotify }) {
               setImportSummary(null);
               setImportOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-white border border-[#12345A]/20 text-[#12345A] hover:bg-[#EAF3FF] text-xs font-bold rounded-xl transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-white border border-[#12345A]/20 text-[#12345A] hover:bg-[#EAF3FF] text-xs font-bold rounded-xl transition-colors cursor-pointer"
           >
             <Upload className="w-4 h-4" />
             <span>Import JSON</span>
@@ -478,7 +478,7 @@ export default function AdminSyllabusTab({ onNotify }) {
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#12345A] hover:bg-[#0B1F3A] text-white text-xs font-bold rounded-xl transition-colors shadow-xs cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#12345A] hover:bg-[#0B1F3A] text-white text-xs font-bold rounded-xl transition-colors shadow-xs cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Add New Exam</span>
@@ -487,8 +487,8 @@ export default function AdminSyllabusTab({ onNotify }) {
       </div>
 
       {/* Filters Toolbar */}
-      <div className="bg-[#F6F8FC] border border-[#E3EAF2] rounded-2xl p-3 flex flex-col md:flex-row gap-2.5">
-        <div className="relative flex-1">
+      <div className="bg-[#F6F8FC] border border-[#E3EAF2] rounded-2xl p-2.5 sm:p-3 flex flex-col md:flex-row gap-2 sm:gap-2.5">
+        <div className="relative flex-1 min-w-0">
           <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -502,7 +502,7 @@ export default function AdminSyllabusTab({ onNotify }) {
         <select
           value={catFilter}
           onChange={(e) => setCatFilter(e.target.value)}
-          className="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-[#182B45]"
+          className="w-full md:w-auto min-w-0 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-[#182B45]"
         >
           <option value="all">All 12 Categories ({syllabi.length})</option>
           {categories.map((cat) => (
@@ -515,7 +515,7 @@ export default function AdminSyllabusTab({ onNotify }) {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-[#182B45]"
+          className="w-full md:w-auto min-w-0 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-[#182B45]"
         >
           <option value="all">All Statuses</option>
           <option value="Published">Published</option>
@@ -641,11 +641,11 @@ export default function AdminSyllabusTab({ onNotify }) {
 
       {/* MODAL: CREATE / EDIT FULL 20-POINT SYLLABUS */}
       {editModalOpen && editingExam && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs overflow-y-auto">
-          <div className="bg-white rounded-3xl border border-slate-200 max-w-4xl w-full p-6 shadow-2xl my-6 space-y-4 max-h-[92vh] flex flex-col">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
-              <div>
-                <h3 className="font-heading font-bold text-lg text-[#182B45]">
+        <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs">
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl border border-slate-200 max-w-4xl w-full p-4 sm:p-6 shadow-2xl space-y-4 max-h-[92dvh] flex flex-col">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0 gap-2">
+              <div className="min-w-0">
+                <h3 className="font-heading font-bold text-base sm:text-lg text-[#182B45] truncate">
                   {editingExam.id ? `Edit Syllabus: ${editingExam.shortName || editingExam.name}` : 'Create New Exam Syllabus'}
                 </h3>
                 <p className="text-[11px] text-slate-500">
@@ -813,7 +813,7 @@ export default function AdminSyllabusTab({ onNotify }) {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-6 pt-1">
+                  <div className="flex flex-wrap items-center gap-4 sm:gap-6 pt-1">
                     <label className="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
                       <input
                         type="checkbox"
@@ -966,22 +966,22 @@ export default function AdminSyllabusTab({ onNotify }) {
                         const isOpen = expandedSubjectIdx === sIdx;
                         return (
                           <div key={subj.id || sIdx} className="border border-slate-200 rounded-2xl overflow-hidden">
-                            <div className="px-4 py-2.5 bg-slate-50 flex items-center justify-between gap-2">
+                            <div className="px-3 sm:px-4 py-2.5 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
                               <button
                                 type="button"
                                 onClick={() => setExpandedSubjectIdx(isOpen ? -1 : sIdx)}
-                                className="flex items-center gap-2 font-bold text-[#12345A] text-left flex-1 cursor-pointer"
+                                className="flex items-center gap-2 font-bold text-[#12345A] text-left flex-1 min-w-0 cursor-pointer"
                               >
-                                {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                                <span>{subj.name}</span>
-                                <span className="text-[11px] font-normal text-slate-500">
-                                  ({(subj.chapters || []).length} chapters · {subj.stageTag || 'All Stages'})
+                                {isOpen ? <ChevronUp className="w-4 h-4 shrink-0" /> : <ChevronDown className="w-4 h-4 shrink-0" />}
+                                <span className="truncate">{subj.name}</span>
+                                <span className="text-[11px] font-normal text-slate-500 shrink-0">
+                                  ({(subj.chapters || []).length} ch)
                                 </span>
                               </button>
                               <button
                                 type="button"
                                 onClick={() => removeSubjectAt(sIdx)}
-                                className="text-red-600 hover:underline text-[11px] font-semibold cursor-pointer"
+                                className="text-red-600 hover:underline text-[11px] font-semibold cursor-pointer shrink-0"
                               >
                                 Remove Subject
                               </button>
@@ -1150,13 +1150,13 @@ export default function AdminSyllabusTab({ onNotify }) {
 
       {/* MODAL: QUICK PDF UPLOAD / LINK */}
       {pdfModalExam && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl border border-slate-200 max-w-lg w-full p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="font-heading font-bold text-base text-[#182B45]">
+        <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs">
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl border border-slate-200 max-w-lg w-full p-4 sm:p-6 shadow-2xl space-y-4 max-h-[92dvh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3 gap-2">
+              <h3 className="font-heading font-bold text-base text-[#182B45] truncate">
                 Upload Official Syllabus PDF — {pdfModalExam.shortName}
               </h3>
-              <button type="button" onClick={() => setPdfModalExam(null)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+              <button type="button" onClick={() => setPdfModalExam(null)} className="text-slate-400 hover:text-slate-600 cursor-pointer shrink-0">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -1199,8 +1199,8 @@ export default function AdminSyllabusTab({ onNotify }) {
 
       {/* MODAL: JSON BULK IMPORT */}
       {importOpen && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl border border-slate-200 max-w-2xl w-full p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs">
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl border border-slate-200 max-w-2xl w-full p-4 sm:p-6 shadow-2xl space-y-4 max-h-[92dvh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="font-heading font-bold text-base text-[#182B45]">
                 Bulk Import Exam Syllabi (JSON)
@@ -1210,14 +1210,14 @@ export default function AdminSyllabusTab({ onNotify }) {
               </button>
             </div>
 
-            <div className="flex items-center justify-between gap-2 text-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
               <p className="text-slate-500">
                 Paste JSON array of exam syllabi. Duplicates by examCode or name are automatically skipped.
               </p>
               <button
                 type="button"
                 onClick={handleDownloadTemplate}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#EAF3FF] text-[#12345A] font-bold shrink-0 cursor-pointer"
+                className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-[#EAF3FF] text-[#12345A] font-bold shrink-0 cursor-pointer self-start sm:self-center"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Sample JSON</span>
@@ -1235,7 +1235,7 @@ export default function AdminSyllabusTab({ onNotify }) {
             {importSummary && (
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
                 <div className="font-bold text-[#12345A] flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                   <span>
                     Imported: {importSummary.ok} · Skipped Duplicates: {importSummary.skipped} · Errors: {importSummary.errors.length}
                   </span>
@@ -1272,8 +1272,8 @@ export default function AdminSyllabusTab({ onNotify }) {
 
       {/* MODAL: ANNUAL VERSION UPDATE (PRESERVES HISTORICAL VERSIONS) */}
       {annualModalExam && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <form onSubmit={handleAnnualBump} className="bg-white rounded-3xl border border-slate-200 max-w-md w-full p-6 shadow-2xl space-y-4 text-xs">
+        <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs">
+          <form onSubmit={handleAnnualBump} className="bg-white rounded-t-3xl sm:rounded-3xl border border-slate-200 max-w-md w-full p-4 sm:p-6 shadow-2xl space-y-4 text-xs max-h-[92dvh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="font-heading font-bold text-base text-[#182B45]">
                 Annual Syllabus Update

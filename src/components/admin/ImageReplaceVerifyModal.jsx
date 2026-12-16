@@ -177,7 +177,7 @@ export default function ImageReplaceVerifyModal({
 
   return (
     <div
-      className="fixed inset-0 z-[130] bg-black/65 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4"
+      className="fixed inset-0 z-[130] bg-black/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="replace-verify-modal-title"
@@ -185,20 +185,20 @@ export default function ImageReplaceVerifyModal({
         if (e.target === e.currentTarget) onClose?.();
       }}
     >
-      <div className="bg-white rounded-3xl max-w-4xl w-full shadow-2xl border border-[#E3EAF2] max-h-[94dvh] flex flex-col overflow-hidden">
+      <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-4xl w-full shadow-2xl border border-[#E3EAF2] max-h-[94dvh] flex flex-col overflow-hidden">
         {/* Top Bar */}
-        <div className="px-5 py-4 bg-[#0B1F3A] text-white flex items-center justify-between gap-3 shrink-0">
+        <div className="px-4 sm:px-5 py-3.5 sm:py-4 bg-[#0B1F3A] text-white flex items-center justify-between gap-3 shrink-0">
           <div className="min-w-0">
             <h3 id="replace-verify-modal-title" className="font-heading font-extrabold text-sm sm:text-base flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-[#F2BE4F] shrink-0" />
-              <span>Image Copyright Editor &amp; Verification</span>
+              <span className="truncate">Image Copyright Editor &amp; Verification</span>
             </h3>
             <p className="text-[11px] text-slate-300 truncate mt-0.5">{headline}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer"
+            className="w-8 h-8 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer shrink-0"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -206,7 +206,7 @@ export default function ImageReplaceVerifyModal({
         </div>
 
         {/* Sub-Tabs */}
-        <div className="px-5 py-2.5 bg-[#F6F8FC] border-b border-[#E3EAF2] flex flex-wrap items-center gap-1.5 text-xs shrink-0">
+        <div className="px-3 sm:px-5 py-2.5 bg-[#F6F8FC] border-b border-[#E3EAF2] flex flex-nowrap sm:flex-wrap items-center gap-1.5 text-xs shrink-0 overflow-x-auto no-scrollbar">
           {[
             { id: 'editor', label: 'Metadata & Replace', icon: Camera },
             { id: 'source', label: 'Find Source & Alternatives', icon: Search },
@@ -221,13 +221,13 @@ export default function ImageReplaceVerifyModal({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   active
                     ? 'bg-[#12345A] text-white shadow-xs'
                     : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="w-3.5 h-3.5 shrink-0" />
                 <span>{tab.label}</span>
               </button>
             );
@@ -235,7 +235,7 @@ export default function ImageReplaceVerifyModal({
         </div>
 
         {/* Scrollable Content */}
-        <div className="p-5 overflow-y-auto flex-1 space-y-5 text-xs">
+        <div className="p-4 sm:p-5 overflow-y-auto flex-1 space-y-5 text-xs">
           {error && (
             <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -555,8 +555,8 @@ export default function ImageReplaceVerifyModal({
                 </div>
 
                 {reverseTargetUrl ? (
-                  <div className="flex flex-wrap items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
-                    <span className="text-[11px] font-mono text-slate-600 truncate flex-1 min-w-[180px]">
+                  <div className="flex flex-wrap items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-200 min-w-0">
+                    <span className="text-[11px] font-mono text-slate-600 truncate flex-1 min-w-0">
                       {reverseTargetUrl}
                     </span>
                     <button
@@ -787,17 +787,17 @@ export default function ImageReplaceVerifyModal({
         </div>
 
         {/* Sticky Footer Actions */}
-        <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+        <div className="px-4 sm:px-5 py-3 sm:py-3.5 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs shrink-0">
           <div className="text-[11px] text-slate-500">
             {verificationBlockers.length > 0
               ? `${verificationBlockers.length} verification item${verificationBlockers.length === 1 ? '' : 's'} incomplete`
               : 'Ready for verified status'}
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold hover:bg-slate-100 cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold hover:bg-slate-100 cursor-pointer text-center"
             >
               Cancel
             </button>
@@ -805,16 +805,16 @@ export default function ImageReplaceVerifyModal({
               type="button"
               disabled={saving}
               onClick={() => handleSave(false)}
-              className="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold disabled:opacity-50 cursor-pointer"
+              className="px-3 sm:px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold disabled:opacity-50 cursor-pointer text-center truncate"
             >
-              {saving ? 'Saving…' : 'Save Without Verifying'}
+              {saving ? 'Saving…' : 'Save Draft'}
             </button>
             <button
               type="button"
               disabled={saving || verificationBlockers.length > 0}
               onClick={() => handleSave(true)}
               title={verificationBlockers[0] || 'Confirm all metadata & verification checks to verify'}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+              className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
             >
               {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
               <span>Save &amp; Verify Image</span>

@@ -25,8 +25,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Image as ImageIcon,
-  FileWarning
+  FileWarning,
+  X
 } from 'lucide-react';
+import ConfirmModal from '../ConfirmModal.jsx';
 import { CURRENT_AFFAIR_TOPICS, topicMatches } from '../../constants/currentAffairs.js';
 import {
   IMAGE_AUDIT_STATUSES,
@@ -123,11 +125,40 @@ export default function ImageCopyrightAuditTab({
   const [modalConfig, setModalConfig] = useState(null); // { article, tab }
   const [viewImageArticle, setViewImageArticle] = useState(null);
   const [viewLicenceArticle, setViewLicenceArticle] = useState(null);
+  const [confirmRemoveItem, setConfirmRemoveItem] = useState(null);
 
   // Complaints filter & notes
   const [complaintStatusFilter, setComplaintStatusFilter] = useState('ALL');
   const [complaintNotes, setComplaintNotes] = useState({});
   const [complaintBusyId, setComplaintBusyId] = useState('');
+
+  const handleQuickStatusChange = async (art, nextStatus) => {
+    const rec = auditMap.get(art.id) || {};
+    const res = await markArticleImageStatus(
+      art,
+      nextStatus,
+      rec,
+      `Marked as ${nextStatus} from editorial copyright audit`
+    );
+    onArticlesUpdated?.(articles.map((x) => (x.id === art.id ? res.article : x)));
+    setAuditMap((m) => new Map(m).set(art.id, res.auditRecord));
+    onToast?.(`Article image marked as ${nextStatus}.`);
+  };
+
+  const handleConfirmRemoveImage = async () => {
+    if (!confirmRemoveItem) return;
+    const art = confirmRemoveItem;
+    const rec = auditMap.get(art.id) || {};
+    const res = await removeArticleImageWithAudit(
+      art,
+      rec,
+      'Removed public image via audit table'
+    );
+    onArticlesUpdated?.(articles.map((x) => (x.id === art.id ? res.article : x)));
+    setAuditMap((m) => new Map(m).set(art.id, res.auditRecord));
+    setConfirmRemoveItem(null);
+    onToast?.('Image removed safely (article text preserved).');
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -362,7 +393,7 @@ export default function ImageCopyrightAuditTab({
   return (
     <div className="space-y-6">
       {/* 1. REAL-TIME AUDIT METRICS DASHBOARD */}
-      <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#E3EAF2] space-y-4">
+      <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-[#E3EAF2] space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
@@ -515,7 +546,7 @@ export default function ImageCopyrightAuditTab({
       </div>
 
       {/* 2. AUDIT SUB-VIEW SWITCHER */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2">
         {[
           { id: 'table', label: `Image Audit Table (${filteredArticles.length})`, icon: Layers },
           { id: 'duplicates', label: `Duplicate Images (${duplicateGroups.length})`, icon: Copy },
@@ -529,14 +560,14 @@ export default function ImageCopyrightAuditTab({
               key={tab.id}
               type="button"
               onClick={() => setSubView(tab.id)}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+              className={`inline-flex items-center justify-center sm:justify-start gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer min-w-0 ${
                 active
                   ? 'bg-[#12345A] text-white border-[#12345A] shadow-xs'
                   : 'bg-white text-slate-600 border-[#E3EAF2] hover:bg-slate-50'
               }`}
             >
-              <Icon className="w-3.5 h-3.5" />
-              <span>{tab.label}</span>
+              <Icon className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{tab.label}</span>
             </button>
           );
         })}
@@ -544,7 +575,7 @@ export default function ImageCopyrightAuditTab({
 
       {/* 3A. IMAGE AUDIT TABLE VIEW */}
       {subView === 'table' && (
-        <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#E3EAF2] space-y-4">
+        <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-[#E3EAF2] space-y-4">
           {/* Search & Filter Controls */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
             <div className="relative sm:col-span-2">
@@ -561,7 +592,7 @@ export default function ImageCopyrightAuditTab({
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-slate-200 bg-[#F6F8FC]"
+              className="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-[#F6F8FC]"
             >
               <option value="ALL">All Audit Statuses</option>
               {IMAGE_AUDIT_STATUSES.map((s) => (
@@ -572,7 +603,7 @@ export default function ImageCopyrightAuditTab({
             <select
               value={licenceFilter}
               onChange={(e) => setLicenceFilter(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-slate-200 bg-[#F6F8FC]"
+              className="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-[#F6F8FC]"
             >
               <option value="ALL">All Licences</option>
               {IMAGE_LICENSES.map((l) => (
@@ -583,7 +614,7 @@ export default function ImageCopyrightAuditTab({
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-slate-200 bg-[#F6F8FC]"
+              className="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-[#F6F8FC]"
             >
               <option value="All">All Categories</option>
               {CURRENT_AFFAIR_TOPICS.map((t) => (
@@ -594,7 +625,7 @@ export default function ImageCopyrightAuditTab({
             <select
               value={imageSourceFilter}
               onChange={(e) => setImageSourceFilter(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-slate-200 bg-[#F6F8FC]"
+              className="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-[#F6F8FC]"
             >
               <option value="ALL">All Image Sources</option>
               <option value="MISSING">Missing Image Source</option>
@@ -603,28 +634,27 @@ export default function ImageCopyrightAuditTab({
               ))}
             </select>
 
-            <div className="flex items-center gap-1.5">
+            <div className="grid grid-cols-2 gap-1.5 min-w-0">
               <input
                 type="date"
                 value={dateFrom}
                 onChange={(e) => setDateFrom(e.target.value)}
                 aria-label="Date From"
-                className="w-full px-2 py-2 rounded-xl border border-slate-200 bg-[#F6F8FC]"
+                className="w-full min-w-0 px-2 py-2 rounded-xl border border-slate-200 bg-[#F6F8FC]"
               />
-              <span className="text-slate-400">–</span>
               <input
                 type="date"
                 value={dateTo}
                 onChange={(e) => setDateTo(e.target.value)}
                 aria-label="Date To"
-                className="w-full px-2 py-2 rounded-xl border border-slate-200 bg-[#F6F8FC]"
+                className="w-full min-w-0 px-2 py-2 rounded-xl border border-slate-200 bg-[#F6F8FC]"
               />
             </div>
 
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-slate-200 bg-[#F6F8FC]"
+              className="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-[#F6F8FC]"
             >
               <option value="date-desc">Sort: Article Date (Newest)</option>
               <option value="date-asc">Sort: Article Date (Oldest)</option>
@@ -635,18 +665,18 @@ export default function ImageCopyrightAuditTab({
           </div>
 
           {/* Bulk Operations Toolbar (dry-run guarded, never bulk-approves unverified photos) */}
-          <div className="rounded-2xl bg-[#F8FAFC] border border-[#E3EAF2] p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="rounded-2xl bg-[#F8FAFC] border border-[#E3EAF2] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
             <div className="font-semibold text-slate-600">
               {selectedArticleList.length > 0
                 ? `${selectedArticleList.length} selected for bulk action`
                 : `Bulk Actions apply to ${filteredArticles.length} filtered articles (select checkboxes to narrow)`}
             </div>
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 w-full sm:w-auto">
               {[
                 { id: 'mark-needs-review', label: 'Mark Needs Review' },
                 { id: 'mark-unverified', label: 'Mark Unverified' },
-                { id: 'apply-fallback', label: 'Apply Topic Fallbacks' },
-                { id: 'remove-public-images', label: 'Hide Public Images' },
+                { id: 'apply-fallback', label: 'Topic Fallbacks' },
+                { id: 'remove-public-images', label: 'Hide Images' },
                 { id: 'recheck-broken-urls', label: 'Recheck URLs' },
                 { id: 'export-metadata', label: 'Export JSON' }
               ].map((b) => (
@@ -654,7 +684,7 @@ export default function ImageCopyrightAuditTab({
                   key={b.id}
                   type="button"
                   onClick={() => handleTriggerBulkPreview(b.id)}
-                  className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-[#2468B4] text-[#12345A] font-bold text-[11px] cursor-pointer"
+                  className="px-2.5 py-2 sm:py-1.5 rounded-lg bg-white border border-slate-200 hover:border-[#2468B4] text-[#12345A] font-bold text-[11px] cursor-pointer text-center"
                 >
                   {b.label}
                 </button>
@@ -932,30 +962,53 @@ export default function ImageCopyrightAuditTab({
                     <button
                       type="button"
                       onClick={() => setModalConfig({ article: art, tab: 'editor' })}
-                      className="px-2.5 py-1 rounded-lg bg-[#12345A] text-white font-bold text-[11px]"
+                      className="px-2.5 py-1.5 rounded-lg bg-[#12345A] text-white font-bold text-[11px]"
                     >
                       Replace / Edit
                     </button>
                     <button
                       type="button"
                       onClick={() => setModalConfig({ article: art, tab: 'source' })}
-                      className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold text-[11px]"
+                      className="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold text-[11px]"
                     >
                       Find Source
                     </button>
                     <button
                       type="button"
                       onClick={() => setModalConfig({ article: art, tab: 'verify' })}
-                      className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[11px]"
+                      className="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[11px]"
                     >
                       Verify
                     </button>
                     <button
                       type="button"
+                      onClick={() => handleQuickStatusChange(art, 'Needs Review')}
+                      className="px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-semibold text-[11px]"
+                    >
+                      Review
+                    </button>
+                    <Link
+                      to={`/current-affairs/${art.slug || art.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold text-[11px] inline-flex items-center gap-1"
+                    >
+                      <span>Article</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </Link>
+                    <button
+                      type="button"
                       onClick={() => setModalConfig({ article: art, tab: 'history' })}
-                      className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold text-[11px]"
+                      className="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold text-[11px]"
                     >
                       History
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmRemoveItem(art)}
+                      className="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-semibold text-[11px]"
+                    >
+                      Remove Image
                     </button>
                   </div>
                 </div>
@@ -994,7 +1047,7 @@ export default function ImageCopyrightAuditTab({
 
       {/* 3B. DUPLICATE IMAGES VIEW */}
       {subView === 'duplicates' && (
-        <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#E3EAF2] space-y-4 text-xs">
+        <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-[#E3EAF2] space-y-4 text-xs">
           <div>
             <h3 className="font-heading font-extrabold text-base text-[#182B45]">
               Duplicate Image Detection
@@ -1015,7 +1068,7 @@ export default function ImageCopyrightAuditTab({
                     <span className="font-bold text-amber-900">
                       {grp.matchType} — Shared across {grp.count} articles
                     </span>
-                    <span className="font-mono text-[10.5px] text-slate-600 truncate max-w-md">{grp.value}</span>
+                    <span className="font-mono text-[10.5px] text-slate-600 truncate max-w-full sm:max-w-md">{grp.value}</span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {grp.articles.map((art) => (
@@ -1043,7 +1096,7 @@ export default function ImageCopyrightAuditTab({
 
       {/* 3C. EXISTING DATA MIGRATION TOOL */}
       {subView === 'migration' && (
-        <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#E3EAF2] space-y-4 text-xs">
+        <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-[#E3EAF2] space-y-4 text-xs">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h3 className="font-heading font-extrabold text-base text-[#182B45]">
@@ -1143,7 +1196,7 @@ export default function ImageCopyrightAuditTab({
 
       {/* 3D. COPYRIGHT COMPLAINTS MANAGEMENT */}
       {subView === 'complaints' && (
-        <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#E3EAF2] space-y-4 text-xs">
+        <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-[#E3EAF2] space-y-4 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="font-heading font-extrabold text-base text-[#182B45]">
@@ -1154,7 +1207,7 @@ export default function ImageCopyrightAuditTab({
             <select
               value={complaintStatusFilter}
               onChange={(e) => setComplaintStatusFilter(e.target.value)}
-              className="px-3 py-1.5 rounded-xl border border-slate-200 bg-[#F6F8FC]"
+              className="w-full sm:w-auto px-3 py-2 sm:py-1.5 rounded-xl border border-slate-200 bg-[#F6F8FC]"
             >
               <option value="ALL">All Statuses</option>
               {COMPLAINT_STATUSES.map((s) => (
@@ -1284,8 +1337,8 @@ export default function ImageCopyrightAuditTab({
 
       {/* Bulk Dry-Run Confirmation Modal */}
       {bulkPreview && (
-        <div className="fixed inset-0 z-[135] bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 border border-slate-200 shadow-2xl text-xs">
+        <div className="fixed inset-0 z-[135] bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-4 sm:p-5 space-y-4 border border-slate-200 shadow-2xl text-xs max-h-[90dvh] overflow-y-auto">
             <h4 className="font-heading font-extrabold text-base text-[#182B45]">
               Confirm Bulk Image Action ({bulkPreview.action})
             </h4>
@@ -1325,20 +1378,20 @@ export default function ImageCopyrightAuditTab({
       {/* View Image Lightbox Modal */}
       {viewImageArticle && (
         <div
-          className="fixed inset-0 z-[135] bg-black/75 flex items-center justify-center p-4"
+          className="fixed inset-0 z-[135] bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4"
           onClick={(e) => {
             if (e.target === e.currentTarget) setViewImageArticle(null);
           }}
         >
-          <div className="bg-white rounded-2xl max-w-xl w-full p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <h4 className="font-bold text-sm text-[#182B45] truncate pr-4">
+          <div className="bg-white rounded-t-3xl sm:rounded-2xl max-w-xl w-full p-4 sm:p-5 space-y-3 max-h-[90dvh] overflow-y-auto">
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="font-bold text-sm text-[#182B45] truncate pr-2">
                 {getLocalized(viewImageArticle.headline)}
               </h4>
               <button
                 type="button"
                 onClick={() => setViewImageArticle(null)}
-                className="p-1 rounded-lg hover:bg-slate-100 cursor-pointer"
+                className="p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1358,18 +1411,18 @@ export default function ImageCopyrightAuditTab({
       {/* View Licence Quick Modal */}
       {viewLicenceArticle && (
         <div
-          className="fixed inset-0 z-[135] bg-black/60 flex items-center justify-center p-4"
+          className="fixed inset-0 z-[135] bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4"
           onClick={(e) => {
             if (e.target === e.currentTarget) setViewLicenceArticle(null);
           }}
         >
-          <div className="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 text-xs">
+          <div className="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-4 sm:p-5 space-y-3 text-xs max-h-[90dvh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <h4 className="font-heading font-extrabold text-sm text-[#182B45] flex items-center gap-1.5">
                 <Scale className="w-4 h-4 text-[#2468B4]" />
                 <span>Licence Details</span>
               </h4>
-              <button type="button" onClick={() => setViewLicenceArticle(null)} className="cursor-pointer">
+              <button type="button" onClick={() => setViewLicenceArticle(null)} className="p-1 cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -1394,6 +1447,16 @@ export default function ImageCopyrightAuditTab({
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={Boolean(confirmRemoveItem)}
+        title="Remove Article Image?"
+        message={`Remove the public image from "${confirmRemoveItem ? getLocalized(confirmRemoveItem.headline) : ''}"? Headline, summary, date, and source link remain intact.`}
+        confirmLabel="Remove Image"
+        confirmVariant="danger"
+        onConfirm={handleConfirmRemoveImage}
+        onCancel={() => setConfirmRemoveItem(null)}
+      />
 
       {/* Unified Replace / Verify / Reverse Search / History Modal */}
       <ImageReplaceVerifyModal

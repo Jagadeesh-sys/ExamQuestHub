@@ -86,7 +86,7 @@ export default function AdminHierarchyConfigurator({ onNotify }) {
 
   return (
     <div className="space-y-4">
-      <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#E3EAF2] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-[#E3EAF2] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#EAF3FF] text-[#12345A] text-[11px] font-bold mb-1.5">
             <Layers className="w-3.5 h-3.5 text-[#2468B4]" />
@@ -174,7 +174,7 @@ export default function AdminHierarchyConfigurator({ onNotify }) {
                           )}
                         </div>
 
-                        <div className="flex items-center gap-3 text-xs font-bold text-[#12345A]">
+                        <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#12345A]">
                           <span className="inline-flex items-center gap-1 bg-[#EAF3FF] px-2.5 py-1 rounded-lg">
                             <ShieldCheck className="w-3.5 h-3.5 text-[#2468B4]" />
                             {stage.totalQuestions} Qs

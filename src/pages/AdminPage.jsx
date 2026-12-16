@@ -378,6 +378,8 @@ export default function AdminPage() {
   const [caSearchQuery, setCaSearchQuery] = useState('');
   const [caPublishingAll, setCaPublishingAll] = useState(false);
   const [caSectionTab, setCaSectionTab] = useState('articles'); // 'articles' | 'audit'
+  const [caPage, setCaPage] = useState(1);
+  const [gkPage, setGkPage] = useState(1);
 
   // Modals state
   const [editingItem, setEditingItem] = useState(null);
@@ -1183,8 +1185,8 @@ export default function AdminPage() {
   // -----------------------------------------------------------------
   if (!currentUser || !isAdmin) {
     return (
-      <div className="max-w-[480px] mx-auto px-4 py-16">
-        <div className="bg-white rounded-3xl p-8 border border-[#E3EAF2] shadow-sm space-y-6">
+      <div className="max-w-[480px] mx-auto px-3 sm:px-4 py-8 sm:py-16 pb-24 sm:pb-16">
+        <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 border border-[#E3EAF2] shadow-sm space-y-5 sm:space-y-6">
           <div className="text-center space-y-2">
             <img
               src="/assets/aistudio/examquesthub-logo.png"
@@ -1312,39 +1314,39 @@ export default function AdminPage() {
   // 2. AUTHENTICATED ADMIN DASHBOARD
   // -----------------------------------------------------------------
   return (
-    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <div className="max-w-[1200px] mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-24 sm:pb-10 space-y-4 sm:space-y-6 overflow-x-hidden">
       
       {/* Top Banner & Header */}
-      <div className="bg-white rounded-3xl p-6 border border-[#E3EAF2] flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+      <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-[#E3EAF2] flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-3 min-w-0">
           <img
             src="/assets/aistudio/examquesthub-logo.png"
             alt="ExamQuestHub Logo"
-            className="w-12 h-12 object-contain rounded-full shadow-xs"
+            className="w-11 h-11 sm:w-12 sm:h-12 object-contain rounded-full shadow-xs shrink-0"
           />
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="font-heading font-extrabold text-xl sm:text-2xl text-[#182B45]">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="font-heading font-extrabold text-lg sm:text-2xl text-[#182B45]">
                 {t('adminDashboard')}
               </h1>
-              <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold uppercase tracking-wider">
+              <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold uppercase tracking-wider shrink-0">
                 Authorized
               </span>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5 break-all sm:break-normal">
               Signed in as <strong className="text-slate-700">{currentUser.email}</strong>
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full md:w-auto">
           <button
             type="button"
             disabled={loading}
             onClick={handleManualReload}
             aria-label="Reload data from server"
             title="Reload latest details from server"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#DCE6F3] bg-[#F6F8FC] hover:bg-[#EAF3FF] hover:border-[#2468B4]/40 text-[#12345A] text-xs font-bold transition-colors disabled:opacity-75 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl border border-[#DCE6F3] bg-[#F6F8FC] hover:bg-[#EAF3FF] hover:border-[#2468B4]/40 text-[#12345A] text-xs font-bold transition-colors disabled:opacity-75 cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 text-[#2468B4] ${loading ? 'animate-spin' : ''}`} />
             <span>{loading ? 'Reloading...' : 'Reload'}</span>
@@ -1354,7 +1356,7 @@ export default function AdminPage() {
           <button
             type="button"
             onClick={handleResetData}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-slate-600 hover:text-[#12345A] hover:bg-slate-100 text-xs font-semibold transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-xl text-slate-600 hover:text-[#12345A] hover:bg-slate-100 text-xs font-semibold transition-colors col-span-2 sm:col-span-1"
             title="Reset demonstration data to default"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -1365,7 +1367,7 @@ export default function AdminPage() {
           <button
             type="button"
             onClick={logoutAdmin}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 text-xs font-semibold transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 text-xs font-semibold transition-colors"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>{t('logout')}</span>
@@ -1409,12 +1411,12 @@ export default function AdminPage() {
       )}
 
       {/* Real Summary Metrics Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-        <div className="bg-white rounded-2xl p-5 border border-[#E3EAF2]">
-          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-4">
+        <div className="bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 border border-[#E3EAF2]">
+          <span className="text-[10.5px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
             {t('totalPublished')}
           </span>
-          <div className="text-2xl font-extrabold text-[#12345A] mt-1">
+          <div className="text-xl sm:text-2xl font-extrabold text-[#12345A] mt-1 tabular-nums">
             {totalPublished}
           </div>
           <span className="text-[10px] text-emerald-600 font-medium">
@@ -1422,11 +1424,11 @@ export default function AdminPage() {
           </span>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-[#E3EAF2]">
-          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
+        <div className="bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 border border-[#E3EAF2]">
+          <span className="text-[10.5px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
             {t('draftsCount')}
           </span>
-          <div className="text-2xl font-extrabold text-amber-900 mt-1">
+          <div className="text-xl sm:text-2xl font-extrabold text-amber-900 mt-1 tabular-nums">
             {totalDrafts}
           </div>
           <span className="text-[10px] text-amber-700 font-medium">
@@ -1434,11 +1436,11 @@ export default function AdminPage() {
           </span>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-[#E3EAF2]">
-          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
+        <div className="bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 border border-[#E3EAF2]">
+          <span className="text-[10.5px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
             {t('needsVerification')}
           </span>
-          <div className="text-2xl font-extrabold text-[#2468B4] mt-1">
+          <div className="text-xl sm:text-2xl font-extrabold text-[#2468B4] mt-1 tabular-nums">
             {needsVerification}
           </div>
           <span className="text-[10px] text-slate-400 font-medium">
@@ -1446,11 +1448,11 @@ export default function AdminPage() {
           </span>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-[#E3EAF2]">
-          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
+        <div className="bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 border border-[#E3EAF2]">
+          <span className="text-[10.5px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
             {t('closedCount')}
           </span>
-          <div className="text-2xl font-extrabold text-slate-600 mt-1">
+          <div className="text-xl sm:text-2xl font-extrabold text-slate-600 mt-1 tabular-nums">
             {totalClosed}
           </div>
           <span className="text-[10px] text-slate-400 font-medium">
@@ -1460,12 +1462,12 @@ export default function AdminPage() {
 
         <div
           onClick={() => setActiveTab('mockTests')}
-          className="bg-white rounded-2xl p-5 border border-[#E3EAF2] hover:border-[#2468B4] transition cursor-pointer group col-span-2 lg:col-span-1 shadow-2xs"
+          className="bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 border border-[#E3EAF2] hover:border-[#2468B4] transition cursor-pointer group col-span-2 lg:col-span-1 shadow-2xs"
         >
-          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block group-hover:text-[#2468B4] transition">
+          <span className="text-[10.5px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider block group-hover:text-[#2468B4] transition">
             Verified Mock Bank
           </span>
-          <div className="text-2xl font-extrabold text-[#12345A] mt-1 flex items-center gap-1.5">
+          <div className="text-xl sm:text-2xl font-extrabold text-[#12345A] mt-1 flex items-center gap-1.5 tabular-nums">
             <span>{mockQuestions.length > 0 ? adminMockStats.verifiedQuestions.toLocaleString() : '...'}</span>
             <Award className="w-4 h-4 text-[#F2BE4F]" />
           </div>
@@ -1528,15 +1530,15 @@ export default function AdminPage() {
         </div>
       )}
 
-      {/* Main Tab Bar */}
-      <div className="bg-white rounded-2xl p-1.5 border border-[#E3EAF2] flex items-center gap-1 overflow-x-auto text-xs font-semibold no-scrollbar">
+      {/* Main Tab Bar (2-column mobile grid for 1-tap visibility; horizontal strip on desktop) */}
+      <div className="bg-white rounded-2xl p-1.5 border border-[#E3EAF2] grid grid-cols-2 sm:flex sm:items-center gap-1.5 sm:gap-1 sm:overflow-x-auto text-xs font-semibold no-scrollbar">
         <button
           type="button"
           onClick={() => setActiveTab('overview')}
-          className={`px-4 py-2 rounded-xl transition-all whitespace-nowrap ${
+          className={`px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl transition-all whitespace-nowrap text-center cursor-pointer ${
             activeTab === 'overview'
               ? 'bg-[#12345A] text-white shadow-xs'
-              : 'text-slate-600 hover:bg-slate-100'
+              : 'text-slate-600 hover:bg-slate-100 bg-slate-50 sm:bg-transparent'
           }`}
         >
           Notifications ({updates.length})
@@ -1544,10 +1546,10 @@ export default function AdminPage() {
         <button
           type="button"
           onClick={() => setActiveTab('currentAffairs')}
-          className={`px-4 py-2 rounded-xl transition-all whitespace-nowrap ${
+          className={`px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl transition-all whitespace-nowrap text-center cursor-pointer ${
             activeTab === 'currentAffairs'
               ? 'bg-[#12345A] text-white shadow-xs'
-              : 'text-slate-600 hover:bg-slate-100'
+              : 'text-slate-600 hover:bg-slate-100 bg-slate-50 sm:bg-transparent'
           }`}
         >
           Current Affairs ({currentAffairs.length})
@@ -1555,10 +1557,10 @@ export default function AdminPage() {
         <button
           type="button"
           onClick={() => setActiveTab('questions')}
-          className={`px-4 py-2 rounded-xl transition-all whitespace-nowrap ${
+          className={`px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl transition-all whitespace-nowrap text-center cursor-pointer ${
             activeTab === 'questions'
               ? 'bg-[#12345A] text-white shadow-xs'
-              : 'text-slate-600 hover:bg-slate-100'
+              : 'text-slate-600 hover:bg-slate-100 bg-slate-50 sm:bg-transparent'
           }`}
         >
           GK Questions ({questions.length})
@@ -1566,56 +1568,56 @@ export default function AdminPage() {
         <button
           type="button"
           onClick={() => setActiveTab('mockTests')}
-          className={`px-4 py-2 rounded-xl transition-all whitespace-nowrap flex items-center gap-1.5 ${
+          className={`px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl transition-all whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer ${
             activeTab === 'mockTests'
               ? 'bg-[#12345A] text-white shadow-xs'
-              : 'text-slate-600 hover:bg-slate-100'
+              : 'text-slate-600 hover:bg-slate-100 bg-slate-50 sm:bg-transparent'
           }`}
         >
-          <Award className="w-3.5 h-3.5 text-[#F2BE4F]" />
-          <span>
+          <Award className="w-3.5 h-3.5 text-[#F2BE4F] shrink-0" />
+          <span className="truncate">
             Question Bank ({mockQuestions.length > 0 ? adminMockStats.totalQuestions.toLocaleString() : '...'})
           </span>
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('resources')}
-          className={`px-4 py-2 rounded-xl transition-all whitespace-nowrap ${
+          className={`px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl transition-all whitespace-nowrap text-center cursor-pointer ${
             activeTab === 'resources'
               ? 'bg-[#12345A] text-white shadow-xs'
-              : 'text-slate-600 hover:bg-slate-100'
+              : 'text-slate-600 hover:bg-slate-100 bg-slate-50 sm:bg-transparent'
           }`}
         >
-          Study Resources ({resources.length})
+          Resources ({resources.length})
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('syllabus')}
-          className={`px-4 py-2 rounded-xl transition-all whitespace-nowrap flex items-center gap-1.5 ${
+          className={`px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl transition-all whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer ${
             activeTab === 'syllabus'
               ? 'bg-[#12345A] text-white shadow-xs'
-              : 'text-slate-600 hover:bg-slate-100'
+              : 'text-slate-600 hover:bg-slate-100 bg-slate-50 sm:bg-transparent'
           }`}
         >
-          <BookOpen className="w-3.5 h-3.5 text-[#F2BE4F]" />
+          <BookOpen className="w-3.5 h-3.5 text-[#F2BE4F] shrink-0" />
           <span>Exam Syllabi</span>
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('diagnostics')}
-          className={`px-4 py-2 rounded-xl transition-all whitespace-nowrap flex items-center gap-1.5 ${
+          className={`col-span-2 sm:col-span-1 px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl transition-all whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer ${
             activeTab === 'diagnostics'
               ? 'bg-[#12345A] text-white shadow-xs'
-              : 'text-slate-600 hover:bg-slate-100'
+              : 'text-slate-600 hover:bg-slate-100 bg-slate-50 sm:bg-transparent'
           }`}
         >
-          <Activity className="w-3.5 h-3.5 text-[#F2BE4F]" />
+          <Activity className="w-3.5 h-3.5 text-[#F2BE4F] shrink-0" />
           <span>System Diagnostics</span>
         </button>
       </div>
 
       {activeTab === 'overview' && (
-        <div className="bg-white rounded-3xl p-4 sm:p-6 border border-[#E3EAF2] space-y-5">
+        <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-[#E3EAF2] space-y-4 sm:space-y-5">
           {/* Header & Primary Actions */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -1627,7 +1629,7 @@ export default function AdminPage() {
               </p>
             </div>
 
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => {
@@ -1636,10 +1638,10 @@ export default function AdminPage() {
                   setFormError('');
                   setIsFormOpen(true);
                 }}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#12345A] hover:bg-[#0B1F3A] text-white text-xs font-bold rounded-xl transition-colors shadow-xs active:scale-95 cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 bg-[#12345A] hover:bg-[#0B1F3A] text-white text-xs font-bold rounded-xl transition-colors shadow-xs active:scale-95 cursor-pointer"
               >
-                <Plus className="w-4 h-4" />
-                <span>{t('addNewUpdate')}</span>
+                <Plus className="w-4 h-4 shrink-0" />
+                <span className="truncate">{t('addNewUpdate')}</span>
               </button>
 
               <button
@@ -1649,9 +1651,9 @@ export default function AdminPage() {
                   setImportSummary(null);
                   setImportOpen(true);
                 }}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-white border border-[#12345A] text-[#12345A] hover:bg-[#EAF3FF] text-xs font-bold rounded-xl transition-colors shadow-xs active:scale-95 cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 bg-white border border-[#12345A] text-[#12345A] hover:bg-[#EAF3FF] text-xs font-bold rounded-xl transition-colors shadow-xs active:scale-95 cursor-pointer"
               >
-                <Clipboard className="w-4 h-4" />
+                <Clipboard className="w-4 h-4 shrink-0" />
                 <span>Bulk Import</span>
               </button>
 
@@ -1666,10 +1668,10 @@ export default function AdminPage() {
                       title: `ALL (${updates.length}) job notifications`
                     });
                   }}
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold rounded-xl transition-colors shadow-2xs active:scale-95 cursor-pointer"
+                  className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold rounded-xl transition-colors shadow-2xs active:scale-95 cursor-pointer"
                   title="Delete all job notifications from database"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-3.5 h-3.5 shrink-0" />
                   <span>Delete All</span>
                 </button>
               )}
@@ -2045,35 +2047,40 @@ export default function AdminPage() {
           return matchesStatus && matchesTopic && matchesSearch;
         });
 
+        const caPageSize = 25;
+        const caTotalPages = Math.max(1, Math.ceil(filteredCa.length / caPageSize));
+        const safeCaPage = Math.min(caPage, caTotalPages);
+        const pagedCa = filteredCa.slice((safeCaPage - 1) * caPageSize, safeCaPage * caPageSize);
+
         return (
         <div className="space-y-4">
           {/* Sub-Tab Bar inside Current Affairs: Articles List vs Image Copyright Audit */}
-          <div className="flex flex-wrap items-center gap-2 bg-white p-2 rounded-2xl border border-[#E3EAF2]">
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-1.5 sm:gap-2 bg-white p-1.5 sm:p-2 rounded-2xl border border-[#E3EAF2]">
             <button
               type="button"
               onClick={() => setCaSectionTab('articles')}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                 caSectionTab === 'articles'
                   ? 'bg-[#12345A] text-white shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100'
+                  : 'text-slate-600 hover:bg-slate-100 bg-slate-50 sm:bg-transparent'
               }`}
             >
-              <Globe2 className="w-3.5 h-3.5" />
-              <span>Articles Manager ({currentAffairs.length})</span>
+              <Globe2 className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">Articles ({currentAffairs.length})</span>
             </button>
             <button
               type="button"
               onClick={() => setCaSectionTab('audit')}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                 caSectionTab === 'audit'
                   ? 'bg-[#12345A] text-white shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100'
+                  : 'text-slate-600 hover:bg-slate-100 bg-slate-50 sm:bg-transparent'
               }`}
             >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Image Copyright Audit</span>
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">Image Audit</span>
               {unverifiedCaCount > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full bg-amber-400 text-[#0B1F3A] text-[10px] font-extrabold">
+                <span className="px-1.5 py-0.2 rounded-full bg-amber-400 text-[#0B1F3A] text-[10px] font-extrabold shrink-0">
                   {unverifiedCaCount}
                 </span>
               )}
@@ -2087,10 +2094,10 @@ export default function AdminPage() {
               onToast={triggerToast}
             />
           ) : (
-        <div className="bg-white rounded-3xl p-6 border border-[#E3EAF2] space-y-4">
+        <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-[#E3EAF2] space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-heading font-bold text-lg text-[#182B45]">
+              <h2 className="font-heading font-bold text-base sm:text-lg text-[#182B45]">
                 Manage Current Affairs Articles
               </h2>
               <p className="text-xs text-slate-500">
@@ -2098,13 +2105,13 @@ export default function AdminPage() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto shrink-0">
               {draftCaCount > 0 && (
                 <button
                   type="button"
                   disabled={caPublishingAll}
                   onClick={handlePublishAllDraftCa}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors shadow-xs cursor-pointer disabled:opacity-60"
+                  className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors shadow-xs cursor-pointer disabled:opacity-60"
                 >
                   {caPublishingAll ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                   <span>{caPublishingAll ? 'Publishing...' : `Publish All Drafts (${draftCaCount})`}</span>
@@ -2117,9 +2124,9 @@ export default function AdminPage() {
                   setCaImportSummary(null);
                   setCaImportOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-white border border-[#12345A]/20 text-[#12345A] hover:bg-[#EAF3FF] text-xs font-bold rounded-xl transition-colors shadow-xs cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2.5 bg-white border border-[#12345A]/20 text-[#12345A] hover:bg-[#EAF3FF] text-xs font-bold rounded-xl transition-colors shadow-xs cursor-pointer"
               >
-                <Clipboard className="w-4 h-4" />
+                <Clipboard className="w-4 h-4 shrink-0" />
                 <span>Bulk Import</span>
               </button>
 
@@ -2154,18 +2161,18 @@ export default function AdminPage() {
                   setEditType('ca');
                   setIsFormOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#12345A] hover:bg-[#0B1F3A] text-white text-xs font-bold rounded-xl transition-colors shadow-xs cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 bg-[#12345A] hover:bg-[#0B1F3A] text-white text-xs font-bold rounded-xl transition-colors shadow-xs cursor-pointer"
               >
-                <Plus className="w-4 h-4" />
-                <span>{t('addNewCA')}</span>
+                <Plus className="w-4 h-4 shrink-0" />
+                <span className="truncate">{t('addNewCA')}</span>
               </button>
             </div>
           </div>
 
           {/* Current Affairs Status, Topic Filter & Search Bar */}
-          <div className="bg-[#F8FAFC] border border-[#E3EAF2] rounded-2xl p-3 flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-xl p-1">
+          <div className="bg-[#F8FAFC] border border-[#E3EAF2] rounded-2xl p-2.5 sm:p-3 flex flex-col lg:flex-row gap-2.5 sm:gap-3 items-stretch lg:items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 min-w-0">
+              <div className="grid grid-cols-3 sm:flex items-center gap-1 bg-white border border-slate-200 rounded-xl p-1">
                 {[
                   { key: 'ALL', label: `All (${currentAffairs.length})` },
                   { key: 'Published', label: `Published (${publishedCaCount})` },
@@ -2174,8 +2181,11 @@ export default function AdminPage() {
                   <button
                     key={opt.key}
                     type="button"
-                    onClick={() => setCaStatusFilter(opt.key)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                    onClick={() => {
+                      setCaStatusFilter(opt.key);
+                      setCaPage(1);
+                    }}
+                    className={`px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer text-center truncate ${
                       caStatusFilter === opt.key
                         ? 'bg-[#12345A] text-white'
                         : 'text-slate-600 hover:bg-slate-100'
@@ -2188,8 +2198,11 @@ export default function AdminPage() {
 
               <select
                 value={caTopicFilter}
-                onChange={(e) => setCaTopicFilter(e.target.value)}
-                className="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 focus:outline-hidden focus:border-[#2468B4]"
+                onChange={(e) => {
+                  setCaTopicFilter(e.target.value);
+                  setCaPage(1);
+                }}
+                className="w-full sm:w-auto max-w-full min-w-0 px-3 py-2 sm:py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 focus:outline-hidden focus:border-[#2468B4]"
               >
                 <option value="All">All Topics ({currentAffairs.length})</option>
                 {CURRENT_AFFAIR_TOPICS.map((topicName) => (
@@ -2207,8 +2220,11 @@ export default function AdminPage() {
                   type="text"
                   placeholder="Search articles..."
                   value={caSearchQuery}
-                  onChange={(e) => setCaSearchQuery(e.target.value)}
-                  className="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs placeholder:text-slate-400 focus:outline-hidden focus:border-[#2468B4]"
+                  onChange={(e) => {
+                    setCaSearchQuery(e.target.value);
+                    setCaPage(1);
+                  }}
+                  className="w-full pl-8 pr-3 py-2 sm:py-1.5 bg-white border border-slate-300 rounded-xl text-xs placeholder:text-slate-400 focus:outline-hidden focus:border-[#2468B4]"
                 />
               </div>
               {(caTopicFilter !== 'All' || caStatusFilter !== 'ALL' || caSearchQuery) && (
@@ -2218,8 +2234,9 @@ export default function AdminPage() {
                     setCaTopicFilter('All');
                     setCaStatusFilter('ALL');
                     setCaSearchQuery('');
+                    setCaPage(1);
                   }}
-                  className="px-2.5 py-1.5 rounded-lg text-slate-500 hover:text-slate-800 text-[11px] font-semibold hover:bg-slate-200/60"
+                  className="px-2.5 py-2 sm:py-1.5 rounded-lg text-slate-500 hover:text-slate-800 text-[11px] font-semibold hover:bg-slate-200/60 shrink-0"
                 >
                   Clear
                 </button>
@@ -2228,7 +2245,7 @@ export default function AdminPage() {
           </div>
 
           <div className="divide-y divide-slate-100 text-xs">
-            {filteredCa.map((ca) => {
+            {pagedCa.map((ca) => {
               const caMedia = resolvePublicArticleImage(ca);
               const caFallback = getFallbackTopicIllustration(ca.topic);
               return (
@@ -2312,7 +2329,7 @@ export default function AdminPage() {
                 </div>
 
                 {/* Actions: Quick Publish, Image Paste, Edit, Delete */}
-                <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-0 border-slate-100 shrink-0">
                   <button
                     type="button"
                     onClick={() => handleTogglePublish(ca, 'ca')}
@@ -2402,6 +2419,35 @@ export default function AdminPage() {
               </div>
             )}
           </div>
+
+          {caTotalPages > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs">
+              <span className="text-slate-500 tabular-nums">
+                Showing {(safeCaPage - 1) * caPageSize + 1}–{Math.min(safeCaPage * caPageSize, filteredCa.length)} of {filteredCa.length}
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={safeCaPage <= 1}
+                  onClick={() => setCaPage((p) => Math.max(1, p - 1))}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold text-slate-700 disabled:opacity-40 cursor-pointer"
+                >
+                  Prev
+                </button>
+                <span className="px-2 font-bold text-[#12345A] tabular-nums">
+                  {safeCaPage}/{caTotalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={safeCaPage >= caTotalPages}
+                  onClick={() => setCaPage((p) => Math.min(caTotalPages, p + 1))}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold text-slate-700 disabled:opacity-40 cursor-pointer"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
         </div>
           )}
         </div>
@@ -2411,11 +2457,16 @@ export default function AdminPage() {
       {/* -------------------------------------------------------------
           TAB 3: GK QUESTIONS MANAGER
          ------------------------------------------------------------- */}
-      {activeTab === 'questions' && (
-        <div className="bg-white rounded-3xl p-6 border border-[#E3EAF2] space-y-4">
+      {activeTab === 'questions' && (() => {
+        const gkPageSize = 25;
+        const gkTotalPages = Math.max(1, Math.ceil(questions.length / gkPageSize));
+        const safeGkPage = Math.min(gkPage, gkTotalPages);
+        const pagedGk = questions.slice((safeGkPage - 1) * gkPageSize, safeGkPage * gkPageSize);
+        return (
+        <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-[#E3EAF2] space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-heading font-bold text-lg text-[#182B45]">
+              <h2 className="font-heading font-bold text-base sm:text-lg text-[#182B45]">
                 Manage GK Practice Questions
               </h2>
               <p className="text-xs text-slate-500">
@@ -2423,16 +2474,16 @@ export default function AdminPage() {
               </p>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto shrink-0">
               <button
                 type="button"
                 onClick={() => {
                   setGkImportSummary(null);
                   setGkImportOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-white border border-[#12345A]/20 text-[#12345A] hover:bg-[#EAF3FF] text-xs font-bold rounded-xl transition-colors shadow-xs cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2.5 bg-white border border-[#12345A]/20 text-[#12345A] hover:bg-[#EAF3FF] text-xs font-bold rounded-xl transition-colors shadow-xs cursor-pointer"
               >
-                <Clipboard className="w-4 h-4" />
+                <Clipboard className="w-4 h-4 shrink-0" />
                 <span>Bulk Import</span>
               </button>
 
@@ -2454,20 +2505,20 @@ export default function AdminPage() {
                   setEditType('gk');
                   setIsFormOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#12345A] hover:bg-[#0B1F3A] text-white text-xs font-bold rounded-xl transition-colors shadow-xs cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 bg-[#12345A] hover:bg-[#0B1F3A] text-white text-xs font-bold rounded-xl transition-colors shadow-xs cursor-pointer"
               >
-                <Plus className="w-4 h-4" />
-                <span>{t('addNewGK')}</span>
+                <Plus className="w-4 h-4 shrink-0" />
+                <span className="truncate">{t('addNewGK')}</span>
               </button>
             </div>
           </div>
 
           <div className="divide-y divide-slate-100 text-xs">
-            {questions.map((q, idx) => (
-              <div key={q.id} className="py-3 flex items-start justify-between gap-4">
-                <div className="space-y-1 max-w-xl">
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-[#12345A]">Q{idx + 1}.</span>
+            {pagedGk.map((q, idx) => (
+              <div key={q.id} className="py-3 flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 sm:gap-4">
+                <div className="space-y-1 flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-bold text-[#12345A] tabular-nums">Q{(safeGkPage - 1) * gkPageSize + idx + 1}.</span>
                     <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold">
                       {q.topic}
                     </span>
@@ -2477,7 +2528,7 @@ export default function AdminPage() {
                       </span>
                     )}
                   </div>
-                  <p className="font-medium text-[#182B45]">
+                  <p className="font-medium text-[#182B45] break-words">
                     {getLocalized(q.question)}
                   </p>
                   <p className="text-[11px] text-emerald-700 font-semibold">
@@ -2485,7 +2536,7 @@ export default function AdminPage() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-1.5 shrink-0 mt-1">
+                <div className="flex items-center justify-end gap-1.5 shrink-0 pt-1 sm:pt-0">
                   <button
                     type="button"
                     onClick={() => {
@@ -2493,7 +2544,7 @@ export default function AdminPage() {
                       setEditType('gk');
                       setIsFormOpen(true);
                     }}
-                    className="p-1.5 rounded-lg text-slate-600 hover:text-[#12345A] hover:bg-slate-100"
+                    className="p-2 sm:p-1.5 rounded-lg text-slate-600 hover:text-[#12345A] hover:bg-slate-100 border border-slate-200 sm:border-0"
                     title="Edit"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
@@ -2508,7 +2559,7 @@ export default function AdminPage() {
                         title: getLocalized(q.question)
                       });
                     }}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50"
+                    className="p-2 sm:p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 border border-slate-200 sm:border-0"
                     title="Delete"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -2517,8 +2568,38 @@ export default function AdminPage() {
               </div>
             ))}
           </div>
+
+          {gkTotalPages > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs">
+              <span className="text-slate-500 tabular-nums">
+                Showing {(safeGkPage - 1) * gkPageSize + 1}–{Math.min(safeGkPage * gkPageSize, questions.length)} of {questions.length}
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={safeGkPage <= 1}
+                  onClick={() => setGkPage((p) => Math.max(1, p - 1))}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold text-slate-700 disabled:opacity-40 cursor-pointer"
+                >
+                  Prev
+                </button>
+                <span className="px-2 font-bold text-[#12345A] tabular-nums">
+                  {safeGkPage}/{gkTotalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={safeGkPage >= gkTotalPages}
+                  onClick={() => setGkPage((p) => Math.min(gkTotalPages, p + 1))}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold text-slate-700 disabled:opacity-40 cursor-pointer"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
         </div>
-      )}
+        );
+      })()}
 
       {/* -------------------------------------------------------------
           TAB 4: SUBJECT-WISE MOCK TEST QUESTIONS
@@ -2538,10 +2619,10 @@ export default function AdminPage() {
           TAB 5: STUDY RESOURCES & PREVIOUS PAPERS MANAGER
          ------------------------------------------------------------- */}
       {activeTab === 'resources' && (
-        <div className="bg-white rounded-3xl p-6 border border-[#E3EAF2] space-y-4">
+        <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-[#E3EAF2] space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-heading font-bold text-lg text-[#182B45]">
+              <h2 className="font-heading font-bold text-base sm:text-lg text-[#182B45]">
                 Manage Study Resources & Previous Papers
               </h2>
               <p className="text-xs text-slate-500">
@@ -2565,7 +2646,7 @@ export default function AdminPage() {
                 setEditType('resource');
                 setIsFormOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#12345A] hover:bg-[#0B1F3A] text-white text-xs font-bold rounded-xl transition-colors shadow-xs"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#12345A] hover:bg-[#0B1F3A] text-white text-xs font-bold rounded-xl transition-colors shadow-xs"
             >
               <Plus className="w-4 h-4" />
               <span>{t('addNewResource')}</span>
@@ -2607,7 +2688,7 @@ export default function AdminPage() {
                 </div>
 
                 {/* Actions: Quick Document Upload, Edit, Delete */}
-                <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-0 border-slate-100 shrink-0">
                   <button
                     type="button"
                     onClick={() => {
@@ -2681,8 +2762,8 @@ export default function AdminPage() {
           MODAL: EDIT / CREATE MODAL
          ------------------------------------------------------------- */}
       {isFormOpen && editingItem && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs overflow-y-auto">
-          <div className="bg-white rounded-3xl border border-slate-200 max-w-2xl w-full p-6 sm:p-8 shadow-2xl my-8 space-y-5 animate-in fade-in duration-150 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs">
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl border border-slate-200 max-w-2xl w-full p-4 sm:p-7 shadow-2xl space-y-4 sm:space-y-5 animate-in fade-in duration-150 max-h-[92dvh] overflow-y-auto">
             
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="font-heading font-bold text-lg text-[#182B45]">
@@ -2848,8 +2929,8 @@ export default function AdminPage() {
                 </div>
 
                 {/* Job Type, Sector, Category & Exam Name */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div className="min-w-0">
                     <label className="block font-semibold text-slate-700 mb-1">Job Type *</label>
                     <select
                       value={editingItem.jobType || 'Government'}
@@ -3039,7 +3120,7 @@ export default function AdminPage() {
                     </div>
                     <div>
                       <label className="block font-semibold text-slate-700 mb-1">Experience &amp; Certifications</label>
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <select
                           value={editingItem.experienceLevel || 'Freshers'}
                           onChange={(e) => setEditingItem({ ...editingItem, experienceLevel: e.target.value })}
@@ -3474,17 +3555,17 @@ export default function AdminPage() {
                   label="Official Notification PDF (URL preferred)"
                 />
 
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t">
                   <button
                     type="button"
                     onClick={() => setPreviewJobModal(buildAdminUpdatePayload(editingItem))}
-                    className="px-4 py-2 rounded-xl border border-[#2468B4] text-[#12345A] hover:bg-[#EAF3FF] font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    className="w-full sm:w-auto px-4 py-2 rounded-xl border border-[#2468B4] text-[#12345A] hover:bg-[#EAF3FF] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     <span>Preview Before Publishing</span>
                   </button>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => setIsFormOpen(false)}
@@ -4147,8 +4228,8 @@ export default function AdminPage() {
 
       {/* Bulk Import Modal — Notifications */}
       {importOpen && (
-        <div className="fixed inset-0 z-[120] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[calc(100dvh-2rem)] overflow-y-auto">
+        <div className="fixed inset-0 z-[120] bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-2xl w-full p-4 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[92dvh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h3 className="font-heading font-extrabold text-base text-[#182B45] flex items-center gap-1.5">
@@ -4293,7 +4374,7 @@ export default function AdminPage() {
                       )}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-amber-700 font-medium text-[11px] truncate max-w-md">
+                    <span className="inline-flex items-center gap-1 text-amber-700 font-medium text-[11px] truncate max-w-full sm:max-w-md">
                       <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                       JSON syntax: {importParseStatus.message}
                     </span>
@@ -4424,8 +4505,8 @@ export default function AdminPage() {
 
       {/* Bulk Import Modal — Current Affairs (supports per-article images) */}
       {caImportOpen && (
-        <div className="fixed inset-0 z-[120] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[calc(100dvh-2rem)] overflow-y-auto">
+        <div className="fixed inset-0 z-[120] bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-2xl w-full p-4 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[92dvh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h3 className="font-heading font-extrabold text-base text-[#182B45] flex items-center gap-1.5">
@@ -4561,8 +4642,8 @@ export default function AdminPage() {
 
       {/* Bulk Import Modal — GK Practice Questions */}
       {gkImportOpen && (
-        <div className="fixed inset-0 z-[120] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[calc(100dvh-2rem)] overflow-y-auto">
+        <div className="fixed inset-0 z-[120] bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-2xl w-full p-4 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[92dvh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h3 className="font-heading font-extrabold text-base text-[#182B45] flex items-center gap-1.5">
@@ -4670,8 +4751,8 @@ export default function AdminPage() {
 
       {/* Quick Image Paste & Copyright Metadata Modal for Current Affairs */}
       {imageModalItem && (
-        <div className="fixed inset-0 z-[120] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[92dvh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-[120] bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-xl w-full p-4 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[92dvh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h3 className="font-heading font-extrabold text-base text-[#182B45] flex items-center gap-1.5">
@@ -4834,8 +4915,8 @@ export default function AdminPage() {
 
       {/* Quick Document Upload Modal for Study Materials & Previous Papers */}
       {documentModalItem && (
-        <div className="fixed inset-0 z-[120] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-[120] bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-4 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[92dvh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h3 className="font-heading font-extrabold text-base text-[#182B45] flex items-center gap-1.5">
@@ -4902,8 +4983,8 @@ export default function AdminPage() {
 
       {/* Job Preview Before Publishing Modal */}
       {previewJobModal && (
-        <div className="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-[130] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs">
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-xl w-full p-4 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[92dvh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
                 <Eye className="w-4 h-4 text-[#2468B4]" />
