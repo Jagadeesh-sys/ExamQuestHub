@@ -286,8 +286,9 @@ export default function HomePage() {
       id: 'ai-tutor',
       label: 'AI Tutor',
       icon: Sparkles,
+      imageUrl: '/assets/aistudio/be5adc4b28823e5b74b7a7f5c219df21d8ed0d00b920db3391c4ae186c71fbea_f6553622.png',
       to: '/ai-tutor',
-      bgClass: 'bg-[#F0FDFA] border-[#CCFBF1]',
+      bgClass: 'bg-white border-[#DCE6F5]',
       iconClass: 'text-[#0D9488]'
     },
     {
@@ -550,9 +551,17 @@ export default function HomePage() {
                 >
                   {/* Rounded Squircle Tile */}
                   <div
-                    className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl ${tile.bgClass} border flex items-center justify-center shadow-xs group-hover:shadow-md group-hover:-translate-y-0.5 transition-all`}
+                    className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl ${tile.bgClass} border flex items-center justify-center shadow-xs group-hover:shadow-md group-hover:-translate-y-0.5 transition-all overflow-hidden p-1.5`}
                   >
-                    <Icon className={`w-6 h-6 sm:w-7 sm:h-7 ${tile.iconClass} stroke-[1.8]`} />
+                    {tile.imageUrl ? (
+                      <img
+                        src={tile.imageUrl}
+                        alt={tile.label}
+                        className="w-full h-full object-contain"
+                      />
+                    ) : (
+                      <Icon className={`w-6 h-6 sm:w-7 sm:h-7 ${tile.iconClass} stroke-[1.8]`} />
+                    )}
                   </div>
                   {/* Label */}
                   <span className="text-[11px] sm:text-xs font-bold text-slate-700 group-hover:text-[#12345A] mt-1.5 leading-tight tracking-tight line-clamp-1">

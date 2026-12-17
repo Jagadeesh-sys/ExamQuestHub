@@ -270,6 +270,28 @@ service cloud.firestore {
         && (!('alertsEnabled' in data) || data.alertsEnabled is bool);
     }
 
+    function isValidAIMockTestPayload(data) {
+      return data.keys().size() <= 35
+        && data.keys().hasAll(['id', 'title', 'examId', 'questions'])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 128
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.examId is string && data.examId.size() >= 1 && data.examId.size() <= 80
+        && data.questions is list && data.questions.size() <= 150
+        && (!('published' in data) || data.published is bool)
+        && (!('reviewStatus' in data) || data.reviewStatus in ['Private', 'Pending Review', 'Approved', 'Rejected']);
+    }
+
+    function isValidUserMockAttempt(data) {
+      return data.keys().size() <= 20
+        && data.keys().hasAll(['id', 'userId', 'mockId', 'completedAt'])
+        && data.userId == request.auth.uid
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 128
+        && data.mockId is string && data.mockId.size() >= 1 && data.mockId.size() <= 128
+        && data.completedAt is string && data.completedAt.size() <= 40
+        && (!('topics' in data) || (data.topics is list && data.topics.size() <= 60))
+        && (!('weakTopics' in data) || (data.weakTopics is list && data.weakTopics.size() <= 20));
+    }
+
     match /updates/{id} {
       allow read: if true;
       allow create, update: if isAdmin() && isValidId(id) && isValidUpdatePayload(request.resource.data);
@@ -416,6 +438,59 @@ service cloud.firestore {
         && request.auth.uid == userId
         && isValidUserJobProfile(request.resource.data, userId);
       allow delete: if signedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+    }
+
+    match /aiGeneratedMockTests/{testId} {
+      allow get: if resource == null
+        || resource.data.published == true
+        || isAdmin()
+        || (signedIn() && resource.data.createdBy == request.auth.uid);
+      allow list: if isAdmin()
+        || resource.data.published == true
+        || (signedIn() && resource.data.createdBy == request.auth.uid);
+      allow create: if isValidId(testId)
+        && isValidAIMockTestPayload(request.resource.data)
+        && (
+          isAdmin()
+          || (
+            signedIn()
+            && request.resource.data.createdBy == request.auth.uid
+            && request.resource.data.published == false
+            && request.resource.data.reviewStatus in ['Private', 'Pending Review']
+          )
+        );
+      allow update: if isValidId(testId)
+        && isValidAIMockTestPayload(request.resource.data)
+        && (
+          isAdmin()
+          || (
+            signedIn()
+            && resource.data.createdBy == request.auth.uid
+            && request.resource.data.createdBy == resource.data.createdBy
+            && request.resource.data.published == false
+            && request.resource.data.reviewStatus in ['Private', 'Pending Review']
+          )
+        );
+      allow delete: if isValidId(testId)
+        && (isAdmin() || (signedIn() && resource.data.createdBy == request.auth.uid));
+    }
+
+    match /aiReviewQuestions/{questionId} {
+      allow read: if isAdmin();
+      allow create, update, delete: if isAdmin() && isValidId(questionId);
+    }
+
+    match /userMockAttempts/{attemptId} {
+      allow get: if signedIn() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if signedIn()
+        && isValidId(attemptId)
+        && isValidUserMockAttempt(request.resource.data);
+      allow update: if signedIn()
+        && isValidId(attemptId)
+        && resource.data.userId == request.auth.uid
+        && isValidUserMockAttempt(request.resource.data);
+      allow delete: if signedIn() && isValidId(attemptId) && (resource.data.userId == request.auth.uid || isAdmin());
     }
 
     // Default-deny rule for any unspecified collection paths

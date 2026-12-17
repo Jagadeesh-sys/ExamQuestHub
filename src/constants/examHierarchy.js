@@ -9,7 +9,14 @@
  * - Node.js batch audit, normalization, and verification scripts
  */
 
+import { EXTENDED_EXAM_CATALOG } from './examCatalogExtended.js';
+
 export const EXAM_HIERARCHY_STORAGE_KEY = 'eqh_exam_hierarchy_config_v1';
+
+export const EXAM_VERIFICATION_STATUS = {
+  VERIFIED: 'verified',
+  UNVERIFIED: 'unverified'
+};
 
 export const CANONICAL_SUBJECTS = [
   {
@@ -509,18 +516,25 @@ export const SUBJECT_TOPIC_TREE = {
  * Complete hierarchical exam & stage definitions with official exam patterns,
  * per-section quotas, duration, positive marks, and negative marking rules.
  */
-export const EXAM_HIERARCHY = [
+export const CORE_EXAM_HIERARCHY = [
   {
     examId: 'ssc-cgl',
     name: 'SSC CGL (Combined Graduate Level)',
     shortName: 'SSC CGL',
     agency: 'SSC',
+    category: 'SSC',
     syllabusVersion: '2025-26 Official Cycle',
+    officialNotificationUrl: 'https://ssc.gov.in/',
+    lastVerifiedDate: '2026-01-15',
+    verificationStatus: 'verified',
     stages: [
       {
         stageId: 'ssc-cgl-tier1',
         name: 'Tier 1 (Preliminary CBE)',
         shortName: 'Tier 1',
+        examLevel: 'Graduate',
+        supportedQuestionTypes: ['MCQ', 'COMPREHENSION'],
+        languages: ['en', 'hi'],
         qualifyingOnly: true,
         totalQuestions: 100,
         totalMarks: 200,
@@ -563,12 +577,19 @@ export const EXAM_HIERARCHY = [
     name: 'SSC CHSL (10+2 Combined Higher Secondary)',
     shortName: 'SSC CHSL',
     agency: 'SSC',
+    category: 'SSC',
     syllabusVersion: '2025-26 Official Cycle',
+    officialNotificationUrl: 'https://ssc.gov.in/',
+    lastVerifiedDate: '2026-01-15',
+    verificationStatus: 'verified',
     stages: [
       {
         stageId: 'ssc-chsl-tier1',
         name: 'Tier 1 (10+2 Screening CBE)',
         shortName: 'Tier 1',
+        examLevel: '12th Pass',
+        supportedQuestionTypes: ['MCQ', 'COMPREHENSION'],
+        languages: ['en', 'hi'],
         qualifyingOnly: true,
         totalQuestions: 100,
         totalMarks: 200,
@@ -609,12 +630,19 @@ export const EXAM_HIERARCHY = [
     name: 'SSC MTS & Havaldar',
     shortName: 'SSC MTS',
     agency: 'SSC',
+    category: 'SSC',
     syllabusVersion: '2025-26 Revised Session I+II Pattern',
+    officialNotificationUrl: 'https://ssc.gov.in/',
+    lastVerifiedDate: '2026-01-15',
+    verificationStatus: 'verified',
     stages: [
       {
         stageId: 'ssc-mts-cbe',
         name: 'Session I & Session II CBE',
         shortName: 'CBE (Session I+II)',
+        examLevel: '10th Pass',
+        supportedQuestionTypes: ['MCQ', 'COMPREHENSION'],
+        languages: ['en', 'te', 'hi'],
         qualifyingOnly: false,
         totalQuestions: 90,
         totalMarks: 270,
@@ -637,13 +665,19 @@ export const EXAM_HIERARCHY = [
     name: 'RRB NTPC (CEN 06/2024 – 07/2025)',
     shortName: 'RRB NTPC',
     agency: 'RRB',
+    category: 'Railway',
     syllabusVersion: 'CEN 06/2025 & CEN 07/2025',
+    officialNotificationUrl: 'https://www.rrbapply.gov.in/',
+    lastVerifiedDate: '2026-01-15',
+    verificationStatus: 'verified',
     stages: [
       {
         stageId: 'rrb-ntpc-ug-cbt1',
         name: 'Undergraduate Level (12th) — CBT 1',
         shortName: 'UG CBT-1',
         examLevel: 'Under Graduate',
+        supportedQuestionTypes: ['MCQ'],
+        languages: ['en', 'te', 'hi'],
         qualifyingOnly: true,
         totalQuestions: 100,
         totalMarks: 100,
@@ -718,13 +752,19 @@ export const EXAM_HIERARCHY = [
     name: 'RRB Group D (Level-1 Posts)',
     shortName: 'RRB Group D',
     agency: 'RRB',
+    category: 'Railway',
     syllabusVersion: 'CEN 08/2024 & CEN 09/2025',
+    officialNotificationUrl: 'https://www.rrbapply.gov.in/',
+    lastVerifiedDate: '2026-01-15',
+    verificationStatus: 'verified',
     stages: [
       {
         stageId: 'rrb-group-d-cbt',
         name: 'Single Stage CBT (Level-1)',
         shortName: 'Level-1 CBT',
         examLevel: 'Level-1',
+        supportedQuestionTypes: ['MCQ'],
+        languages: ['en', 'te', 'hi'],
         qualifyingOnly: false,
         totalQuestions: 100,
         totalMarks: 100,
@@ -746,12 +786,19 @@ export const EXAM_HIERARCHY = [
     name: 'APPSC Group 2 Services',
     shortName: 'APPSC Group 2',
     agency: 'APPSC',
+    category: 'State Govt',
     syllabusVersion: 'Revised Screening + Mains Pattern (2024–2025)',
+    officialNotificationUrl: 'https://psc.ap.gov.in/',
+    lastVerifiedDate: '2026-01-15',
+    verificationStatus: 'verified',
     stages: [
       {
         stageId: 'appsc-group2-prelims',
         name: 'Screening Test (Prelims)',
         shortName: 'Prelims',
+        examLevel: 'Graduate',
+        supportedQuestionTypes: ['MCQ'],
+        languages: ['en', 'te'],
         qualifyingOnly: true,
         totalQuestions: 150,
         totalMarks: 150,
@@ -803,53 +850,100 @@ export const EXAM_HIERARCHY = [
   }
 ];
 
+export const EXAM_HIERARCHY = [...CORE_EXAM_HIERARCHY, ...EXTENDED_EXAM_CATALOG].map((exam) => ({
+  category: exam.category || exam.agency || 'General',
+  verificationStatus: exam.verificationStatus || 'verified',
+  ...exam,
+  stages: (exam.stages || []).map((stage) => ({
+    examLevel: stage.examLevel || 'Graduate',
+    supportedQuestionTypes: stage.supportedQuestionTypes || ['MCQ'],
+    languages: stage.languages || ['en', 'te'],
+    verificationStatus: stage.verificationStatus || exam.verificationStatus || 'verified',
+    ...stage
+  }))
+}));
+
+export function mergeHierarchyWithCustom(baseList, customOverrides = []) {
+  if (!Array.isArray(customOverrides) || customOverrides.length === 0) return baseList;
+  const overrideMap = new Map(customOverrides.map((e) => [e.examId, e]));
+  return baseList
+    .map((base) => overrideMap.get(base.examId) || base)
+    .concat(customOverrides.filter((o) => !baseList.some((b) => b.examId === o.examId)));
+}
+
 /**
  * Resolve any stageId (or mock test ID prefix) to its official exam & stage config.
  */
-export function getExamStageConfig(stageOrMockId) {
+export function getExamStageConfig(stageOrMockId, customList = null) {
   const id = String(stageOrMockId || '').toLowerCase();
   if (!id) return null;
+  const catalog = Array.isArray(customList) && customList.length > 0
+    ? customList
+    : getConfigurableExamHierarchy();
 
-  for (const exam of EXAM_HIERARCHY) {
-    for (const stage of exam.stages) {
-      if (stage.stageId === id) {
+  for (const exam of catalog) {
+    for (const stage of exam.stages || []) {
+      if (String(stage.stageId || '').toLowerCase() === id) {
         return { exam, stage };
       }
     }
   }
 
-  if (id.startsWith('ssc-cgl-tier2')) return getExamStageConfig('ssc-cgl-tier2');
-  if (id.startsWith('ssc-cgl')) return getExamStageConfig('ssc-cgl-tier1');
-  if (id.startsWith('ssc-chsl-tier2')) return getExamStageConfig('ssc-chsl-tier2');
-  if (id.startsWith('ssc-chsl')) return getExamStageConfig('ssc-chsl-tier1');
-  if (id.startsWith('ssc-mts')) return getExamStageConfig('ssc-mts-cbe');
+  // Exact examId fallback -> first stage
+  for (const exam of catalog) {
+    if (String(exam.examId || '').toLowerCase() === id && exam.stages?.[0]) {
+      return { exam, stage: exam.stages[0] };
+    }
+  }
+
+  const findExact = (targetStageId) => {
+    for (const exam of catalog) {
+      for (const stage of exam.stages || []) {
+        if (String(stage.stageId || '').toLowerCase() === targetStageId) {
+          return { exam, stage };
+        }
+      }
+    }
+    return null;
+  };
+
+  if (id.startsWith('ssc-cgl-tier2')) return findExact('ssc-cgl-tier2');
+  if (id.startsWith('ssc-cgl')) return findExact('ssc-cgl-tier1');
+  if (id.startsWith('ssc-chsl-tier2')) return findExact('ssc-chsl-tier2');
+  if (id.startsWith('ssc-chsl')) return findExact('ssc-chsl-tier1');
+  if (id.startsWith('ssc-mts')) return findExact('ssc-mts-cbe');
   if (id.includes('rrb-ntpc') && id.includes('grad')) {
     return id.includes('cbt2') || id.includes('cbt-2')
-      ? getExamStageConfig('rrb-ntpc-grad-cbt2')
-      : getExamStageConfig('rrb-ntpc-grad-cbt1');
+      ? findExact('rrb-ntpc-grad-cbt2')
+      : findExact('rrb-ntpc-grad-cbt1');
   }
   if (id.includes('rrb-ntpc')) {
     return id.includes('cbt2') || id.includes('cbt-2')
-      ? getExamStageConfig('rrb-ntpc-ug-cbt2')
-      : getExamStageConfig('rrb-ntpc-ug-cbt1');
+      ? findExact('rrb-ntpc-ug-cbt2')
+      : findExact('rrb-ntpc-ug-cbt1');
   }
-  if (id.includes('group-d') || id.includes('level-1')) return getExamStageConfig('rrb-group-d-cbt');
-  if (id.includes('appsc') && (id.includes('prelims') || id.includes('2024'))) return getExamStageConfig('appsc-group2-prelims');
-  if (id.includes('appsc') && (id.includes('paper1') || id.includes('paper-1') || id.includes('-p1'))) return getExamStageConfig('appsc-group2-mains-p1');
-  if (id.includes('appsc')) return getExamStageConfig('appsc-group2-mains-p2');
+  if (id.includes('group-d') || id.includes('level-1')) return findExact('rrb-group-d-cbt');
+  if (id.includes('appsc') && (id.includes('prelims') || id.includes('2024'))) return findExact('appsc-group2-prelims');
+  if (id.includes('appsc') && (id.includes('paper1') || id.includes('paper-1') || id.includes('-p1'))) return findExact('appsc-group2-mains-p1');
+  if (id.includes('appsc')) return findExact('appsc-group2-mains-p2');
 
   return null;
 }
 
-export function getAllExamStagesFlat() {
+export function getAllExamStagesFlat(customList = null) {
   const rows = [];
-  for (const exam of getConfigurableExamHierarchy()) {
+  const catalog = Array.isArray(customList) && customList.length > 0
+    ? customList
+    : getConfigurableExamHierarchy();
+  for (const exam of catalog) {
     for (const stage of exam.stages || []) {
       rows.push({
         examId: exam.examId,
         examName: exam.name,
         examShortName: exam.shortName,
         agency: exam.agency,
+        category: exam.category || exam.agency,
+        verificationStatus: stage.verificationStatus || exam.verificationStatus || 'verified',
         syllabusVersion: exam.syllabusVersion,
         ...stage
       });

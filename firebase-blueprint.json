@@ -718,6 +718,79 @@
         "updatedAt": { "type": "string", "maxLength": 40 }
       },
       "required": ["userId"]
+    },
+    "AIGeneratedMockTest": {
+      "title": "AIGeneratedMockTest",
+      "description": "AI-generated competitive exam mock test package with section distribution, provenance breakdown, and moderation status",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "examId": { "type": "string", "maxLength": 80 },
+        "examName": { "type": "string", "maxLength": 120 },
+        "stageId": { "type": "string", "maxLength": 80 },
+        "stageName": { "type": "string", "maxLength": 120 },
+        "mockType": { "type": "string", "maxLength": 40 },
+        "difficulty": { "type": "string", "maxLength": 30 },
+        "language": { "type": "string", "maxLength": 20 },
+        "questionsCount": { "type": "number" },
+        "totalMarks": { "type": "number" },
+        "marksPerQuestion": { "type": "number" },
+        "negativeMarking": { "type": "number" },
+        "timeMinutes": { "type": "number" },
+        "sections": { "type": "array" },
+        "sourceBreakdown": { "type": "object" },
+        "difficultyBreakdown": { "type": "object" },
+        "reviewStatus": { "type": "string", "enum": ["Private", "Pending Review", "Approved", "Rejected"] },
+        "published": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 },
+        "questions": { "type": "array" }
+      },
+      "required": ["id", "title", "examId", "questionsCount", "questions"]
+    },
+    "AIReviewQuestion": {
+      "title": "AIReviewQuestion",
+      "description": "Admin moderation queue item for individual AI-generated exam questions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "mockTestId": { "type": "string", "maxLength": 128 },
+        "examId": { "type": "string", "maxLength": 80 },
+        "subjectId": { "type": "string", "maxLength": 80 },
+        "topic": { "type": "string", "maxLength": 150 },
+        "sourceType": { "type": "string", "enum": ["VERIFIED_PYQ", "PYQ_PATTERN", "EXPECTED_QUESTION", "CONCEPT_PRACTICE"] },
+        "reviewStatus": { "type": "string", "enum": ["Pending", "Approved", "Rejected"] },
+        "question": { "type": "object" },
+        "options": { "type": "object" },
+        "correctAnswer": { "type": "number" },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "mockTestId", "reviewStatus"]
+    },
+    "UserMockAttempt": {
+      "title": "UserMockAttempt",
+      "description": "User-scoped mock test attempt telemetry and topic accuracy breakdown for weak-topic adaptive tests",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "mockId": { "type": "string", "maxLength": 128 },
+        "examId": { "type": "string", "maxLength": 80 },
+        "examName": { "type": "string", "maxLength": 150 },
+        "title": { "type": "string", "maxLength": 200 },
+        "accuracy": { "type": "number" },
+        "score": { "type": "number" },
+        "maxMarks": { "type": "number" },
+        "attempted": { "type": "number" },
+        "totalQuestions": { "type": "number" },
+        "avgTimePerQuestion": { "type": "number" },
+        "topics": { "type": "array" },
+        "weakTopics": { "type": "array" },
+        "completedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "userId", "mockId", "completedAt"]
     }
   },
   "firestore": {
@@ -800,6 +873,18 @@
     "/copyrightComplaints/{complaintId}": {
       "schema": "CopyrightComplaint",
       "description": "Image copyright takedown / attribution issue reports (admin-only reads)"
+    },
+    "/aiGeneratedMockTests/{testId}": {
+      "schema": "AIGeneratedMockTest",
+      "description": "AI-generated mock test packages with review & publication controls"
+    },
+    "/aiReviewQuestions/{questionId}": {
+      "schema": "AIReviewQuestion",
+      "description": "Admin moderation records for AI-generated mock test questions"
+    },
+    "/userMockAttempts/{attemptId}": {
+      "schema": "UserMockAttempt",
+      "description": "User-scoped mock test attempt history and weak-topic performance metrics"
     }
   }
 }

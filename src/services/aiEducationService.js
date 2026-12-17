@@ -448,3 +448,144 @@ export async function requestAudioExplanation({
     signal
   );
 }
+
+export async function parseAIMockRequest({
+  prompt,
+  examGoal = '',
+  preferredLanguage,
+  customHierarchy = [],
+  weakTopics = [],
+  signal,
+}) {
+  return postJson(
+    '/api/ai/mock-test/parse',
+    {
+      prompt,
+      examGoal,
+      preferredLanguage,
+      customHierarchy,
+      weakTopics,
+    },
+    signal
+  );
+}
+
+/**
+ * Consume the multi-stage SSE AI mock test generation stream with cancel support.
+ */
+export async function streamGenerateAIMockTest({
+  prompt,
+  blueprint,
+  examGoal = '',
+  language,
+  customHierarchy = [],
+  weakTopics = [],
+  model = getSavedPreferredModel(),
+  signal,
+  onProgress,
+  onDone,
+}) {
+  const response = await fetch('/api/ai/mock-test/generate-stream', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      prompt,
+      blueprint,
+      examGoal,
+      language,
+      customHierarchy,
+      weakTopics,
+      model,
+    }),
+    signal,
+  });
+
+  if (!response.ok || !response.body) {
+    let data = null;
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+    throw new Error(data?.error || `Mock test generation failed with status ${response.status}.`);
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let generatedMockTest = null;
+
+  const processRawEvent = (rawEvent) => {
+    for (const line of rawEvent.split(/\r?\n/)) {
+      if (!line.startsWith('data:')) continue;
+      const jsonStr = line.slice(5).trim();
+      if (!jsonStr) continue;
+
+      let evt;
+      try {
+        evt = JSON.parse(jsonStr);
+      } catch {
+        continue;
+      }
+
+      if (evt.type === 'progress') {
+        onProgress?.(evt);
+      } else if (evt.type === 'done') {
+        generatedMockTest = evt.mockTest;
+        onDone?.(evt.mockTest, evt);
+      } else if (evt.type === 'error') {
+        throw new Error(evt.error || 'Mock test generation interrupted. Please try again.');
+      }
+    }
+  };
+
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) {
+      buffer += decoder.decode();
+      break;
+    }
+    buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, '\n');
+
+    let sepIdx;
+    while ((sepIdx = buffer.indexOf('\n\n')) !== -1) {
+      const rawEvent = buffer.slice(0, sepIdx);
+      buffer = buffer.slice(sepIdx + 2);
+      if (rawEvent.trim()) {
+        processRawEvent(rawEvent);
+      }
+    }
+  }
+
+  if (buffer.trim()) {
+    processRawEvent(buffer);
+  }
+
+  if (!generatedMockTest) {
+    throw new Error('Mock test generation completed without returning a test package. Please retry.');
+  }
+
+  return generatedMockTest;
+}
+
+export async function fetchPyqWeightageReport(examId = '', signal) {
+  const qs = examId ? `?examId=${encodeURIComponent(examId)}` : '';
+  const response = await fetch(`/api/ai/mock-test/weightage${qs}`, { signal });
+  if (!response.ok) {
+    throw new Error(`Failed to load PYQ weightage analytics (${response.status}).`);
+  }
+  return response.json();
+}
+
+export async function fetchAIMockAdminMetrics(signal) {
+  const response = await fetch('/api/ai/admin/metrics', { signal });
+  if (!response.ok) {
+    throw new Error(`Failed to load AI mock engine metrics (${response.status}).`);
+  }
+  return response.json();
+}
+
+export async function updateAIMockAdminSettings(settingsPatch, signal) {
+  return postJson('/api/ai/admin/settings', settingsPatch, signal);
+}
+

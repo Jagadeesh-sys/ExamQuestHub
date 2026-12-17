@@ -248,7 +248,11 @@ export default function AIQuestionTutor({
             </>
           ) : (
             <>
-              <Sparkles className="w-3.5 h-3.5 text-[#2468B4]" />
+              <img
+                src="/assets/aistudio/be5adc4b28823e5b74b7a7f5c219df21d8ed0d00b920db3391c4ae186c71fbea_f6553622.png"
+                alt="AI Tutor"
+                className="w-4 h-4 object-contain shrink-0 rounded-sm"
+              />
               <span>Explain with AI</span>
             </>
           )}
@@ -277,7 +281,11 @@ export default function AIQuestionTutor({
           {/* Sleek Minimal Header */}
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
             <div className="flex flex-wrap items-center gap-1.5 text-xs">
-              <Sparkles className="w-3.5 h-3.5 text-[#2468B4] shrink-0" />
+              <img
+                src="/assets/aistudio/be5adc4b28823e5b74b7a7f5c219df21d8ed0d00b920db3391c4ae186c71fbea_f6553622.png"
+                alt="AI Tutor"
+                className="w-4 h-4 object-contain shrink-0 rounded-sm"
+              />
               <span className="font-heading font-bold text-[#12345A]">AI Mentor</span>
               {activeModelInfo.label && (
                 <>
@@ -474,9 +482,13 @@ export default function AIQuestionTutor({
                 type="submit"
                 disabled={loading || !followUpInput.trim()}
                 aria-label="Ask follow-up"
-                className="w-8 h-8 rounded-lg bg-[#12345A] hover:bg-[#0B1F3A] disabled:opacity-35 text-white flex items-center justify-center shrink-0 cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-white border border-[#2468B4]/35 hover:border-[#2468B4] disabled:opacity-35 flex items-center justify-center shrink-0 cursor-pointer p-0.5 overflow-hidden"
               >
-                <ArrowUp className="w-3.5 h-3.5" />
+                <img
+                  src="/assets/aistudio/be5adc4b28823e5b74b7a7f5c219df21d8ed0d00b920db3391c4ae186c71fbea_f6553622.png"
+                  alt="Send"
+                  className="w-full h-full object-contain"
+                />
               </button>
             )}
           </form>

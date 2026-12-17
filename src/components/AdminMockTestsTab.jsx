@@ -41,6 +41,7 @@ import {
 } from '../firebase/firestoreService.js';
 import ConfirmModal from './ConfirmModal.jsx';
 import AdminHierarchyConfigurator from './admin/AdminHierarchyConfigurator.jsx';
+import AdminAIMockTestsTab from './admin/AdminAIMockTestsTab.jsx';
 import AdminShiftPaperPreviewModal from './admin/AdminShiftPaperPreviewModal.jsx';
 import {
   CANONICAL_SUBJECTS,
@@ -1397,6 +1398,7 @@ export default function AdminMockTestsTab({
             { id: 'shiftsConfig', label: `PYP Papers (${mergedShifts.length})`, icon: Columns3 },
             { id: 'quality', label: `Quality & Duplicates (${auditBreakdown.qualityIssueCount.toLocaleString()})`, icon: AlertTriangle },
             { id: 'hierarchy', label: `Exam Hierarchy (${EXAM_HIERARCHY.length})`, icon: Layers },
+            { id: 'aiMockEngine', label: 'AI Mock Engine', icon: BrainCircuit },
             { id: 'bulkJson', label: 'Import / Export', icon: Download }
           ].map((tab) => {
             const Icon = tab.icon;
@@ -2414,6 +2416,11 @@ export default function AdminMockTestsTab({
       {/* SUB-TAB 6: EXAM HIERARCHY & PATTERNS CONFIGURATOR */}
       {subTab === 'hierarchy' && (
         <AdminHierarchyConfigurator onNotify={onNotify} />
+      )}
+
+      {/* SUB-TAB 6B: AI MOCK ENGINE MODERATION, ANALYTICS & TELEMETRY */}
+      {subTab === 'aiMockEngine' && (
+        <AdminAIMockTestsTab onNotify={onNotify} />
       )}
 
       {/* SUB-TAB 7: VALIDATED IMPORT / EXPORT */}

@@ -36,16 +36,33 @@ import {
   SlidersHorizontal,
   LogIn,
   LogOut,
+  Newspaper,
+  Award,
+  Flame,
 } from 'lucide-react';
 import AIModelSelector, { useAIModelCatalog } from '../components/AIModelSelector.jsx';
 import AISpeakButton from '../components/AISpeakButton.jsx';
 import AIMarkdownMessage from '../components/AIMarkdownMessage.jsx';
+import AIMockTestCard from '../components/AIMockTestCard.jsx';
+import AIMockConfigModal from '../components/AIMockConfigModal.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import {
+  isMockTestGenerationIntent,
+  parseNaturalLanguageMockRequest,
+} from '../../shared/mockTestNlu.js';
+import {
+  saveAIMockTest,
+  getAIMockTestById,
+  getWeakTopicProfile,
+  getCustomExamHierarchyFromStorage,
+} from '../services/aiMockTestService.js';
 import {
   getSavedPreferredModel,
   savePreferredModel,
   streamStudyTutorChat,
+  parseAIMockRequest,
+  streamGenerateAIMockTest,
   requestTopicMicroQuiz,
   requestFlashcardDeck,
   requestSmartStudyPlan,
@@ -61,13 +78,15 @@ const EXAM_TRACKS = [
 ];
 
 const TRY_ASKING_PROMPTS = [
-  'Explain the basics of Indian Polity.',
-  'Give RRB NTPC Quant practice questions.',
-  'Create a 7-day study plan for SSC CGL.',
-  'Important current affairs of November 2026.',
+  'Create RRB NTPC CBT 1 mock test.',
+  'Generate SSC CGL Tier 1 full-length mock test.',
+  'Give me 30 important expected questions for SSC CHSL.',
+  'Create a mock test based on my weak topics.',
 ];
 
 const QUICK_TOPIC_HINTS = {
+  pyq: ['RRB NTPC CBT 1', 'SSC CGL Tier 1', 'APPSC Group 2 Screening', 'RRB Group D'],
+  expected: ['SSC CHSL', 'RRB NTPC CBT 2 Graduate', 'TGPSC Group 2', 'ISRO Computer Science'],
   explain: ['Fundamental Rights', 'Time & Work', 'Newton’s Laws', 'Syllogism'],
   solve: ['Train speed MCQ', 'Simple vs Compound Interest', 'Blood Relations puzzle'],
   summarize: ['Indian National Movement', 'Union Budget Highlights', 'Mensuration Formulas'],
@@ -82,6 +101,7 @@ const COMPARE_STARTERS = [
 
 const CHAT_HISTORY_KEY = 'eqh_ai_tutor_history_v1';
 const USER_NAME_KEY = 'eqh_ai_tutor_display_name';
+const AI_TUTOR_ICON_URL = '/assets/aistudio/be5adc4b28823e5b74b7a7f5c219df21d8ed0d00b920db3391c4ae186c71fbea_f6553622.png';
 
 function loadSavedChats() {
   try {
@@ -107,6 +127,7 @@ export default function AITutorPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const initialTopic = searchParams.get('topic') || '';
+  const initialMockPrompt = searchParams.get('mockPrompt') || '';
 
   const modelCatalog = useAIModelCatalog();
   const [selectedModel, setSelectedModel] = useState(() => getSavedPreferredModel());
@@ -120,6 +141,13 @@ export default function AITutorPage() {
   const [plusMenuOpen, setPlusMenuOpen] = useState(false);
   const [savedChats, setSavedChats] = useState(() => loadSavedChats());
   const [activeSessionId, setActiveSessionId] = useState(null);
+
+  // AI Mock Configurator Modal & Staged Generation State
+  const [mockConfigOpen, setMockConfigOpen] = useState(false);
+  const [customizeBlueprint, setCustomizeBlueprint] = useState(null);
+  const [mockGenerating, setMockGenerating] = useState(false);
+  const mockAbortRef = useRef(null);
+  const mockAutoTriggeredRef = useRef(false);
 
   // Study display name
   const [customName, setCustomName] = useState(() => {
@@ -187,11 +215,12 @@ export default function AITutorPage() {
     if (chatEndRef.current && messages.length > 0) {
       chatEndRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
-  }, [messages.length, chatStreaming]);
+  }, [messages.length, chatStreaming, mockGenerating]);
 
   useEffect(() => {
     return () => {
       if (chatAbortRef.current) chatAbortRef.current.abort();
+      if (mockAbortRef.current) mockAbortRef.current.abort();
       if (recognitionRef.current) {
         try {
           recognitionRef.current.stop();
@@ -210,10 +239,12 @@ export default function AITutorPage() {
     el.style.height = `${Math.min(el.scrollHeight, 96)}px`;
   }, [input]);
 
-  // Save completed conversations into local history
+  // Save completed conversations into local history (compact mock summary to protect quota)
   useEffect(() => {
-    if (chatStreaming || messages.length === 0) return;
-    const hasCompletedReply = messages.some((m) => m.role === 'model' && m.text && !m.isStreaming);
+    if (chatStreaming || mockGenerating || messages.length === 0) return;
+    const hasCompletedReply = messages.some(
+      (m) => m.role === 'model' && (m.text || m.mockTest) && !m.isStreaming && !m.isMockProgress
+    );
     if (!hasCompletedReply) return;
 
     const firstUser = messages.find((m) => m.role === 'user')?.text || 'AI Study Session';
@@ -228,8 +259,35 @@ export default function AITutorPage() {
       examGoal,
       updatedAt: new Date().toISOString(),
       messages: messages
-        .filter((m) => m.text)
-        .map(({ role, text, modelLabel, latencyMs }) => ({ role, text, modelLabel, latencyMs })),
+        .filter((m) => m.text || m.mockTest || m.mockTestId)
+        .map(({ role, text, modelLabel, latencyMs, mockTest, mockTestId, blueprint }) => ({
+          role,
+          text: text || '',
+          modelLabel,
+          latencyMs,
+          mockTestId: mockTest?.id || mockTestId || undefined,
+          blueprint: blueprint || undefined,
+          mockTestSummary: mockTest
+            ? {
+                id: mockTest.id,
+                title: mockTest.title,
+                examId: mockTest.examId,
+                examName: mockTest.examName,
+                stageId: mockTest.stageId,
+                stageName: mockTest.stageName,
+                examLevel: mockTest.examLevel,
+                verificationStatus: mockTest.verificationStatus,
+                difficulty: mockTest.difficulty,
+                language: mockTest.language,
+                questionsCount: mockTest.questionsCount,
+                totalMarks: mockTest.totalMarks,
+                negativeMarking: mockTest.negativeMarking,
+                timeMinutes: mockTest.timeMinutes,
+                sections: mockTest.sections,
+                sourceBreakdown: mockTest.sourceBreakdown,
+              }
+            : undefined,
+        })),
     };
 
     setSavedChats((prev) => {
@@ -237,7 +295,7 @@ export default function AITutorPage() {
       persistSavedChats(next);
       return next;
     });
-  }, [messages, chatStreaming, activeSessionId, examGoal]);
+  }, [messages, chatStreaming, mockGenerating, activeSessionId, examGoal]);
 
   const handleModelChange = (nextId) => {
     setSelectedModel(nextId);
@@ -247,10 +305,32 @@ export default function AITutorPage() {
   const activeModelObj =
     modelCatalog.models.find((m) => m.id === selectedModel) || modelCatalog.models[0];
 
+  const handleStopMockGeneration = () => {
+    if (mockAbortRef.current) {
+      mockAbortRef.current.abort();
+      mockAbortRef.current = null;
+    }
+    setMockGenerating(false);
+    setMessages((prev) =>
+      prev.map((m) =>
+        m.isMockProgress
+          ? {
+              ...m,
+              isMockProgress: false,
+              text: m.mockTest ? m.text : 'Mock test generation cancelled. You can adjust your settings or try again anytime.',
+            }
+          : m
+      )
+    );
+  };
+
   const handleStopStream = () => {
     if (chatAbortRef.current) {
       chatAbortRef.current.abort();
       chatAbortRef.current = null;
+    }
+    if (mockAbortRef.current) {
+      handleStopMockGeneration();
     }
     setChatStreaming(false);
     setMessages((prev) =>
@@ -276,21 +356,211 @@ export default function AITutorPage() {
     }
   };
 
+  const startMockGeneration = async (blueprint, customMessagesHistory = null) => {
+    if (mockGenerating || chatStreaming) return;
+    setActiveTab('chat');
+    setPlusMenuOpen(false);
+    setMockConfigOpen(false);
+    setChatError('');
+
+    if (mockAbortRef.current) mockAbortRef.current.abort();
+    const controller = new AbortController();
+    mockAbortRef.current = controller;
+
+    const userPromptLabel =
+      blueprint?.originalPrompt ||
+      `Generate ${blueprint?.questionCount || 25} questions for ${blueprint?.examName || 'Competitive Exam'} (${blueprint?.stageName || 'Mock Test'})`;
+
+    const baseMessages = customMessagesHistory || [
+      ...messages,
+      { role: 'user', text: userPromptLabel },
+    ];
+
+    const progressPlaceholder = {
+      role: 'model',
+      text: '',
+      isMockProgress: true,
+      mockProgress: {
+        stage: 'understanding',
+        percent: 8,
+        message: `Preparing ${blueprint?.examName || 'Competitive Exam'} pattern (${blueprint?.questionCount || 25} Qs)...`,
+      },
+      modelLabel: activeModelObj?.shortLabel || 'AI Exam Engine',
+    };
+
+    setMessages([...baseMessages, progressPlaceholder]);
+    setMockGenerating(true);
+
+    try {
+      const customHierarchy = getCustomExamHierarchyFromStorage();
+      const weakTopics = await getWeakTopicProfile(blueprint?.examId);
+
+      const pkg = await streamGenerateAIMockTest({
+        blueprint,
+        examGoal,
+        language: blueprint?.language || (lang === 'te' ? 'te' : 'en'),
+        customHierarchy,
+        weakTopics,
+        model: selectedModel,
+        signal: controller.signal,
+        onProgress: (evt) => {
+          setMessages((prev) =>
+            prev.map((m, idx) =>
+              idx === prev.length - 1 && m.isMockProgress
+                ? {
+                    ...m,
+                    mockProgress: {
+                      stage: evt.stage || 'generating_batch',
+                      percent: Number(evt.percent || 15),
+                      message: evt.message || 'Generating exam-grade questions...',
+                      batch: evt.batch,
+                      totalBatches: evt.totalBatches,
+                    },
+                  }
+                : m
+            )
+          );
+        },
+      });
+
+      await saveAIMockTest(pkg);
+
+      const summaryNote =
+        `Prepared **${pkg.title}** (${pkg.questionsCount} questions · ${pkg.totalMarks} marks · ${pkg.timeMinutes} min).` +
+        (pkg.sourceBreakdown?.VERIFIED_PYQ
+          ? ` Includes **${pkg.sourceBreakdown.VERIFIED_PYQ} Verified PYQs** from our official archive.`
+          : '');
+
+      setMessages((prev) =>
+        prev.map((m, idx) =>
+          idx === prev.length - 1
+            ? {
+                role: 'model',
+                text: summaryNote,
+                isMockProgress: false,
+                mockTest: pkg,
+                mockTestId: pkg.id,
+                blueprint,
+                modelLabel: pkg.modelUsed || activeModelObj?.shortLabel || 'AI Exam Engine',
+                latencyMs: pkg.latencyMs,
+              }
+            : m
+        )
+      );
+    } catch (err) {
+      if (err?.name !== 'AbortError') {
+        const message = err?.message || 'Unable to generate the mock test right now.';
+        setChatError(message);
+        setMessages((prev) =>
+          prev.map((m, idx) =>
+            idx === prev.length - 1 && m.isMockProgress
+              ? {
+                  role: 'model',
+                  text: `Mock test generation paused: ${message}`,
+                  isMockProgress: false,
+                }
+              : m
+          )
+        );
+      }
+    } finally {
+      setMockGenerating(false);
+      mockAbortRef.current = null;
+    }
+  };
+
   const handleSendMessage = async (promptOverride = '', historyOverride = null) => {
     const text = (promptOverride || input).trim();
-    if (!text || chatStreaming) return;
+    if (!text || chatStreaming || mockGenerating) return;
 
     setActiveTab('chat');
     setPlusMenuOpen(false);
     setActivePromptKind('');
 
+    const priorMessages = historyOverride || messages;
+
+    // 1. Check if prompt requests creating a Mock Test / Question Set / PYQ Mix
+    if (isMockTestGenerationIntent(text)) {
+      if (!promptOverride) setInput('');
+      setChatError('');
+
+      const analyzingHistory = [
+        ...priorMessages,
+        { role: 'user', text },
+      ];
+      setMessages([
+        ...analyzingHistory,
+        {
+          role: 'model',
+          text: '',
+          isMockProgress: true,
+          mockProgress: {
+            stage: 'understanding',
+            percent: 6,
+            message: 'Identifying examination, stage, syllabus pattern & marking rules...',
+          },
+          modelLabel: 'AI Exam Engine',
+        },
+      ]);
+      setMockGenerating(true);
+
+      let parsedBlueprint = null;
+      try {
+        const customHierarchy = getCustomExamHierarchyFromStorage();
+        const weakTopics = await getWeakTopicProfile();
+        try {
+          const resp = await parseAIMockRequest({
+            prompt: text,
+            examGoal,
+            preferredLanguage: lang === 'te' ? 'te' : undefined,
+            customHierarchy,
+            weakTopics,
+          });
+          parsedBlueprint = resp?.parsed;
+        } catch {
+          parsedBlueprint = parseNaturalLanguageMockRequest(text, {
+            examGoal,
+            preferredLanguage: lang === 'te' ? 'te' : undefined,
+            customHierarchy,
+            weakTopics,
+          });
+        }
+
+        if (parsedBlueprint?.needsClarification && parsedBlueprint.ambiguities?.length > 0) {
+          setMockGenerating(false);
+          setMessages([
+            ...analyzingHistory,
+            {
+              role: 'model',
+              text: 'Please choose an exact examination stage so I apply the verified official syllabus and marking scheme:',
+              clarification: {
+                parsedBlueprint,
+                ambiguities: parsedBlueprint.ambiguities,
+              },
+              modelLabel: 'AI Exam Engine',
+            },
+          ]);
+          return;
+        }
+
+        setMockGenerating(false);
+        await startMockGeneration(parsedBlueprint, analyzingHistory);
+        return;
+      } catch (err) {
+        setMockGenerating(false);
+        setChatError(err?.message || 'Unable to understand mock request.');
+        setMessages(analyzingHistory);
+        return;
+      }
+    }
+
+    // 2. Standard AI Tutor SSE Chat
     if (chatAbortRef.current) {
       chatAbortRef.current.abort();
     }
     const controller = new AbortController();
     chatAbortRef.current = controller;
 
-    const priorMessages = historyOverride || messages;
     const nextHistory = [
       ...priorMessages,
       { role: 'user', text },
@@ -303,7 +573,7 @@ export default function AITutorPage() {
 
     try {
       await streamStudyTutorChat({
-        messages: priorMessages.map(({ role, text: t }) => ({ role, text: t })),
+        messages: priorMessages.map(({ role, text: t }) => ({ role, text: t || '' })),
         prompt: text,
         examGoal,
         language: lang,
@@ -362,6 +632,37 @@ export default function AITutorPage() {
       );
       chatAbortRef.current = null;
     }
+  };
+
+  const handleResolveClarification = (msgIndex, ambiguity, option) => {
+    if (mockGenerating || chatStreaming) return;
+    const baseBlueprint = messages[msgIndex]?.clarification?.parsedBlueprint || {};
+    const customHierarchy = getCustomExamHierarchyFromStorage();
+
+    // Build prompt or merged blueprint from picked option
+    const updatedPrompt = `${baseBlueprint.originalPrompt || ''} (${option.label})`.trim();
+    const resolved = parseNaturalLanguageMockRequest(updatedPrompt, {
+      examGoal: option.label,
+      preferredLanguage: baseBlueprint.language || (lang === 'te' ? 'te' : undefined),
+      customHierarchy,
+      weakTopics: baseBlueprint.weakTopics || [],
+    });
+
+    const finalBlueprint = {
+      ...resolved,
+      examId: option.examId || resolved.examId,
+      stageId: option.stageId || resolved.stageId,
+      needsClarification: false,
+      ambiguities: [],
+      questionCount: baseBlueprint.questionCount || resolved.questionCount,
+      difficulty: baseBlueprint.difficulty || resolved.difficulty,
+      language: baseBlueprint.language || resolved.language,
+      mockType: baseBlueprint.mockType || resolved.mockType,
+      originalPrompt: updatedPrompt,
+    };
+
+    const historyUpToPrompt = messages.slice(0, msgIndex);
+    startMockGeneration(finalBlueprint, historyUpToPrompt);
   };
 
   const handleRegenerateLast = () => {
@@ -541,6 +842,14 @@ export default function AITutorPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialTopic]);
 
+  useEffect(() => {
+    if (initialMockPrompt && !mockAutoTriggeredRef.current) {
+      mockAutoTriggeredRef.current = true;
+      handleSendMessage(initialMockPrompt);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialMockPrompt]);
+
   const handleSaveName = (e) => {
     e.preventDefault();
     const cleaned = nameDraft.trim();
@@ -553,9 +862,18 @@ export default function AITutorPage() {
     }
   };
 
-  const handleLoadChatSession = (session) => {
+  const handleLoadChatSession = async (session) => {
     handleStopStream();
-    setMessages(session.messages || []);
+    const hydrated = await Promise.all(
+      (session.messages || []).map(async (m) => {
+        if (m.mockTestId) {
+          const full = await getAIMockTestById(m.mockTestId);
+          return { ...m, mockTest: full || m.mockTestSummary || null };
+        }
+        return m;
+      })
+    );
+    setMessages(hydrated);
     setActiveSessionId(session.id);
     if (session.examGoal) setExamGoal(session.examGoal);
     setActiveTab('chat');
@@ -581,38 +899,10 @@ export default function AITutorPage() {
   const isWelcomeState = activeTab === 'chat' && messages.length === 0;
 
   return (
-    <div className="flex-1 flex flex-col relative bg-gradient-to-b from-[#EAF2FF] via-[#F4F8FF] to-[#FFFFFF] text-[#0F172A] overflow-x-hidden">
-      {/* Subtle Sky Wave Backdrop matching reference UI */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-0 overflow-hidden select-none">
-        <svg
-          viewBox="0 0 1440 240"
-          preserveAspectRatio="none"
-          className="w-full h-40 sm:h-52 opacity-75"
-          aria-hidden="true"
-        >
-          <defs>
-            <linearGradient id="eqhAiWave" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#D6E6FF" stopOpacity="0.65" />
-              <stop offset="50%" stopColor="#E4EEFF" stopOpacity="0.9" />
-              <stop offset="100%" stopColor="#D7E6FF" stopOpacity="0.65" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M0,45 C320,165 560,15 840,75 C1120,135 1290,45 1440,85 L1440,0 L0,0 Z"
-            fill="url(#eqhAiWave)"
-          />
-          <path
-            d="M0,95 C380,190 760,30 1120,115 C1290,155 1380,115 1440,120 L1440,0 L0,0 Z"
-            fill="#FFFFFF"
-            fillOpacity="0.45"
-          />
-        </svg>
-      </div>
-
-      {/* Main Content Area */}
-      <main className="relative z-10 flex-1 flex flex-col w-full max-w-4xl mx-auto px-4 sm:px-6 pt-3 sm:pt-4 pb-28">
-        {/* Compact AI Tutor Utility Bar (Back button, Mode Switcher, History & Preferences) */}
-        <div className="flex items-center justify-between gap-2 pb-3">
+    <div className="flex-1 flex flex-col w-full relative bg-white text-[#0F172A] overflow-x-hidden">
+      {/* Edge-to-edge AI Tutor Utility Bar */}
+      <div className="w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-xs sticky top-0 z-20">
+        <div className="flex items-center justify-between gap-2 w-full px-3 sm:px-6 py-2.5">
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
@@ -624,8 +914,12 @@ export default function AITutorPage() {
               <span>Back</span>
             </button>
 
-            <span className="inline-flex items-center gap-1 text-xs font-bold text-[#2563EB] px-2 whitespace-nowrap">
-              <Sparkles className="w-3.5 h-3.5 text-[#F59E0B] fill-[#F59E0B]" />
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2563EB] px-2 whitespace-nowrap">
+              <img
+                src={AI_TUTOR_ICON_URL}
+                alt="AI Tutor"
+                className="w-5 h-5 object-contain shrink-0 rounded-md"
+              />
               <span>AI Tutor</span>
             </span>
           </div>
@@ -698,9 +992,13 @@ export default function AITutorPage() {
             </button>
           </div>
         </div>
+      </div>
+
+      {/* Full-Screen Main Content Area */}
+      <main className={`relative z-10 flex-1 flex flex-col w-full px-3 sm:px-6 pt-3 sm:pt-4 ${activeTab === 'chat' ? 'pb-28' : 'pb-8'}`}>
         {/* Compact Mode Pill Strip when inside non-chat tabs on mobile */}
         {activeTab !== 'chat' && (
-          <div className="md:hidden flex items-center justify-between gap-1.5 bg-white/90 border border-[#DCE6F5] p-1 rounded-full mb-4 shadow-2xs overflow-x-auto">
+          <div className="md:hidden flex items-center justify-between gap-1.5 bg-[#F8FAFC] border border-[#DCE6F5] p-1 rounded-full mb-4 max-w-4xl w-full mx-auto overflow-x-auto">
             {[
               { id: 'chat', label: 'Chat', icon: GraduationCap },
               { id: 'compare', label: 'Compare', icon: GitCompare },
@@ -726,9 +1024,9 @@ export default function AITutorPage() {
           </div>
         )}
 
-        {/* TAB 1A: WELCOME SCREEN (matches mockup layout cleanly) */}
+        {/* TAB 1A: WELCOME SCREEN */}
         {isWelcomeState && (
-          <div className="flex-1 flex flex-col justify-center space-y-5 sm:space-y-6 py-2 sm:py-4">
+          <div className="flex-1 flex flex-col justify-center w-full max-w-4xl mx-auto space-y-5 sm:space-y-6 py-2 sm:py-4">
             {/* Hero Emblem + Greeting */}
             <div className="flex flex-col items-center text-center space-y-2.5">
               <div className="relative flex items-center justify-center">
@@ -746,17 +1044,17 @@ export default function AITutorPage() {
                   <path d="M26 32L12 38" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
                 </svg>
 
-                <div className="w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-[20px] bg-gradient-to-br from-[#2563EB] via-[#1D4ED8] to-[#0EA5E9] shadow-[0_12px_28px_rgba(37,99,235,0.28)] flex items-center justify-center p-2.5 border border-white/40">
+                <div className="w-16 h-16 sm:w-[76px] sm:h-[76px] rounded-[20px] bg-white shadow-[0_12px_28px_rgba(37,99,235,0.16)] flex items-center justify-center p-1.5 border border-[#DCE6F5]">
                   {!logoError ? (
                     <img
-                      src="/assets/aistudio/examquesthub_cap_logo.png"
+                      src={AI_TUTOR_ICON_URL}
                       alt="ExamQuestHub AI Emblem"
                       referrerPolicy="no-referrer"
                       onError={() => setLogoError(true)}
-                      className="w-full h-full object-contain drop-shadow-sm"
+                      className="w-full h-full object-contain"
                     />
                   ) : (
-                    <GraduationCap className="w-9 h-9 text-white" />
+                    <GraduationCap className="w-9 h-9 text-[#2563EB]" />
                   )}
                 </div>
 
@@ -825,73 +1123,74 @@ export default function AITutorPage() {
               </div>
             </div>
 
-            {/* 6 Quick Action Cards Grid (3x2 on tablet/desktop, 2x3 or 3x2 responsive) */}
+            {/* 6 Quick Action Cards Grid (AI Mock Engine + Study Modes) */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5 w-full max-w-3xl mx-auto">
               <button
                 type="button"
+                onClick={() => {
+                  setCustomizeBlueprint(null);
+                  setMockConfigOpen(true);
+                }}
+                className="group rounded-2xl bg-gradient-to-b from-white to-[#EDF3FF] border border-[#DCE6F6] hover:border-[#2563EB]/55 shadow-[0_6px_18px_rgba(37,99,235,0.08)] hover:shadow-[0_10px_24px_rgba(37,99,235,0.14)] px-3 py-4 flex flex-col items-center justify-center gap-2 text-center transition-all cursor-pointer min-h-[96px]"
+              >
+                <Award className="w-6 h-6 text-[#2563EB] group-hover:scale-105 transition-transform" />
+                <span className="text-[12.5px] sm:text-[13px] font-bold text-[#0F172A] leading-tight">
+                  Generate Mock Test
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handlePrefillPrompt('Create a mock test using the last 5 years previous papers for ', 'pyq')}
+                className="group rounded-2xl bg-gradient-to-b from-white to-[#EEF2FF] border border-[#DCE6F6] hover:border-[#7C3AED]/45 shadow-[0_6px_18px_rgba(37,99,235,0.06)] hover:shadow-[0_10px_24px_rgba(124,58,237,0.12)] px-3 py-4 flex flex-col items-center justify-center gap-2 text-center transition-all cursor-pointer min-h-[96px]"
+              >
+                <FileText className="w-6 h-6 text-[#7C3AED] group-hover:scale-105 transition-transform" />
+                <span className="text-[12.5px] sm:text-[13px] font-bold text-[#0F172A] leading-tight">
+                  Previous Year Questions
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handlePrefillPrompt('Give me 30 important expected questions for ', 'expected')}
+                className="group rounded-2xl bg-gradient-to-b from-white to-[#EEF2FF] border border-[#DCE6F6] hover:border-[#4F46E5]/45 shadow-[0_6px_18px_rgba(37,99,235,0.06)] hover:shadow-[0_10px_24px_rgba(79,70,229,0.12)] px-3 py-4 flex flex-col items-center justify-center gap-2 text-center transition-all cursor-pointer min-h-[96px]"
+              >
+                <Flame className="w-6 h-6 text-[#4F46E5] group-hover:scale-105 transition-transform" />
+                <span className="text-[12.5px] sm:text-[13px] font-bold text-[#0F172A] leading-tight">
+                  Important Expected Questions
+                </span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => handlePrefillPrompt('Explain in detail: ', 'explain')}
-                className="group rounded-2xl bg-gradient-to-b from-white to-[#EDF3FF] border border-[#DCE6F6] hover:border-[#2563EB]/45 shadow-[0_6px_18px_rgba(37,99,235,0.06)] hover:shadow-[0_10px_24px_rgba(37,99,235,0.12)] px-3 py-4 flex flex-col items-center justify-center gap-2 text-center transition-all cursor-pointer min-h-[92px]"
+                className="group rounded-2xl bg-gradient-to-b from-white to-[#EDF3FF] border border-[#DCE6F6] hover:border-[#2563EB]/45 shadow-[0_6px_18px_rgba(37,99,235,0.06)] hover:shadow-[0_10px_24px_rgba(37,99,235,0.12)] px-3 py-4 flex flex-col items-center justify-center gap-2 text-center transition-all cursor-pointer min-h-[96px]"
               >
                 <BookOpen className="w-6 h-6 text-[#2563EB] group-hover:scale-105 transition-transform" />
-                <span className="text-[12.5px] sm:text-[13px] font-semibold text-[#0F172A] leading-tight">
+                <span className="text-[12.5px] sm:text-[13px] font-bold text-[#0F172A] leading-tight">
                   Explain a Topic
                 </span>
               </button>
 
               <button
                 type="button"
-                onClick={() => handlePrefillPrompt('Solve step-by-step: ', 'solve')}
-                className="group rounded-2xl bg-gradient-to-b from-white to-[#EEF2FF] border border-[#DCE6F6] hover:border-[#7C3AED]/45 shadow-[0_6px_18px_rgba(37,99,235,0.06)] hover:shadow-[0_10px_24px_rgba(124,58,237,0.12)] px-3 py-4 flex flex-col items-center justify-center gap-2 text-center transition-all cursor-pointer min-h-[92px]"
+                onClick={() => handleSendMessage('Create a 15-question Daily Current Affairs mock quiz.')}
+                className="group rounded-2xl bg-gradient-to-b from-white to-[#EEF2FF] border border-[#DCE6F6] hover:border-[#0EA5E9]/45 shadow-[0_6px_18px_rgba(37,99,235,0.06)] hover:shadow-[0_10px_24px_rgba(14,165,233,0.12)] px-3 py-4 flex flex-col items-center justify-center gap-2 text-center transition-all cursor-pointer min-h-[96px]"
               >
-                <MessageCircleQuestion className="w-6 h-6 text-[#7C3AED] group-hover:scale-105 transition-transform" />
-                <span className="text-[12.5px] sm:text-[13px] font-semibold text-[#0F172A] leading-tight">
-                  Solve a Question
+                <Newspaper className="w-6 h-6 text-[#0284C7] group-hover:scale-105 transition-transform" />
+                <span className="text-[12.5px] sm:text-[13px] font-bold text-[#0F172A] leading-tight">
+                  Daily Current Affairs Quiz
                 </span>
               </button>
 
               <button
                 type="button"
-                onClick={() => setActiveTab('plan')}
-                className="group rounded-2xl bg-gradient-to-b from-white to-[#EEF2FF] border border-[#DCE6F6] hover:border-[#4F46E5]/45 shadow-[0_6px_18px_rgba(37,99,235,0.06)] hover:shadow-[0_10px_24px_rgba(79,70,229,0.12)] px-3 py-4 flex flex-col items-center justify-center gap-2 text-center transition-all cursor-pointer min-h-[92px]"
+                onClick={() => handleSendMessage('Create a mock test based on my weak topics.')}
+                className="group rounded-2xl bg-gradient-to-b from-white to-[#EEF2FF] border border-[#DCE6F6] hover:border-[#6D28D9]/45 shadow-[0_6px_18px_rgba(37,99,235,0.06)] hover:shadow-[0_10px_24px_rgba(109,40,217,0.12)] px-3 py-4 flex flex-col items-center justify-center gap-2 text-center transition-all cursor-pointer min-h-[96px]"
               >
-                <ClipboardCheck className="w-6 h-6 text-[#4F46E5] group-hover:scale-105 transition-transform" />
-                <span className="text-[12.5px] sm:text-[13px] font-semibold text-[#0F172A] leading-tight">
-                  Create Study Plan
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handlePrefillPrompt('Summarize crisp exam notes on: ', 'summarize')}
-                className="group rounded-2xl bg-gradient-to-b from-white to-[#EDF3FF] border border-[#DCE6F6] hover:border-[#2563EB]/45 shadow-[0_6px_18px_rgba(37,99,235,0.06)] hover:shadow-[0_10px_24px_rgba(37,99,235,0.12)] px-3 py-4 flex flex-col items-center justify-center gap-2 text-center transition-all cursor-pointer min-h-[92px]"
-              >
-                <FileText className="w-6 h-6 text-[#2563EB] group-hover:scale-105 transition-transform" />
-                <span className="text-[12.5px] sm:text-[13px] font-semibold text-[#0F172A] leading-tight">
-                  Summarize Notes
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() =>
-                  handlePrefillPrompt('Give high-yield important exam facts and comparison table on: ', 'facts')
-                }
-                className="group rounded-2xl bg-gradient-to-b from-white to-[#EEF2FF] border border-[#DCE6F6] hover:border-[#4F46E5]/45 shadow-[0_6px_18px_rgba(37,99,235,0.06)] hover:shadow-[0_10px_24px_rgba(79,70,229,0.12)] px-3 py-4 flex flex-col items-center justify-center gap-2 text-center transition-all cursor-pointer min-h-[92px]"
-              >
-                <Lightbulb className="w-6 h-6 text-[#4F46E5] group-hover:scale-105 transition-transform" />
-                <span className="text-[12.5px] sm:text-[13px] font-semibold text-[#0F172A] leading-tight">
-                  Important Facts
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab('practice')}
-                className="group rounded-2xl bg-gradient-to-b from-white to-[#EEF2FF] border border-[#DCE6F6] hover:border-[#6D28D9]/45 shadow-[0_6px_18px_rgba(37,99,235,0.06)] hover:shadow-[0_10px_24px_rgba(109,40,217,0.12)] px-3 py-4 flex flex-col items-center justify-center gap-2 text-center transition-all cursor-pointer min-h-[92px]"
-              >
-                <BarChart3 className="w-6 h-6 text-[#6D28D9] group-hover:scale-105 transition-transform" />
-                <span className="text-[12.5px] sm:text-[13px] font-semibold text-[#0F172A] leading-tight">
-                  Practice Questions
+                <Target className="w-6 h-6 text-[#6D28D9] group-hover:scale-105 transition-transform" />
+                <span className="text-[12.5px] sm:text-[13px] font-bold text-[#0F172A] leading-tight">
+                  Practice Weak Topics
                 </span>
               </button>
             </div>
@@ -932,7 +1231,7 @@ export default function AITutorPage() {
 
         {/* TAB 1B: STREAMING CHAT CONVERSATION */}
         {activeTab === 'chat' && messages.length > 0 && (
-          <div className="flex-1 bg-white/95 rounded-3xl border border-[#DCE6F5] shadow-[0_8px_30px_rgba(37,99,235,0.06)] p-4 sm:p-6 space-y-6">
+          <div className="flex-1 w-full max-w-4xl mx-auto py-1 sm:py-2 space-y-6">
             {messages.map((msg, idx) => (
               <div key={idx}>
                 {msg.role === 'user' ? (
@@ -943,33 +1242,129 @@ export default function AITutorPage() {
                   </div>
                 ) : (
                   <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] flex items-center justify-center shrink-0 mt-0.5 p-1 shadow-2xs">
+                    <div className="w-8 h-8 rounded-xl bg-white border border-[#DCE6F5] flex items-center justify-center shrink-0 mt-0.5 p-0.5 shadow-2xs overflow-hidden">
                       {!logoError ? (
                         <img
-                          src="/assets/aistudio/examquesthub_cap_logo.png"
+                          src={AI_TUTOR_ICON_URL}
                           alt="AI"
                           referrerPolicy="no-referrer"
                           className="w-full h-full object-contain"
                         />
                       ) : (
-                        <Sparkles className="w-4 h-4 text-white" />
+                        <Sparkles className="w-4 h-4 text-[#2563EB]" />
                       )}
                     </div>
-                    <div className="flex-1 min-w-0 space-y-2.5">
-                      {msg.isStreaming && !msg.text ? (
+                    <div className="flex-1 min-w-0 space-y-3">
+                      {msg.isMockProgress ? (
+                        <div className="rounded-2xl border border-[#C7DAFA] bg-[#F5F9FF] p-4 space-y-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 text-xs font-bold text-[#12345A]">
+                              <Loader2 className="w-4 h-4 animate-spin text-[#2563EB]" />
+                              <span>{msg.mockProgress?.message || 'Generating AI Mock Test...'}</span>
+                            </div>
+                            <span className="text-xs font-extrabold text-[#2563EB] tabular-nums">
+                              {msg.mockProgress?.percent || 10}%
+                            </span>
+                          </div>
+
+                          <div className="w-full h-2 rounded-full bg-[#DCE6F5] overflow-hidden">
+                            <div
+                              className="h-full bg-gradient-to-r from-[#2563EB] to-[#0EA5E9] transition-all duration-300"
+                              style={{ width: `${Math.min(100, Math.max(5, msg.mockProgress?.percent || 10))}%` }}
+                            />
+                          </div>
+
+                          <div className="flex items-center justify-between text-[11px] text-slate-500">
+                            <span>
+                              Validating PYQs, official section quotas & answer keys
+                            </span>
+                            <button
+                              type="button"
+                              onClick={handleStopMockGeneration}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-rose-200 bg-white text-rose-700 hover:bg-rose-50 font-semibold cursor-pointer"
+                            >
+                              <Square className="w-3 h-3 fill-rose-600" />
+                              <span>Cancel</span>
+                            </button>
+                          </div>
+                        </div>
+                      ) : msg.isStreaming && !msg.text ? (
                         <div className="flex items-center gap-2 py-1.5 text-xs text-slate-500">
                           <Loader2 className="w-4 h-4 animate-spin text-[#2563EB]" />
                           <span>Preparing detailed explanation...</span>
                         </div>
                       ) : (
-                        <AIMarkdownMessage
-                          text={msg.text}
-                          isStreaming={Boolean(msg.isStreaming)}
-                          className={lang === 'te' ? 'telugu-text' : ''}
+                        msg.text && (
+                          <AIMarkdownMessage
+                            text={msg.text}
+                            isStreaming={Boolean(msg.isStreaming)}
+                            className={lang === 'te' ? 'telugu-text' : ''}
+                          />
+                        )
+                      )}
+
+                      {/* Inline Clarification Selector when stage/exam is ambiguous */}
+                      {msg.clarification && Array.isArray(msg.clarification.ambiguities) && (
+                        <div className="space-y-3 rounded-2xl border border-[#DCE6F5] bg-[#F8FAFF] p-3.5">
+                          {msg.clarification.ambiguities.map((amb, ambIdx) => (
+                            <div key={ambIdx} className="space-y-2">
+                              <p className="text-xs font-bold text-[#12345A]">{amb.question}</p>
+                              <div className="flex flex-wrap gap-2">
+                                {(amb.options || []).map((opt) => (
+                                  <button
+                                    key={opt.id || opt.label}
+                                    type="button"
+                                    disabled={mockGenerating}
+                                    onClick={() => handleResolveClarification(idx, amb, opt)}
+                                    className="px-3.5 py-2 rounded-xl border border-[#C7DAFA] bg-white hover:bg-[#EFF5FF] hover:border-[#2563EB] text-xs font-semibold text-[#12345A] transition-colors cursor-pointer min-h-[40px]"
+                                  >
+                                    {opt.label}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Embedded Interactive Mock Test Card */}
+                      {msg.mockTest && (
+                        <AIMockTestCard
+                          mockTest={msg.mockTest}
+                          disabled={mockGenerating || chatStreaming}
+                          onStartTest={(testPkg) => navigate(`/mocks/${testPkg.id}`)}
+                          onCustomizeTest={(testPkg) => {
+                            setCustomizeBlueprint(
+                              msg.blueprint || {
+                                examId: testPkg.examId,
+                                stageId: testPkg.stageId,
+                                mockType: testPkg.mockType,
+                                questionCount: testPkg.questionsCount,
+                                difficulty: testPkg.difficulty,
+                                language: testPkg.language,
+                                durationMinutes: testPkg.timeMinutes,
+                              }
+                            );
+                            setMockConfigOpen(true);
+                          }}
+                          onRegenerateTest={(testPkg) => {
+                            const bp = msg.blueprint || {
+                              examId: testPkg.examId,
+                              examName: testPkg.examName,
+                              stageId: testPkg.stageId,
+                              stageName: testPkg.stageName,
+                              mockType: testPkg.mockType,
+                              questionCount: testPkg.questionsCount,
+                              difficulty: testPkg.difficulty,
+                              language: testPkg.language,
+                              durationMinutes: testPkg.timeMinutes,
+                            };
+                            startMockGeneration(bp);
+                          }}
                         />
                       )}
 
-                      {!msg.isStreaming && msg.text && (
+                      {!msg.isStreaming && !msg.isMockProgress && msg.text && !msg.clarification && (
                         <div className="space-y-2.5 pt-1">
                           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
                             <span>
@@ -998,7 +1393,7 @@ export default function AITutorPage() {
 
                               <AISpeakButton text={msg.text} language={lang} />
 
-                              {idx === messages.length - 1 && (
+                              {idx === messages.length - 1 && !msg.mockTest && (
                                 <button
                                   type="button"
                                   onClick={handleRegenerateLast}
@@ -1011,7 +1406,7 @@ export default function AITutorPage() {
                             </div>
                           </div>
 
-                          {idx === messages.length - 1 && !chatStreaming && (
+                          {idx === messages.length - 1 && !chatStreaming && !mockGenerating && !msg.mockTest && (
                             <div className="flex flex-wrap items-center gap-1.5">
                               {[
                                 {
@@ -1027,7 +1422,7 @@ export default function AITutorPage() {
                                 {
                                   label: 'Practice MCQs',
                                   prompt:
-                                    'Give me 5 competitive exam practice MCQs on this topic with detailed solutions.',
+                                    'Give me 10 competitive exam practice MCQs on this topic.',
                                 },
                               ].map((chip) => (
                                 <button
@@ -1062,7 +1457,7 @@ export default function AITutorPage() {
 
         {/* TAB 2: SIDE-BY-SIDE COMPARE */}
         {activeTab === 'compare' && (
-          <div className="bg-white/95 rounded-3xl border border-[#DCE6F5] shadow-[0_8px_30px_rgba(37,99,235,0.06)] p-4 sm:p-6 space-y-4">
+          <div className="flex-1 w-full max-w-5xl mx-auto py-1 sm:py-2 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-heading font-bold text-base text-[#0F172A]">
                 Compare Two AI Models
@@ -1181,7 +1576,7 @@ export default function AITutorPage() {
 
         {/* TAB 3: PRACTICE (3-MCQ & 5 FLASHCARDS) */}
         {activeTab === 'practice' && (
-          <div className="bg-white/95 rounded-3xl border border-[#DCE6F5] shadow-[0_8px_30px_rgba(37,99,235,0.06)] p-4 sm:p-6 space-y-4">
+          <div className="flex-1 w-full max-w-4xl mx-auto py-1 sm:py-2 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="font-heading font-bold text-base text-[#0F172A]">
                 Topic Drill &amp; Flashcards
@@ -1365,7 +1760,7 @@ export default function AITutorPage() {
 
         {/* TAB 4: STUDY PLAN */}
         {activeTab === 'plan' && (
-          <div className="bg-white/95 rounded-3xl border border-[#DCE6F5] shadow-[0_8px_30px_rgba(37,99,235,0.06)] p-4 sm:p-6 space-y-4">
+          <div className="flex-1 w-full max-w-4xl mx-auto py-1 sm:py-2 space-y-4">
             <h2 className="font-heading font-bold text-base text-[#0F172A]">
               Study Roadmap
             </h2>
@@ -1482,8 +1877,8 @@ export default function AITutorPage() {
 
       {/* PINNED FLOATING CAPSULE COMPOSER BAR (Chat mode) */}
       {activeTab === 'chat' && (
-        <div className="fixed bottom-0 inset-x-0 z-20 pointer-events-none bg-gradient-to-t from-white via-white/95 to-transparent pt-3 pb-3 sm:pb-4 px-3.5 sm:px-6">
-          <div className="max-w-3xl mx-auto pointer-events-auto relative space-y-2">
+        <div className="fixed bottom-0 inset-x-0 z-20 pointer-events-none bg-gradient-to-t from-white via-white/95 to-transparent pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-4 px-3 sm:px-6">
+          <div className="max-w-4xl mx-auto pointer-events-auto relative space-y-2">
             {/* Quick suggestions strip when user clicks a Prompt Card (Explain/Solve/Summarize/Facts) */}
             {activePromptKind && QUICK_TOPIC_HINTS[activePromptKind] && (
               <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
@@ -1657,9 +2052,13 @@ export default function AITutorPage() {
                   type="submit"
                   disabled={!input.trim()}
                   aria-label="Send message"
-                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] hover:from-[#1D4ED8] hover:to-[#1E40AF] disabled:opacity-45 text-white flex items-center justify-center shrink-0 cursor-pointer transition-all shadow-[0_4px_12px_rgba(37,99,235,0.35)]"
+                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white hover:bg-[#EFF6FF] border border-[#2563EB]/35 hover:border-[#2563EB] disabled:opacity-45 flex items-center justify-center shrink-0 cursor-pointer transition-all shadow-[0_4px_12px_rgba(37,99,235,0.2)] p-1 overflow-hidden active:scale-95"
                 >
-                  <Send className="w-4 h-4 -translate-x-px translate-y-px" />
+                  <img
+                    src={AI_TUTOR_ICON_URL}
+                    alt="Send"
+                    className="w-full h-full object-contain"
+                  />
                 </button>
               )}
             </form>
@@ -1901,6 +2300,14 @@ export default function AITutorPage() {
           </div>
         </div>
       )}
+
+      <AIMockConfigModal
+        open={mockConfigOpen}
+        initialBlueprint={customizeBlueprint}
+        defaultLanguage={lang}
+        onClose={() => setMockConfigOpen(false)}
+        onConfirmGenerate={(bp) => startMockGeneration(bp)}
+      />
     </div>
   );
 }

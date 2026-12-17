@@ -166,7 +166,7 @@ function getGeminiClient(): GoogleGenAI {
     sharedGeminiClient = new GoogleGenAI({
       apiKey,
       httpOptions: {
-        timeout: 60000,
+        timeout: 18000,
         headers: { 'User-Agent': 'aistudio-build' },
       },
     });
@@ -309,7 +309,8 @@ async function withRetry<T>(operation: () => Promise<T>, maxAttempts = 3): Promi
       const errMsg = String((error as { message?: string })?.message || '');
       const { status } = extractErrorDetails(error);
       const isDailyQuota = /requests per day|daily limit/i.test(errMsg);
-      const retryable = !isDailyQuota && (status === 429 || status === 500 || status === 502 || status === 503 || status === 504);
+      const isTimeoutErr = /timeout|timed out|aborted|ETIMEDOUT/i.test(errMsg);
+      const retryable = !isDailyQuota && !isTimeoutErr && (status === 429 || status === 500 || status === 502 || status === 503 || status === 504);
       if (!retryable || attempt === maxAttempts) {
         throw error;
       }
@@ -446,8 +447,14 @@ function getAutoFallbackCandidates(primaryId: string): AIModelDefinition[] {
 }
 
 function isTransientLoadError(error: unknown): boolean {
-  const { status } = extractErrorDetails(error);
-  return status === 429 || status === 502 || status === 503 || status === 504;
+  const { status, message } = extractErrorDetails(error);
+  return (
+    status === 429 ||
+    status === 502 ||
+    status === 503 ||
+    status === 504 ||
+    /timeout|timed out|aborted|ECONNRESET|ETIMEDOUT/i.test(message)
+  );
 }
 
 export async function generateTextWithModel(params: {
@@ -519,27 +526,54 @@ export async function generateTextWithModel(params: {
   }
 }
 
+function resolveEffectiveThinkingLevel(
+  apiModel: string,
+  level?: 'minimal' | 'low' | 'medium' | 'high'
+): 'minimal' | 'low' | 'medium' | 'high' | undefined {
+  if (!level) return undefined;
+  if (apiModel === 'gemini-4-hydrogen' && level === 'minimal') {
+    return 'low';
+  }
+  return level;
+}
+
 export async function generateJsonWithModel<T = Record<string, unknown>>(params: {
   modelDef: AIModelDefinition;
   prompt: string;
   systemInstruction: string;
   schema: Record<string, unknown>;
   allowAutoFallback?: boolean;
+  thinkingLevelOverride?: 'minimal' | 'low' | 'medium' | 'high';
+  maxRetries?: number;
+  skipFallbackIds?: string[];
 }): Promise<{ data: T; modelId: string; modelLabel: string; providerLabel: string; latencyMs: number }> {
-  const { modelDef, prompt, systemInstruction, schema, allowAutoFallback = false } = params;
+  const {
+    modelDef,
+    prompt,
+    systemInstruction,
+    schema,
+    allowAutoFallback = false,
+    thinkingLevelOverride,
+    maxRetries,
+    skipFallbackIds = [],
+  } = params;
   const start = Date.now();
 
   const runSingle = async (target: AIModelDefinition, retries: number) => {
     if (target.provider === 'gemini') {
       const ai = getGeminiClient();
+      const effectiveLevel = resolveEffectiveThinkingLevel(
+        target.apiModel,
+        thinkingLevelOverride ?? target.thinkingLevel
+      );
       const interaction = await withRetry(
         () =>
           ai.interactions.create({
             model: target.apiModel,
             input: prompt,
             system_instruction: systemInstruction,
-            ...(target.thinkingLevel
-              ? { generation_config: { thinking_level: target.thinkingLevel } }
+            ...(effectiveLevel
+              ? { generation_config: { thinking_level: effectiveLevel } }
               : {}),
             response_format: {
               type: 'text',
@@ -581,13 +615,17 @@ export async function generateJsonWithModel<T = Record<string, unknown>>(params:
     };
   };
 
+  const primaryRetries = maxRetries ?? (allowAutoFallback ? 2 : 3);
   try {
-    return await runSingle(modelDef, allowAutoFallback ? 2 : 3);
+    return await runSingle(modelDef, primaryRetries);
   } catch (primaryErr) {
     if (allowAutoFallback && isTransientLoadError(primaryErr)) {
-      for (const fallback of getAutoFallbackCandidates(modelDef.id)) {
+      const candidates = getAutoFallbackCandidates(modelDef.id).filter(
+        (c) => !skipFallbackIds.includes(c.id)
+      );
+      for (const fallback of candidates) {
         try {
-          return await runSingle(fallback, 2);
+          return await runSingle(fallback, 1);
         } catch {
           // continue to next active model
         }

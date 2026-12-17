@@ -13,6 +13,14 @@ import {
   streamChatWithModel,
   generateSpeechAudio,
 } from './server/aiRouter.ts';
+import { parseNaturalLanguageMockRequest } from './shared/mockTestNlu.js';
+import { getPyqWeightageReport } from './server/pyqRetriever.ts';
+import {
+  checkAndConsumeRateLimit,
+  generateMockTestPackage,
+  getAIMockEngineTelemetry,
+  updateAIMockAdminSettings,
+} from './server/aiMockGenerator.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -188,7 +196,7 @@ async function startServer() {
           `### 3. Option-by-Option Analysis\nExamine each option (A, B, C, D) to show why the right one works and why distractors fail.\n\n` +
           `### 4. Connected Exam Notes (Bonus Revision)\nList 2–3 related formulas, exceptions, or frequently asked follow-up facts.\n\n` +
           `### 5. Fast Exam Shortcut & Memory Cue\nFastest exam-hall method.\n\n` +
-          `Use clean unicode symbols (×, ÷, ², √) and backticks for formulas—never output raw LaTeX ($...$ or \\text{}).`,
+          `Wrap important exam facts, key dates/articles, formulas, and final answers in **bold** so they highlight clearly. Use clean unicode symbols (×, ÷, ², √) and backticks for formulas—never output raw LaTeX ($...$ or \\text{}).`,
         onMeta: (meta) => writeEvent({ type: 'meta', ...meta }),
         onReset: () => writeEvent({ type: 'reset' }),
         onDelta: (chunk) => writeEvent({ type: 'delta', text: chunk }),
@@ -549,7 +557,7 @@ async function startServer() {
           `- **4. 2–3 Solved Examples (Basic → Exam-Trap Level)**: Walk through complete step-by-step solutions.\n` +
           `- **5. Common Mistakes, Exam Traps & Shortcuts**: Highlight typical pitfalls and fast tricks/mnemonics.\n` +
           `- **6. Practice Check**: End with 2 quick self-test MCQs (with answers & 1-line solutions at the bottom).\n` +
-          `Use clean unicode math symbols (×, ÷, ², √) and backticks for formulas—never raw LaTeX ($...$ or \\text{}).`,
+          `Wrap critical exam facts, key articles/dates, formulas, warnings, and final answers in **bold**. Use clean unicode math symbols (×, ÷, ², √) and backticks for formulas—never raw LaTeX ($...$ or \\text{}).`,
       });
 
       return res.json({
@@ -619,7 +627,7 @@ async function startServer() {
           `- **4. 2–3 Solved Worked Examples (Basic → Exam-Trap Level)**: Full step-by-step walkthroughs.\n` +
           `- **5. Common Mistakes, Exam Traps & Shortcuts**: Typical traps to avoid plus fast shortcuts/mnemonics.\n` +
           `- **6. Quick Practice Check**: 2 exam-style MCQs with answers and brief solutions.\n` +
-          `Use clean unicode math symbols (×, ÷, ², √) and backticks for formulas—never raw LaTeX ($...$ or \\text{}).`,
+          `Wrap critical exam facts, key articles/dates, formulas, warnings, and final answers in **bold**. Use clean unicode math symbols (×, ÷, ², √) and backticks for formulas—never raw LaTeX ($...$ or \\text{}).`,
         onMeta: (meta) => writeEvent({ type: 'meta', ...meta }),
         onReset: () => writeEvent({ type: 'reset' }),
         onDelta: (chunk) => writeEvent({ type: 'delta', text: chunk }),
@@ -665,7 +673,7 @@ async function startServer() {
         `- **Core Concept & Rules**\n` +
         `- **Step-by-Step Worked Examples (at least 2)**\n` +
         `- **Quick Reference / Comparison & Exam Shortcut**\n` +
-        `Use clean unicode math symbols (×, ÷, ², √) and backticks for formulas—never raw LaTeX ($...$ or \\text{}).`;
+        `Wrap critical exam facts, formulas, warnings, and final answers in **bold**. Use clean unicode math symbols (×, ÷, ², √) and backticks for formulas—never raw LaTeX ($...$ or \\text{}).`;
 
       const runOne = async (requestedId: string) => {
         try {
@@ -706,6 +714,130 @@ async function startServer() {
 
       const audio = await generateSpeechAudio({ text, language });
       return res.json(audio);
+    } catch (error) {
+      const { status, message } = extractErrorDetails(error);
+      return res.status(status).json({ error: message });
+    }
+  });
+
+  // 5. Competitive Exam NLU Intent Parser for AI Mock Tests
+  app.post('/api/ai/mock-test/parse', (req: Request, res: Response) => {
+    try {
+      const body = req.body || {};
+      const prompt = cleanText(body.prompt, 2000);
+      if (!prompt) {
+        return res.status(400).json({ error: 'Prompt text is required to parse mock test intent.' });
+      }
+      const parsed = parseNaturalLanguageMockRequest(prompt, {
+        examGoal: cleanText(body.examGoal, 160),
+        preferredLanguage: body.preferredLanguage === 'te' || body.preferredLanguage === 'bilingual' ? body.preferredLanguage : undefined,
+        customHierarchy: Array.isArray(body.customHierarchy) ? body.customHierarchy.slice(0, 60) : [],
+        weakTopics: Array.isArray(body.weakTopics) ? body.weakTopics.slice(0, 20) : [],
+      });
+      return res.json({ parsed });
+    } catch (error) {
+      const { status, message } = extractErrorDetails(error);
+      return res.status(status).json({ error: message });
+    }
+  });
+
+  // 6. Staged Batched AI Mock Test Generator (SSE with AbortController cancellation & Rate Limiting)
+  app.post('/api/ai/mock-test/generate-stream', async (req: Request, res: Response) => {
+    const clientKey = cleanText(req.ip || req.headers['x-forwarded-for'] || 'local-client', 120);
+    const rate = checkAndConsumeRateLimit(clientKey);
+    if (!rate.allowed) {
+      return res.status(429).json({
+        error: `Generation rate limit reached. Please try again in ${Math.ceil(rate.retryAfterSeconds / 60)} minute(s).`,
+        retryAfterSeconds: rate.retryAfterSeconds,
+      });
+    }
+
+    const body = req.body || {};
+    const prompt = cleanText(body.prompt, 2000);
+    const customBlueprint = body.blueprint && typeof body.blueprint === 'object' ? body.blueprint : null;
+    if (!prompt && !customBlueprint) {
+      return res.status(400).json({ error: 'A mock test prompt or structured blueprint is required.' });
+    }
+
+    const blueprint = customBlueprint
+      ? {
+          ...parseNaturalLanguageMockRequest(customBlueprint.originalPrompt || customBlueprint.title || 'Mock Test', {
+            examGoal: cleanText(body.examGoal, 160),
+            preferredLanguage: customBlueprint.language,
+            customHierarchy: Array.isArray(body.customHierarchy) ? body.customHierarchy.slice(0, 60) : [],
+            weakTopics: Array.isArray(body.weakTopics) ? body.weakTopics.slice(0, 20) : [],
+          }),
+          ...customBlueprint,
+        }
+      : parseNaturalLanguageMockRequest(prompt, {
+          examGoal: cleanText(body.examGoal, 160),
+          preferredLanguage: body.language === 'te' || body.language === 'bilingual' ? body.language : undefined,
+          customHierarchy: Array.isArray(body.customHierarchy) ? body.customHierarchy.slice(0, 60) : [],
+          weakTopics: Array.isArray(body.weakTopics) ? body.weakTopics.slice(0, 20) : [],
+        });
+
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders?.();
+
+    const abortController = new AbortController();
+    let streamClosed = false;
+
+    res.on('close', () => {
+      if (!res.writableEnded) {
+        streamClosed = true;
+        abortController.abort();
+      }
+    });
+
+    const writeEvent = (payload: Record<string, unknown>) => {
+      if (streamClosed || res.writableEnded) return;
+      res.write(`data: ${JSON.stringify(payload)}\n\n`);
+    };
+
+    try {
+      const mockTest = await generateMockTestPackage(blueprint, cleanText(body.model, 80) || 'auto', {
+        signal: abortController.signal,
+        onStage: (evt) => writeEvent(evt),
+      });
+      writeEvent({ type: 'done', mockTest, rateRemaining: rate.remaining });
+      if (!res.writableEnded) res.end();
+    } catch (error) {
+      const { message } = extractErrorDetails(error);
+      writeEvent({ type: 'error', error: message || 'Mock test generation failed. Please try again.' });
+      if (!res.writableEnded) res.end();
+    }
+  });
+
+  // 7. Previous-Year Paper Topic Weightage & Trend Explorer
+  app.get('/api/ai/mock-test/weightage', async (req: Request, res: Response) => {
+    try {
+      const examId = cleanText(req.query?.examId, 80) || undefined;
+      const report = await getPyqWeightageReport(examId);
+      return res.json(report);
+    } catch (error) {
+      const { status, message } = extractErrorDetails(error);
+      return res.status(status).json({ error: message });
+    }
+  });
+
+  // 8. Admin AI Mock Engine Telemetry, Rate Limits & Error Logs
+  app.get('/api/ai/admin/metrics', (_req: Request, res: Response) => {
+    return res.json(getAIMockEngineTelemetry());
+  });
+
+  app.post('/api/ai/admin/settings', (req: Request, res: Response) => {
+    try {
+      const body = req.body || {};
+      const updated = updateAIMockAdminSettings({
+        rateLimitPerHour: body.rateLimitPerHour !== undefined ? Number(body.rateLimitPerHour) : undefined,
+        maxQuestionsPerTest: body.maxQuestionsPerTest !== undefined ? Number(body.maxQuestionsPerTest) : undefined,
+        batchSize: body.batchSize !== undefined ? Number(body.batchSize) : undefined,
+        enableAiVerificationPass:
+          typeof body.enableAiVerificationPass === 'boolean' ? body.enableAiVerificationPass : undefined,
+      });
+      return res.json(updated);
     } catch (error) {
       const { status, message } = extractErrorDetails(error);
       return res.status(status).json({ error: message });

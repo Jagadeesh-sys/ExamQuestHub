@@ -15,10 +15,12 @@ function cleanMathNotation(input) {
     .replace(/\\geq/g, '≥');
 }
 
+const IMPORTANT_PREFIX_REGEX = /^(Important|Key\s*(?:Point|Fact|Note|Takeaway|Rule|Formula)s?|Exam\s*(?:Tip|Trap|Alert|Note)s?|Warning|Note|Remember|Final\s*Answer|Correct\s*Answer|Shortcut)\s*:/i;
+
 function renderInline(text) {
   const src = cleanMathNotation(text);
   const tokens = [];
-  const pattern = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g;
+  const pattern = /(`[^`]+`|==[^=]+==|\*\*[^*]+\*\*|\*[^*]+\*)/g;
   let lastIndex = 0;
   let match;
   let key = 0;
@@ -32,20 +34,29 @@ function renderInline(text) {
       tokens.push(
         <code
           key={`c-${key++}`}
-          className="font-mono text-[12px] sm:text-[12.5px] bg-[#F1F5F9] text-[#12345A] px-1.5 py-0.5 rounded-md border border-slate-200/70"
+          className="font-mono text-[12px] sm:text-[12.5px] bg-red-50/70 text-[#B91C1C] font-semibold px-1.5 py-0.5 rounded-md border border-red-200/70"
         >
           {token.slice(1, -1)}
         </code>
       );
+    } else if (token.startsWith('==') && token.endsWith('==')) {
+      tokens.push(
+        <mark
+          key={`h-${key++}`}
+          className="bg-red-50 text-[#DC2626] font-bold px-1 py-0.5 rounded-xs"
+        >
+          {token.slice(2, -2)}
+        </mark>
+      );
     } else if (token.startsWith('**') && token.endsWith('**')) {
       tokens.push(
-        <strong key={`b-${key++}`} className="font-semibold text-[#0F172A]">
+        <strong key={`b-${key++}`} className="font-bold text-[#DC2626]">
           {token.slice(2, -2)}
         </strong>
       );
     } else if (token.startsWith('*') && token.endsWith('*')) {
       tokens.push(
-        <em key={`i-${key++}`} className="italic text-slate-700">
+        <em key={`i-${key++}`} className="italic text-[#B91C1C] font-medium">
           {token.slice(1, -1)}
         </em>
       );
@@ -55,6 +66,31 @@ function renderInline(text) {
 
   if (lastIndex < src.length) {
     tokens.push(src.slice(lastIndex));
+  }
+
+  if (tokens.length > 0 && typeof tokens[0] === 'string') {
+    const prefixMatch = tokens[0].match(IMPORTANT_PREFIX_REGEX);
+    if (prefixMatch) {
+      const prefixText = prefixMatch[0];
+      const restText = tokens[0].slice(prefixText.length);
+      tokens[0] = (
+        <React.Fragment key="imp-prefix">
+          <span className="font-bold text-[#DC2626]">{prefixText}</span>
+          {restText}
+        </React.Fragment>
+      );
+    }
+  } else if (tokens.length === 0) {
+    const prefixMatch = src.match(IMPORTANT_PREFIX_REGEX);
+    if (prefixMatch) {
+      const prefixText = prefixMatch[0];
+      return (
+        <>
+          <span className="font-bold text-[#DC2626]">{prefixText}</span>
+          {src.slice(prefixText.length)}
+        </>
+      );
+    }
   }
 
   return tokens.length > 0 ? tokens : src;
@@ -188,10 +224,15 @@ export default function AIMarkdownMessage({ text = '', isStreaming = false, clas
     <div className={`space-y-3 text-[13.5px] sm:text-[14.5px] text-slate-800 leading-[1.68] ${className}`}>
       {blocks.map((block, idx) => {
         if (block.type === 'heading') {
+          const isImportantHeading = /(important|key|trap|mistake|shortcut|warning|note|formula|answer|remember)/i.test(
+            block.content
+          );
           return (
             <h4
               key={idx}
-              className={`font-heading font-bold text-[#12345A] tracking-tight ${
+              className={`font-heading font-bold tracking-tight ${
+                isImportantHeading ? 'text-[#DC2626]' : 'text-[#12345A]'
+              } ${
                 block.level <= 2
                   ? 'text-[15px] sm:text-base pt-2 first:pt-0'
                   : 'text-[13.5px] sm:text-[14.5px] pt-1.5 first:pt-0'
@@ -221,7 +262,7 @@ export default function AIMarkdownMessage({ text = '', isStreaming = false, clas
           return (
             <div
               key={idx}
-              className="rounded-xl bg-[#F8FAFC] border border-[#DCE6F3] px-4 py-2.5 text-[13px] text-slate-700"
+              className="rounded-xl bg-red-50/70 border border-red-200 border-l-4 border-l-[#DC2626] px-4 py-2.5 text-[13px] text-[#991B1B] font-medium"
             >
               {renderInline(block.content)}
             </div>

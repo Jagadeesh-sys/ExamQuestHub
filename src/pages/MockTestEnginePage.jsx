@@ -54,9 +54,61 @@ import {
   toEngineQuestion
 } from '../constants/mockTaxonomy.js';
 import { getEngineMockTest, getQuestionsByIds, summarizeIncludedExams } from '../services/rrbMockService.js';
+import { getAIMockTestById, recordMockAttempt } from '../services/aiMockTestService.js';
+import { computeTestResultAnalytics, evaluateQuestionResponse } from '../../shared/aiMockValidator.js';
 import { safeJsonParse, sanitizeDocumentUrl, sanitizeMediaUrl } from '../utils/security.js';
 import AIQuestionTutor from '../components/AIQuestionTutor.jsx';
 import AIMockCoachPanel from '../components/AIMockCoachPanel.jsx';
+
+function resolveQuestionStem(q, displayLang = 'bilingual') {
+  const en = typeof q?.question === 'string' ? q.question : String(q?.question?.en || '');
+  const te = String(q?.questionTe || (typeof q?.question === 'object' ? q?.question?.te : '') || '');
+  if (displayLang === 'te' && te) return { primary: te, secondary: '' };
+  if (displayLang === 'en') return { primary: en || te || 'Question not available', secondary: '' };
+  return {
+    primary: en || te || 'Question not available',
+    secondary: te && te !== en ? te : '',
+  };
+}
+
+function resolveOptionText(q, letter, displayLang = 'bilingual') {
+  const en = String(q?.options?.[letter] || '');
+  const te = String(q?.optionsTe?.[letter] || '');
+  if (displayLang === 'te' && te) return { primary: te, secondary: '' };
+  if (displayLang === 'en') return { primary: en || te, secondary: '' };
+  return { primary: en || te, secondary: te && te !== en ? te : '' };
+}
+
+function resolveExplanationText(q, displayLang = 'bilingual') {
+  const en = typeof q?.explanation === 'string' ? q.explanation : String(q?.explanation?.en || '');
+  const te = String(q?.explanationTe || (typeof q?.explanation === 'object' ? q?.explanation?.te : '') || '');
+  if (displayLang === 'te' && te) return { primary: te, secondary: '' };
+  if (displayLang === 'en') return { primary: en || te, secondary: '' };
+  return { primary: en || te, secondary: te && te !== en ? te : '' };
+}
+
+function formatUserResponseText(q, resp) {
+  if (resp === undefined || resp === null || resp === '') return '';
+  if (Array.isArray(resp)) return resp.join(', ');
+  const qType = String(q?.questionType || 'MCQ').toUpperCase();
+  if (qType === 'NAT' || qType === 'DESCRIPTIVE') return String(resp);
+  return `${resp}. ${q?.options?.[resp] || ''}`;
+}
+
+function formatCorrectAnswerText(q) {
+  const qType = String(q?.questionType || 'MCQ').toUpperCase();
+  if (qType === 'MSQ') {
+    const ids = Array.isArray(q.correctOptionIds) ? q.correctOptionIds : [q.correctAnswer];
+    return `Options (${ids.join(', ')})`;
+  }
+  if (qType === 'NAT') {
+    return `${q.numericAnswer}${q.tolerance ? ` (±${q.tolerance})` : ''}`;
+  }
+  if (qType === 'DESCRIPTIVE') {
+    return 'Model Evaluation Rubric Below';
+  }
+  return `Option (${q.correctAnswer})${q.options?.[q.correctAnswer] ? ` - ${q.options[q.correctAnswer]}` : ''}`;
+}
 
 /**
  * Builds engine metadata for a Firestore-backed subject test
@@ -155,6 +207,7 @@ export default function MockTestEnginePage() {
       Boolean(
         mockId &&
           (mockId === 'custom' ||
+            mockId.startsWith('ai-mock-') ||
             mockId.startsWith('rrb-') ||
             mockId.startsWith('ssc-') ||
             mockId.startsWith('appsc-') ||
@@ -221,6 +274,30 @@ export default function MockTestEnginePage() {
 
     (async () => {
       try {
+        if (mockId && mockId.startsWith('ai-mock-')) {
+          const aiPkg = await getAIMockTestById(mockId);
+          if (!active) return;
+          if (aiPkg && Array.isArray(aiPkg.questions) && aiPkg.questions.length > 0) {
+            const normalizedMeta = {
+              ...aiPkg,
+              marks: aiPkg.totalMarks || aiPkg.questions.length,
+              timeMinutes: aiPkg.timeMinutes || 30,
+              marksPerQuestion: aiPkg.marksPerQuestion ?? 1,
+              negativeMarking: aiPkg.negativeMarking ?? 0.25,
+              category: aiPkg.examName || 'AI Mock Test',
+              difficulty: aiPkg.difficulty || 'Moderate',
+              isAiGenerated: true,
+            };
+            setRrbTestState({ loading: false, meta: normalizedMeta, questions: aiPkg.questions });
+            if (aiPkg.language === 'te') setDisplayLanguage('te');
+            else if (aiPkg.language === 'en') setDisplayLanguage('en');
+            else setDisplayLanguage('bilingual');
+          } else {
+            setRrbTestState({ loading: false, meta: null, questions: [] });
+          }
+          return;
+        }
+
         const customQuery =
           mockId === 'custom'
             ? {
@@ -312,6 +389,7 @@ export default function MockTestEnginePage() {
   const [submitConfirmOpen, setSubmitConfirmOpen] = useState(false);
   const [mobilePaletteOpen, setMobilePaletteOpen] = useState(false);
   const [fontSize, setFontSize] = useState('base'); // 'sm' | 'base' | 'lg'
+  const [displayLanguage, setDisplayLanguage] = useState('bilingual'); // 'en' | 'te' | 'bilingual'
   const [solutionFilter, setSolutionFilter] = useState('all'); // 'all' | 'correct' | 'incorrect' | 'unattempted'
   const isSubmittingRef = useRef(false);
 
@@ -320,6 +398,42 @@ export default function MockTestEnginePage() {
     isSubmittingRef.current = true;
     setSubmitConfirmOpen(false);
     setIsSubmitted(true);
+
+    // Record attempt metrics silently for adaptive weak-topic detection
+    try {
+      const analyticsSnapshot = computeTestResultAnalytics(
+        allQuestions,
+        selectedAnswers,
+        questionTimeSpent,
+        mockMeta || {},
+        Math.max(0, (mockMeta?.timeMinutes || 60) * 60 - timeRemaining)
+      );
+      recordMockAttempt({
+        mockId,
+        examId: mockMeta?.examId || '',
+        examName: mockMeta?.examName || mockMeta?.category || '',
+        title: mockMeta?.title || 'Mock Test',
+        accuracy: analyticsSnapshot.stats.accuracy,
+        score: analyticsSnapshot.stats.score,
+        maxMarks: analyticsSnapshot.stats.maxMarks,
+        attempted: analyticsSnapshot.stats.attempted,
+        totalQuestions: analyticsSnapshot.stats.total,
+        avgTimePerQuestion: analyticsSnapshot.stats.avgTimePerQuestion,
+        topics: analyticsSnapshot.topics.map((t) => ({
+          topicId: t.topicId || t.topic,
+          name: t.topic,
+          subjectId: t.subjectId || '',
+          total: t.total,
+          attempted: t.attempted,
+          correct: t.correct,
+          wrong: t.incorrect,
+          totalTimeSec: t.timeSpentSeconds,
+        })),
+        weakTopics: analyticsSnapshot.weakTopics.map((w) => w.topic),
+      }).catch(() => {});
+    } catch {
+      // non-blocking attempt persistence
+    }
   };
 
   // Pre-test instructions & test controls
@@ -498,9 +612,27 @@ export default function MockTestEnginePage() {
 
   const currentQ = allQuestions[currentIndex] || null;
 
-  // Question options selection
+  // Question options selection (MCQ single-select & MSQ multi-select toggle)
   const handleSelectOption = (letter) => {
     if (!currentQ || isSubmitted) return;
+    const isMsq = String(currentQ.questionType || 'MCQ').toUpperCase() === 'MSQ';
+
+    if (isMsq) {
+      setSelectedAnswers((prev) => {
+        const currentArr = Array.isArray(prev[currentQ.id]) ? prev[currentQ.id] : [];
+        const exists = currentArr.includes(letter);
+        const nextArr = exists
+          ? currentArr.filter((item) => item !== letter)
+          : [...currentArr, letter].sort();
+        if (nextArr.length === 0) {
+          const copy = { ...prev };
+          delete copy[currentQ.id];
+          return copy;
+        }
+        return { ...prev, [currentQ.id]: nextArr };
+      });
+      return;
+    }
 
     if (activeMode === 'practice') {
       setSelectedAnswers((prev) => ({
@@ -517,6 +649,19 @@ export default function MockTestEnginePage() {
         return { ...prev, [currentQ.id]: letter };
       });
     }
+  };
+
+  const handleTextResponseChange = (value) => {
+    if (!currentQ || isSubmitted) return;
+    const raw = String(value ?? '');
+    setSelectedAnswers((prev) => {
+      if (!raw) {
+        const copy = { ...prev };
+        delete copy[currentQ.id];
+        return copy;
+      }
+      return { ...prev, [currentQ.id]: raw };
+    });
   };
 
   // Clear current response
@@ -652,129 +797,49 @@ export default function MockTestEnginePage() {
     return { answered, marked, markedAnswered, notAnswered, unvisited };
   }, [allQuestions, selectedAnswers, markedForReview, visitedQuestions]);
 
-  // Overall Performance Statistics (supports per-question marksPerQuestion & negativeMarkingPerQuestion)
+  // Overall Performance Statistics & Multi-Dimensional Analytics
   const defaultMarksPerQ = mockMeta?.marksPerQuestion ?? (examAgency === 'SSC' ? 2 : 1);
   const defaultNegRate = mockMeta?.negativeMarking ?? (examAgency === 'SSC' ? 0.5 : 0.33);
 
-  const stats = useMemo(() => {
-    let correct = 0;
-    let incorrect = 0;
-    let unattempted = 0;
-    let earnedMarks = 0;
-    let totalDeduction = 0;
-    let maxMarks = 0;
-    const distinctPositive = new Set();
-    const distinctNegative = new Set();
-
-    allQuestions.forEach((q) => {
-      const qPos = q.marksPerQuestion ?? defaultMarksPerQ;
-      const qNeg = q.negativeMarkingPerQuestion ?? defaultNegRate;
-      maxMarks += qPos;
-      distinctPositive.add(qPos);
-      distinctNegative.add(qNeg);
-
-      const chosen = selectedAnswers[q.id];
-      if (!chosen) {
-        unattempted++;
-      } else if (chosen === q.correctAnswer) {
-        correct++;
-        earnedMarks += qPos;
-      } else {
-        incorrect++;
-        totalDeduction += qNeg;
-      }
-    });
-
-    const attempted = correct + incorrect;
-    const rawScore = earnedMarks - totalDeduction;
-    const score = Math.max(0, Number(rawScore.toFixed(2)));
-    const accuracy = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
+  const analyticsReport = useMemo(() => {
     const totalSecs = (mockMeta?.timeMinutes || 60) * 60;
-    const timeSpent = Math.max(0, totalSecs - timeRemaining);
+    const fallbackTimeSpent = Math.max(0, totalSecs - timeRemaining);
+    return computeTestResultAnalytics(
+      allQuestions,
+      selectedAnswers,
+      questionTimeSpent,
+      {
+        ...mockMeta,
+        marksPerQuestion: defaultMarksPerQ,
+        negativeMarking: defaultNegRate,
+      },
+      fallbackTimeSpent
+    );
+  }, [allQuestions, selectedAnswers, questionTimeSpent, mockMeta, timeRemaining, defaultMarksPerQ, defaultNegRate]);
 
-    return {
-      total: allQuestions.length,
-      attempted,
-      unattempted,
-      correct,
-      incorrect,
-      marksPerQuestion: defaultMarksPerQ,
-      negativeMarking: defaultNegRate,
-      hasVariableMarking: distinctPositive.size > 1 || distinctNegative.size > 1,
-      maxMarks: Number(maxMarks.toFixed(2)),
-      negativeDeduction: Number(totalDeduction.toFixed(2)),
-      score,
-      accuracy,
-      timeSpent
-    };
-  }, [allQuestions, selectedAnswers, mockMeta, timeRemaining, defaultMarksPerQ, defaultNegRate]);
+  const stats = analyticsReport.stats;
 
-  // Subject-wise and Topic-wise Breakdown
-  const breakdownStats = useMemo(() => {
-    const subjectMap = {};
-    const topicMap = {};
-
-    allQuestions.forEach((q) => {
-      const sub = q.sectionName || q.subject || q.targetSubject || mockMeta?.subjectLabel || 'General Knowledge';
-      const top = q.topic || q.subtopic || 'General Practice';
-      const qPos = q.marksPerQuestion ?? defaultMarksPerQ;
-      const qNeg = q.negativeMarkingPerQuestion ?? defaultNegRate;
-      const ans = selectedAnswers[q.id];
-      const isAttempted = ans !== undefined;
-      const isCorrect = isAttempted && ans === q.correctAnswer;
-      const isIncorrect = isAttempted && ans !== q.correctAnswer;
-
-      if (!subjectMap[sub]) {
-        subjectMap[sub] = { subject: sub, total: 0, attempted: 0, correct: 0, incorrect: 0, unattempted: 0, earnedMarks: 0, deductedMarks: 0 };
-      }
-      subjectMap[sub].total++;
-      if (isAttempted) subjectMap[sub].attempted++;
-      else subjectMap[sub].unattempted++;
-      if (isCorrect) {
-        subjectMap[sub].correct++;
-        subjectMap[sub].earnedMarks += qPos;
-      }
-      if (isIncorrect) {
-        subjectMap[sub].incorrect++;
-        subjectMap[sub].deductedMarks += qNeg;
-      }
-
-      if (!topicMap[top]) {
-        topicMap[top] = { topic: top, subject: sub, total: 0, attempted: 0, correct: 0, incorrect: 0, unattempted: 0 };
-      }
-      topicMap[top].total++;
-      if (isAttempted) topicMap[top].attempted++;
-      else topicMap[top].unattempted++;
-      if (isCorrect) topicMap[top].correct++;
-      if (isIncorrect) topicMap[top].incorrect++;
-    });
-
-    const subjects = Object.values(subjectMap).map((s) => {
-      const marks = Number(Math.max(0, s.earnedMarks - s.deductedMarks).toFixed(2));
-      const accuracy = s.attempted > 0 ? Math.round((s.correct / s.attempted) * 100) : 0;
-      return { ...s, marks, accuracy };
-    });
-
-    const topics = Object.values(topicMap).map((t) => {
-      const accuracy = t.attempted > 0 ? Math.round((t.correct / t.attempted) * 100) : 0;
-      let status = 'Moderate';
-      if (t.attempted === 0) status = 'Unattempted';
-      else if (accuracy >= 70) status = 'Strong';
-      else if (accuracy < 40) status = 'Needs Focus';
-      return { ...t, accuracy, status };
-    });
-
-    return { subjects, topics };
-  }, [allQuestions, selectedAnswers, mockMeta, defaultMarksPerQ, defaultNegRate]);
+  // Subject-wise, Topic-wise, Difficulty, Source & Strong/Weak Topic Breakdown
+  const breakdownStats = useMemo(
+    () => ({
+      subjects: analyticsReport.subjects,
+      topics: analyticsReport.topics,
+      difficulties: analyticsReport.difficulties,
+      sources: analyticsReport.sources,
+      strongTopics: analyticsReport.strongTopics,
+      weakTopics: analyticsReport.weakTopics,
+    }),
+    [analyticsReport]
+  );
 
   // Questions filtered for Solutions mode
   const filteredSolutionsQuestions = useMemo(() => {
     if (solutionFilter === 'all') return allQuestions;
     return allQuestions.filter((q) => {
-      const ans = selectedAnswers[q.id];
-      if (solutionFilter === 'correct') return ans === q.correctAnswer;
-      if (solutionFilter === 'incorrect') return ans && ans !== q.correctAnswer;
-      if (solutionFilter === 'unattempted') return !ans;
+      const res = evaluateQuestionResponse(q, selectedAnswers[q.id]);
+      if (solutionFilter === 'correct') return res.attempted && res.correct;
+      if (solutionFilter === 'incorrect') return res.attempted && !res.correct;
+      if (solutionFilter === 'unattempted') return !res.attempted;
       return true;
     });
   }, [allQuestions, selectedAnswers, solutionFilter]);
@@ -1263,8 +1328,30 @@ export default function MockTestEnginePage() {
             </button>
           </div>
 
-          {/* Right Action: Pause & Red Countdown Timer Badge & Palette Button */}
+          {/* Right Action: Live Language Switcher + Pause & Red Countdown Timer Badge & Palette Button */}
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <div className="flex items-center bg-slate-100 rounded-lg p-0.5 border border-slate-200 text-[10px] sm:text-[11px] font-bold shrink-0">
+              {[
+                { id: 'en', label: 'EN' },
+                { id: 'te', label: 'తె' },
+                { id: 'bilingual', label: 'Dual' },
+              ].map((langOpt) => (
+                <button
+                  key={langOpt.id}
+                  type="button"
+                  onClick={() => setDisplayLanguage(langOpt.id)}
+                  className={`px-1.5 sm:px-2 py-1 rounded-md transition cursor-pointer ${
+                    displayLanguage === langOpt.id
+                      ? 'bg-[#12345A] text-white shadow-2xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                  title={`Switch display language to ${langOpt.label}`}
+                >
+                  {langOpt.label}
+                </button>
+              ))}
+            </div>
+
             {activeMode === 'cbt' && !isSubmitted && (
               <>
                 {/* Pause Button */}
@@ -1376,25 +1463,30 @@ export default function MockTestEnginePage() {
                 </p>
 
                 {/* Performance Cards */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-4">
                   <div className="bg-emerald-50 rounded-2xl p-4 border border-emerald-100">
-                    <div className="text-2xl font-black text-emerald-700">{stats.correct}</div>
+                    <div className="text-2xl font-black text-emerald-700 tabular-nums">{stats.correct}</div>
                     <div className="text-xs font-semibold text-emerald-800">Correct</div>
                   </div>
 
                   <div className="bg-rose-50 rounded-2xl p-4 border border-rose-100">
-                    <div className="text-2xl font-black text-rose-700">{stats.incorrect}</div>
+                    <div className="text-2xl font-black text-rose-700 tabular-nums">{stats.incorrect}</div>
                     <div className="text-xs font-semibold text-rose-800">Incorrect (-{stats.negativeDeduction})</div>
                   </div>
 
                   <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200">
-                    <div className="text-2xl font-black text-slate-700">{stats.unattempted}</div>
+                    <div className="text-2xl font-black text-slate-700 tabular-nums">{stats.unattempted}</div>
                     <div className="text-xs font-semibold text-slate-600">Unattempted</div>
                   </div>
 
                   <div className="bg-[#EAF3FF] rounded-2xl p-4 border border-[#2468B4]/20">
-                    <div className="text-2xl font-black text-[#12345A]">{stats.accuracy}%</div>
+                    <div className="text-2xl font-black text-[#12345A] tabular-nums">{stats.accuracy}%</div>
                     <div className="text-xs font-semibold text-slate-700">Accuracy</div>
+                  </div>
+
+                  <div className="bg-amber-50/70 rounded-2xl p-4 border border-amber-200/80 col-span-2 sm:col-span-1">
+                    <div className="text-2xl font-black text-amber-900 tabular-nums">{stats.avgTimePerQuestion}s</div>
+                    <div className="text-xs font-semibold text-amber-800">Avg Time / Q</div>
                   </div>
                 </div>
 
@@ -1493,6 +1585,135 @@ export default function MockTestEnginePage() {
               </div>
             )}
 
+            {/* Difficulty & Source Provenance Breakdown Grid */}
+            {(breakdownStats.difficulties.length > 0 || breakdownStats.sources.length > 0) && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {breakdownStats.difficulties.length > 0 && (
+                  <div className="bg-white rounded-3xl p-5 border border-[#E3EAF2] shadow-xs space-y-3">
+                    <h3 className="text-sm sm:text-base font-black text-[#12345A]">Difficulty-Wise Accuracy</h3>
+                    <div className="space-y-2">
+                      {breakdownStats.difficulties.map((d) => (
+                        <div key={d.difficulty} className="flex items-center justify-between text-xs bg-slate-50 border border-slate-100 rounded-xl px-3.5 py-2.5">
+                          <span className="font-bold text-slate-800">{d.difficulty}</span>
+                          <div className="flex items-center gap-3 tabular-nums">
+                            <span className="text-emerald-700 font-bold">{d.correct} / {d.total}</span>
+                            <span className="font-black text-[#12345A] w-10 text-right">{d.accuracy}%</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {breakdownStats.sources.length > 0 && (
+                  <div className="bg-white rounded-3xl p-5 border border-[#E3EAF2] shadow-xs space-y-3">
+                    <h3 className="text-sm sm:text-base font-black text-[#12345A]">Source Provenance Breakdown</h3>
+                    <div className="space-y-2">
+                      {breakdownStats.sources.map((s) => (
+                        <div key={s.sourceType} className="flex items-center justify-between text-xs bg-slate-50 border border-slate-100 rounded-xl px-3.5 py-2.5">
+                          <span className="font-bold text-slate-800">{s.sourceType.replace(/_/g, ' ')}</span>
+                          <div className="flex items-center gap-3 tabular-nums">
+                            <span className="text-emerald-700 font-bold">{s.correct} / {s.total}</span>
+                            <span className="font-black text-[#12345A] w-10 text-right">{s.accuracy}%</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Strong vs Weak Topics + Targeted Next Actions */}
+            {(breakdownStats.weakTopics.length > 0 || breakdownStats.strongTopics.length > 0) && (
+              <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#E3EAF2] shadow-xs space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 className="text-base sm:text-lg font-black text-[#12345A]">
+                      Strong &amp; Weak Topics Summary
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Targeted focus areas based on your actual accuracy in this test
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {breakdownStats.weakTopics.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const weakSet = new Set(breakdownStats.weakTopics.map((w) => w.topic));
+                          const weakQs = baseQuestions.filter((q) => weakSet.has(q.topic || q.subtopic || 'General Practice'));
+                          if (weakQs.length > 0) {
+                            isSubmittingRef.current = false;
+                            setPracticeSubset(weakQs);
+                            setSelectedAnswers({});
+                            setMarkedForReview({});
+                            setVisitedQuestions(new Set([0]));
+                            setQuestionTimeSpent({});
+                            setCurrentIndex(0);
+                            setActiveMode('practice');
+                            setIsSubmitted(false);
+                            setSolutionFilter('all');
+                          }
+                        }}
+                        className="px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold cursor-pointer min-h-[40px]"
+                      >
+                        Practice Weak Topics
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const weakList = breakdownStats.weakTopics.slice(0, 4).map((w) => w.topic).join(', ');
+                        const prompt = weakList
+                          ? `Create a mock test for ${mockMeta?.examName || 'Competitive Exams'} focused on my weak topics: ${weakList}`
+                          : `Create a targeted improvement mock test for ${mockMeta?.examName || 'Competitive Exams'}`;
+                        navigate(`/ai-tutor?mockPrompt=${encodeURIComponent(prompt)}`);
+                      }}
+                      className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer min-h-[40px]"
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>Generate Improvement Test</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                  <div className="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-3.5 space-y-1.5">
+                    <div className="font-bold text-emerald-900">Strong Topics</div>
+                    {breakdownStats.strongTopics.length > 0 ? (
+                      <div className="flex flex-wrap gap-1.5">
+                        {breakdownStats.strongTopics.map((t) => (
+                          <span key={t.topic} className="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 font-semibold text-emerald-800">
+                            {t.topic} ({t.accuracy}%)
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-emerald-800/80">Keep practicing to lock in 70%+ topic mastery.</p>
+                    )}
+                  </div>
+
+                  <div className="rounded-2xl bg-rose-50/70 border border-rose-200 p-3.5 space-y-1.5">
+                    <div className="font-bold text-rose-900">Needs Focus (Weak Topics)</div>
+                    {breakdownStats.weakTopics.length > 0 ? (
+                      <div className="flex flex-wrap gap-1.5">
+                        {breakdownStats.weakTopics.map((t) => (
+                          <span key={t.topic} className="px-2.5 py-1 rounded-lg bg-white border border-rose-200 font-semibold text-rose-800">
+                            {t.topic} ({t.accuracy}%)
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-rose-800/80">No weak topics flagged in this attempt.</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Topic-Wise Performance Breakdown Table */}
             {breakdownStats.topics.length > 0 && (
               <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#E3EAF2] shadow-xs space-y-3">
@@ -1515,9 +1736,9 @@ export default function MockTestEnginePage() {
                       {breakdownStats.topics.map((top, idx) => (
                         <tr key={idx} className="hover:bg-slate-50/50">
                           <td className="py-3 px-3 font-bold text-slate-800">{top.topic}</td>
-                          <td className="py-3 px-3 text-center font-semibold text-slate-600">{top.total}</td>
-                          <td className="py-3 px-3 text-center font-bold text-emerald-600">{top.correct}</td>
-                          <td className="py-3 px-3 text-center font-black text-slate-800">{top.accuracy}%</td>
+                          <td className="py-3 px-3 text-center font-semibold text-slate-600 tabular-nums">{top.total}</td>
+                          <td className="py-3 px-3 text-center font-bold text-emerald-600 tabular-nums">{top.correct}</td>
+                          <td className="py-3 px-3 text-center font-black text-slate-800 tabular-nums">{top.accuracy}%</td>
                           <td className="py-3 px-3 text-right">
                             <span
                               className={`px-2 py-0.5 rounded-full font-bold text-[10.5px] ${
@@ -1556,6 +1777,27 @@ export default function MockTestEnginePage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex items-center bg-slate-100 rounded-full p-0.5 border border-slate-200 text-xs font-bold">
+                    {[
+                      { id: 'en', label: 'EN' },
+                      { id: 'te', label: 'తెలుగు' },
+                      { id: 'bilingual', label: 'EN+TE' },
+                    ].map((langOpt) => (
+                      <button
+                        key={langOpt.id}
+                        type="button"
+                        onClick={() => setDisplayLanguage(langOpt.id)}
+                        className={`px-2.5 py-1 rounded-full transition cursor-pointer ${
+                          displayLanguage === langOpt.id
+                            ? 'bg-[#12345A] text-white shadow-xs'
+                            : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                      >
+                        {langOpt.label}
+                      </button>
+                    ))}
+                  </div>
+
                   {mockMeta?.isRandomizedPool && (
                     <button
                       type="button"
@@ -1624,7 +1866,14 @@ export default function MockTestEnginePage() {
 
             {/* List of Questions with Expanded Explanations */}
             <div className="space-y-4">
-              {filteredSolutionsQuestions.map((q, idx) => (
+              {filteredSolutionsQuestions.map((q, idx) => {
+                const stemObj = resolveQuestionStem(q, displayLanguage);
+                const explObj = resolveExplanationText(q, displayLanguage);
+                const qType = String(q.questionType || 'MCQ').toUpperCase();
+                const expectedAnswerLabel = formatCorrectAnswerText(q);
+                const stemForTutor = typeof q.question === 'string' ? q.question : q.question?.en || stemObj.primary;
+
+                return (
                 <div
                   key={q.id}
                   className="bg-white rounded-3xl p-5 sm:p-6 border border-[#E3EAF2] shadow-xs space-y-3"
@@ -1633,17 +1882,31 @@ export default function MockTestEnginePage() {
                     <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
                       Question {q.qNumber || idx + 1} · {q.topic}
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EAF3FF] text-[#12345A]">
-                      {q.difficulty || 'Medium'}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {q.sourceType && (
+                        <span className="px-2 py-0.5 rounded-md text-[10.5px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                          {q.sourceType.replace(/_/g, ' ')}
+                        </span>
+                      )}
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EAF3FF] text-[#12345A]">
+                        {q.difficulty || 'Moderate'}
+                      </span>
+                    </div>
                   </div>
 
+                  {q.passage && (
+                    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-700 leading-relaxed">
+                      <strong className="text-slate-900 block mb-1">Passage:</strong>
+                      {typeof q.passage === 'string' ? q.passage : q.passage.en || q.passage.te}
+                    </div>
+                  )}
+
                   <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
-                    {q.question}
+                    {stemObj.primary}
                   </h3>
 
-                  {q.questionTe && (
-                    <p className="text-sm text-slate-600 leading-relaxed -mt-1">{q.questionTe}</p>
+                  {stemObj.secondary && (
+                    <p className="text-sm text-slate-600 leading-relaxed -mt-1">{stemObj.secondary}</p>
                   )}
 
                   {sanitizeMediaUrl(q.imageUrl, '') && (
@@ -1658,10 +1921,31 @@ export default function MockTestEnginePage() {
 
                   <QuestionAttribution question={q} />
 
+                  {(qType === 'NAT' || qType === 'DESCRIPTIVE') ? (
+                    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-xs space-y-1.5">
+                      <div>
+                        <span className="font-bold text-slate-600">Your Response: </span>
+                        <span className="font-semibold text-slate-900">{selectedAnswers[q.id] || 'Not attempted'}</span>
+                      </div>
+                      {qType === 'DESCRIPTIVE' && q.modelAnswer && (
+                        <div className="pt-1 border-t border-slate-200 text-slate-700 leading-relaxed">
+                          <strong className="text-slate-900">Model Answer: </strong>
+                          {typeof q.modelAnswer === 'string' ? q.modelAnswer : q.modelAnswer.en || q.modelAnswer.te}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
                     {['A', 'B', 'C', 'D'].map((opt) => {
-                      const isCorrect = opt === q.correctAnswer;
-                      const userPick = selectedAnswers[q.id] === opt;
+                      const optObj = resolveOptionText(q, opt, displayLanguage);
+                      const isCorrect =
+                        qType === 'MSQ'
+                          ? Array.isArray(q.correctOptionIds) && q.correctOptionIds.includes(opt)
+                          : opt === q.correctAnswer;
+                      const userPick =
+                        qType === 'MSQ'
+                          ? Array.isArray(selectedAnswers[q.id]) && selectedAnswers[q.id].includes(opt)
+                          : selectedAnswers[q.id] === opt;
 
                       return (
                         <div
@@ -1686,10 +1970,10 @@ export default function MockTestEnginePage() {
                             {opt}
                           </span>
                           <span className="pt-0.5">
-                            {q.options[opt]}
-                            {q.optionsTe?.[opt] && (
+                            {optObj.primary}
+                            {optObj.secondary && (
                               <span className="block text-[11px] font-normal text-slate-500 mt-0.5">
-                                {q.optionsTe[opt]}
+                                {optObj.secondary}
                               </span>
                             )}
                           </span>
@@ -1697,41 +1981,39 @@ export default function MockTestEnginePage() {
                       );
                     })}
                   </div>
+                  )}
 
                   <div className="bg-[#EAF3FF]/60 rounded-2xl p-4 border border-[#2468B4]/20 space-y-1.5 mt-2">
                     <div className="flex items-center gap-1.5 text-xs font-bold text-[#12345A]">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                      <span>Correct Answer: Option ({q.correctAnswer}) - {q.options[q.correctAnswer]}</span>
+                      <span>Correct Answer: {expectedAnswerLabel}</span>
                     </div>
-                    {q.explanation && (
+                    {explObj.primary && (
                       <p className="text-xs text-slate-700 leading-relaxed pt-1">
                         <strong className="text-slate-900">Explanation: </strong>
-                        {q.explanation}
-                        {q.explanationTe && (
-                          <span className="block mt-1.5 text-slate-600">{q.explanationTe}</span>
+                        {explObj.primary}
+                        {explObj.secondary && (
+                          <span className="block mt-1.5 text-slate-600">{explObj.secondary}</span>
                         )}
                       </p>
                     )}
 
                     <AIQuestionTutor
                       key={`sol-ai-${q.id}`}
-                      questionText={q.question}
+                      questionText={stemForTutor}
                       options={['A', 'B', 'C', 'D'].map((opt) => q.options?.[opt] || '').filter(Boolean)}
-                      correctAnswer={`${q.correctAnswer}. ${q.options?.[q.correctAnswer] || ''}`}
-                      userAnswer={
-                        selectedAnswers[q.id]
-                          ? `${selectedAnswers[q.id]}. ${q.options?.[selectedAnswers[q.id]] || ''}`
-                          : ''
-                      }
+                      correctAnswer={expectedAnswerLabel}
+                      userAnswer={formatUserResponseText(q, selectedAnswers[q.id])}
                       subject={q.subject || mockMeta?.month || ''}
                       topic={q.topic || ''}
                       examName={q.examName || mockMeta?.title || ''}
-                      existingExplanation={q.explanation || ''}
+                      existingExplanation={explObj.primary || ''}
                       compact
                     />
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         ) : (
@@ -1848,109 +2130,187 @@ export default function MockTestEnginePage() {
                 {/* Exam / year / source attribution */}
                 <QuestionAttribution question={currentQ} className="-mt-1.5 sm:-mt-2" />
 
-                {/* Question Text with decreased mobile font size */}
-                <div
-                  className={`text-slate-900 font-bold leading-relaxed ${
-                    fontSize === 'sm'
-                      ? 'text-xs sm:text-sm'
-                      : fontSize === 'lg'
-                      ? 'text-sm sm:text-xl'
-                      : 'text-xs sm:text-base md:text-lg'
-                  }`}
-                >
-                  {typeof currentQ.question === 'string'
-                    ? currentQ.question
-                    : (typeof currentQ.question?.en === 'string'
-                        ? currentQ.question.en
-                        : (typeof currentQ.question?.te === 'string' ? currentQ.question.te : 'Question not available'))}
-                  {currentQ.questionTe && typeof currentQ.questionTe === 'string' && (
-                    <p className="mt-1.5 text-[11px] sm:text-sm font-normal text-slate-600 leading-relaxed">
-                      {currentQ.questionTe}
-                    </p>
-                  )}
-                  {sanitizeMediaUrl(currentQ.imageUrl, '') && (
-                    <div className="mt-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3 flex justify-center">
-                      <img
-                        src={sanitizeMediaUrl(currentQ.imageUrl, '')}
-                        alt={`Question ${currentIndex + 1} diagram`}
-                        className="max-h-64 w-auto object-contain rounded-lg"
-                      />
-                    </div>
-                  )}
-                </div>
+                {/* Reading Comprehension Passage Card (when present) */}
+                {currentQ.passage && (
+                  <div className="rounded-2xl border border-[#DCE6F5] bg-[#F8FAFF] p-3.5 sm:p-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#2468B4] block mb-1">
+                      Reading Comprehension Passage
+                    </span>
+                    {typeof currentQ.passage === 'string'
+                      ? currentQ.passage
+                      : displayLanguage === 'te' && currentQ.passage.te
+                      ? currentQ.passage.te
+                      : currentQ.passage.en || currentQ.passage.te}
+                  </div>
+                )}
 
-                {/* Options List with Radio buttons matching Image 2 */}
-                <div className="space-y-2 sm:space-y-3 pt-1">
-                  {['A', 'B', 'C', 'D'].map((opt) => {
-                    const isSelected = selectedAnswers[currentQ.id] === opt;
-                    const isPractice = activeMode === 'practice';
-                    const isPracticeAnswered = isPractice && selectedAnswers[currentQ.id];
-                    const isCorrect = opt === currentQ.correctAnswer;
-
-                    let optionStyle =
-                      'bg-white border-slate-200/90 hover:border-slate-300 hover:bg-slate-50/60 text-slate-800';
-
-                    if (isPracticeAnswered) {
-                      if (isCorrect) {
-                        optionStyle =
-                          'bg-emerald-50 border-emerald-400 text-emerald-950 font-bold shadow-2xs';
-                      } else if (isSelected) {
-                        optionStyle =
-                          'bg-rose-50 border-rose-400 text-rose-950 font-bold shadow-2xs';
-                      }
-                    } else if (isSelected) {
-                      optionStyle =
-                        'bg-[#EAF3FF] border-[#2468B4] text-[#12345A] font-bold shadow-2xs ring-1 ring-[#2468B4]';
-                    }
-
-                    return (
-                      <button
-                        key={opt}
-                        type="button"
-                        onClick={() => handleSelectOption(opt)}
-                        disabled={isPracticeAnswered}
-                        className={`w-full text-left p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border transition-all flex items-center gap-2.5 sm:gap-3.5 cursor-pointer ${optionStyle}`}
-                      >
-                        <div
-                          className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
-                            isPracticeAnswered && isCorrect
-                              ? 'border-emerald-600 bg-emerald-600'
-                              : isPracticeAnswered && isSelected
-                              ? 'border-rose-600 bg-rose-600'
-                              : isSelected
-                              ? 'border-[#12345A] bg-[#12345A]'
-                              : 'border-slate-400 bg-white'
-                          }`}
-                        >
-                          {isSelected && <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-white" />}
+                {/* Question Text with live language & font size */}
+                {(() => {
+                  const stemObj = resolveQuestionStem(currentQ, displayLanguage);
+                  return (
+                    <div
+                      className={`text-slate-900 font-bold leading-relaxed ${
+                        fontSize === 'sm'
+                          ? 'text-xs sm:text-sm'
+                          : fontSize === 'lg'
+                          ? 'text-sm sm:text-xl'
+                          : 'text-xs sm:text-base md:text-lg'
+                      }`}
+                    >
+                      {stemObj.primary}
+                      {stemObj.secondary && (
+                        <p className="mt-1.5 text-[11px] sm:text-sm font-normal text-slate-600 leading-relaxed">
+                          {stemObj.secondary}
+                        </p>
+                      )}
+                      {sanitizeMediaUrl(currentQ.imageUrl, '') && (
+                        <div className="mt-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3 flex justify-center">
+                          <img
+                            src={sanitizeMediaUrl(currentQ.imageUrl, '')}
+                            alt={`Question ${currentIndex + 1} diagram`}
+                            className="max-h-64 w-auto object-contain rounded-lg"
+                          />
                         </div>
+                      )}
+                    </div>
+                  );
+                })()}
 
-                        <span className="font-bold text-xs sm:text-base mr-0.5 sm:mr-1">{opt}.</span>
+                {/* Interactive Response Control: MCQ, MSQ, NAT, or DESCRIPTIVE */}
+                {(() => {
+                  const qType = String(currentQ.questionType || 'MCQ').toUpperCase();
+                  const isPractice = activeMode === 'practice';
+                  const userVal = selectedAnswers[currentQ.id];
+                  const isPracticeAnswered = isPractice && userVal !== undefined && userVal !== '' && (!Array.isArray(userVal) || userVal.length > 0);
 
-                        <span className="text-xs sm:text-base leading-snug flex-1">
-                          {currentQ.options[opt]}
-                          {currentQ.optionsTe?.[opt] && (
-                            <span className="block text-[11px] sm:text-xs font-normal text-slate-500 mt-0.5">
-                              {currentQ.optionsTe[opt]}
-                            </span>
-                          )}
-                        </span>
-                      </button>
+                  if (qType === 'NAT') {
+                    return (
+                      <div className="space-y-2 pt-1">
+                        <label className="block text-xs font-bold text-slate-600">
+                          Numerical Answer (NAT)
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            value={typeof userVal === 'string' ? userVal : ''}
+                            disabled={isPracticeAnswered}
+                            onChange={(e) => handleTextResponseChange(e.target.value)}
+                            placeholder="Enter exact numerical value (e.g., 42.5)"
+                            className="mt-1.5 w-full max-w-xs px-4 py-3 rounded-xl border border-slate-300 bg-white focus:border-[#2468B4] focus:outline-hidden text-sm font-bold text-[#12345A] tabular-nums"
+                          />
+                        </label>
+                      </div>
                     );
-                  })}
-                </div>
+                  }
+
+                  if (qType === 'DESCRIPTIVE') {
+                    return (
+                      <div className="space-y-2 pt-1">
+                        <label className="block text-xs font-bold text-slate-600">
+                          Descriptive Response
+                          <textarea
+                            rows={5}
+                            value={typeof userVal === 'string' ? userVal : ''}
+                            disabled={isPracticeAnswered}
+                            onChange={(e) => handleTextResponseChange(e.target.value)}
+                            placeholder="Write your structured answer covering key points and definitions..."
+                            className="mt-1.5 w-full px-4 py-3 rounded-xl border border-slate-300 bg-white focus:border-[#2468B4] focus:outline-hidden text-xs sm:text-sm text-slate-800 leading-relaxed"
+                          />
+                        </label>
+                      </div>
+                    );
+                  }
+
+                  const isMsq = qType === 'MSQ';
+                  return (
+                    <div className="space-y-2 sm:space-y-3 pt-1">
+                      {isMsq && (
+                        <div className="text-[11px] font-bold text-[#2468B4]">
+                          Multiple Select Question (MSQ) — Select ALL correct options
+                        </div>
+                      )}
+                      {['A', 'B', 'C', 'D'].map((opt) => {
+                        const optObj = resolveOptionText(currentQ, opt, displayLanguage);
+                        const isSelected = isMsq
+                          ? Array.isArray(userVal) && userVal.includes(opt)
+                          : userVal === opt;
+                        const isCorrect = isMsq
+                          ? Array.isArray(currentQ.correctOptionIds) && currentQ.correctOptionIds.includes(opt)
+                          : opt === currentQ.correctAnswer;
+
+                        let optionStyle =
+                          'bg-white border-slate-200/90 hover:border-slate-300 hover:bg-slate-50/60 text-slate-800';
+
+                        if (isPracticeAnswered) {
+                          if (isCorrect) {
+                            optionStyle =
+                              'bg-emerald-50 border-emerald-400 text-emerald-950 font-bold shadow-2xs';
+                          } else if (isSelected) {
+                            optionStyle =
+                              'bg-rose-50 border-rose-400 text-rose-950 font-bold shadow-2xs';
+                          }
+                        } else if (isSelected) {
+                          optionStyle =
+                            'bg-[#EAF3FF] border-[#2468B4] text-[#12345A] font-bold shadow-2xs ring-1 ring-[#2468B4]';
+                        }
+
+                        return (
+                          <button
+                            key={opt}
+                            type="button"
+                            onClick={() => handleSelectOption(opt)}
+                            disabled={isPracticeAnswered}
+                            className={`w-full text-left p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border transition-all flex items-center gap-2.5 sm:gap-3.5 cursor-pointer ${optionStyle}`}
+                          >
+                            <div
+                              className={`w-4 h-4 sm:w-5 sm:h-5 ${isMsq ? 'rounded-md' : 'rounded-full'} border-2 flex items-center justify-center shrink-0 transition-colors ${
+                                isPracticeAnswered && isCorrect
+                                  ? 'border-emerald-600 bg-emerald-600'
+                                  : isPracticeAnswered && isSelected
+                                  ? 'border-rose-600 bg-rose-600'
+                                  : isSelected
+                                  ? 'border-[#12345A] bg-[#12345A]'
+                                  : 'border-slate-400 bg-white'
+                              }`}
+                            >
+                              {isSelected && (
+                                <div className={`w-1.5 h-1.5 sm:w-2 sm:h-2 ${isMsq ? 'rounded-xs' : 'rounded-full'} bg-white`} />
+                              )}
+                            </div>
+
+                            <span className="font-bold text-xs sm:text-base mr-0.5 sm:mr-1">{opt}.</span>
+
+                            <span className="text-xs sm:text-base leading-snug flex-1">
+                              {optObj.primary}
+                              {optObj.secondary && (
+                                <span className="block text-[11px] sm:text-xs font-normal text-slate-500 mt-0.5">
+                                  {optObj.secondary}
+                                </span>
+                              )}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  );
+                })()}
 
                 {/* Practice Mode Instant Explanation */}
-                {activeMode === 'practice' && selectedAnswers[currentQ.id] && (
+                {activeMode === 'practice' && selectedAnswers[currentQ.id] !== undefined && selectedAnswers[currentQ.id] !== '' && (!Array.isArray(selectedAnswers[currentQ.id]) || selectedAnswers[currentQ.id].length > 0) && (() => {
+                  const evalRes = evaluateQuestionResponse(currentQ, selectedAnswers[currentQ.id]);
+                  const explObj = resolveExplanationText(currentQ, displayLanguage);
+                  const expectedLabel = formatCorrectAnswerText(currentQ);
+                  const stemForTutor = typeof currentQ.question === 'string' ? currentQ.question : currentQ.question?.en || '';
+
+                  return (
                   <div
                     className={`rounded-xl sm:rounded-2xl p-3.5 sm:p-5 border transition-all space-y-2 animate-in fade-in duration-300 ${
-                      selectedAnswers[currentQ.id] === currentQ.correctAnswer
+                      evalRes.correct
                         ? 'bg-emerald-50/80 border-emerald-200'
                         : 'bg-amber-50/80 border-amber-200'
                     }`}
                   >
                     <div className="flex items-center gap-2">
-                      {selectedAnswers[currentQ.id] === currentQ.correctAnswer ? (
+                      {evalRes.correct ? (
                         <>
                           <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600 shrink-0" />
                           <span className="font-bold text-xs sm:text-sm text-emerald-900">
@@ -1961,20 +2321,19 @@ export default function MockTestEnginePage() {
                         <>
                           <XCircle className="w-4 h-4 sm:w-5 sm:h-5 text-rose-600 shrink-0" />
                           <span className="font-bold text-xs sm:text-sm text-rose-900">
-                            Incorrect. Correct choice is ({currentQ.correctAnswer}):{' '}
-                            {currentQ.options[currentQ.correctAnswer]}
+                            Incorrect. Correct answer: {expectedLabel}
                           </span>
                         </>
                       )}
                     </div>
 
-                    {currentQ.explanation && (
+                    {explObj.primary && (
                       <div className="text-[11px] sm:text-xs text-slate-700 leading-relaxed pt-1 border-t border-black/5 mt-2">
                         <strong className="text-slate-900">Detailed Explanation: </strong>
-                        {currentQ.explanation}
-                        {currentQ.explanationTe && (
+                        {explObj.primary}
+                        {explObj.secondary && (
                           <span className="block mt-1 text-slate-600">
-                            {currentQ.explanationTe}
+                            {explObj.secondary}
                           </span>
                         )}
                       </div>
@@ -1982,22 +2341,19 @@ export default function MockTestEnginePage() {
 
                     <AIQuestionTutor
                       key={`prac-ai-${currentQ.id}`}
-                      questionText={currentQ.question}
+                      questionText={stemForTutor}
                       options={['A', 'B', 'C', 'D'].map((opt) => currentQ.options?.[opt] || '').filter(Boolean)}
-                      correctAnswer={`${currentQ.correctAnswer}. ${currentQ.options?.[currentQ.correctAnswer] || ''}`}
-                      userAnswer={
-                        selectedAnswers[currentQ.id]
-                          ? `${selectedAnswers[currentQ.id]}. ${currentQ.options?.[selectedAnswers[currentQ.id]] || ''}`
-                          : ''
-                      }
+                      correctAnswer={expectedLabel}
+                      userAnswer={formatUserResponseText(currentQ, selectedAnswers[currentQ.id])}
                       subject={currentQ.subject || mockMeta?.month || ''}
                       topic={currentQ.topic || ''}
                       examName={currentQ.examName || mockMeta?.title || ''}
-                      existingExplanation={currentQ.explanation || ''}
+                      existingExplanation={explObj.primary || ''}
                       compact
                     />
                   </div>
-                )}
+                  );
+                })()}
 
                 {/* Desktop Primary Action Bar (Only visible on Desktop lg:flex - Single Unified Navigation) */}
                 <div className="hidden lg:flex pt-4 border-t border-slate-100 items-center justify-between gap-3">
