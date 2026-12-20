@@ -45,6 +45,7 @@ export default function StudyMaterialPage() {
     'All',
     'Syllabus & Exam Pattern',
     'General Knowledge notes',
+    'One Liners Questions',
     'Previous-Year Papers'
   ];
 

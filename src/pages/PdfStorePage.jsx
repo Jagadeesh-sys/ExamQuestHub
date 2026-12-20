@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import {
   FileText,
   Search,
@@ -297,6 +297,7 @@ const PRIMARY_SUBJECTS = [
 ];
 
 const MORE_FILTERS = [
+  { id: 'one_liners', label: 'One Liners' },
   { id: 'current_affairs', label: 'Current Affairs' },
   { id: 'papers', label: 'Previous Papers' },
   { id: 'syllabus', label: 'Syllabus & Notes' },
@@ -482,6 +483,11 @@ export default function PdfStorePage() {
         if (!bookmarks.includes(item.id)) return false;
       } else if (activeFilter === 'purchased') {
         if (!purchaseByResource.has(item.id) && !verifiedReceiptIds.has(item.id)) return false;
+      } else if (activeFilter === 'one_liners') {
+        const titleStr = String(item?.title?.en || item?.title || '').toLowerCase();
+        if (!cat.includes('one liner') && !cat.includes('one-liner') && !titleStr.includes('one liner') && !titleStr.includes('one-liner')) {
+          return false;
+        }
       } else if (activeFilter === 'syllabus') {
         if (!cat.includes('syllabus') && !cat.includes('notes') && !cat.includes('model')) return false;
       } else if (activeFilter === 'papers') {
@@ -1110,16 +1116,6 @@ export default function PdfStorePage() {
             <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
               Materials uploaded by the admin will appear here with their thumbnail and price.
             </p>
-            {isAdmin && (
-              <div className="pt-1">
-                <Link
-                  to="/admin"
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0B4EDB] hover:bg-[#083EB3] text-white text-xs font-bold transition-colors"
-                >
-                  <span>Upload Material in Admin</span>
-                </Link>
-              </div>
-            )}
           </div>
         ) : (
           <EmptyState

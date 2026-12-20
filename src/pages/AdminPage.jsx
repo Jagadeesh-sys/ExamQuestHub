@@ -4354,6 +4354,7 @@ export default function AdminPage() {
                       <option value="Previous-Year Papers">Previous-Year Papers</option>
                       <option value="Syllabus & Exam Pattern">Syllabus & Exam Pattern</option>
                       <option value="General Knowledge notes">GK Notes / Capsules</option>
+                      <option value="One Liners Questions">One Liners Questions</option>
                       <option value="Model Question Papers">Model Question Papers</option>
                     </select>
                   </div>
