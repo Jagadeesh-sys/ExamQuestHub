@@ -2649,15 +2649,12 @@ export default function AdminPage() {
                 setEditingItem({
                   title: { en: '', te: '' },
                   category: 'Previous-Year Papers',
-                  examBoard: 'UPSC',
-                  year: '2025',
                   fileSize: '2.0 MB PDF',
                   downloadUrl: '',
                   coverImageUrl: '',
                   officialSource: '',
                   description: { en: '', te: '' },
                   subject: '',
-                  pages: '',
                   isPaid: true,
                   price: 9
                 });
@@ -2705,9 +2702,6 @@ export default function AdminPage() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="px-2 py-0.5 rounded bg-purple-50 text-purple-800 text-[10px] font-semibold border border-purple-100">
                         {res.category}
-                      </span>
-                      <span className="text-[11px] text-slate-500 font-medium">
-                        {res.examBoard} {res.year ? `(${res.year})` : ''}
                       </span>
                       <button
                         type="button"
@@ -4343,7 +4337,7 @@ export default function AdminPage() {
                     className="w-full p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
                   />
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="min-w-0">
                     <label className="block font-semibold text-slate-700 mb-1">Category *</label>
                     <select
@@ -4359,31 +4353,6 @@ export default function AdminPage() {
                     </select>
                   </div>
                   <div className="min-w-0">
-                    <label className="block font-semibold text-slate-700 mb-1">Exam Board *</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. UPSC, SSC, APPSC, TGPSC"
-                      value={editingItem.examBoard || ''}
-                      onChange={(e) => setEditingItem({ ...editingItem, examBoard: e.target.value })}
-                      className="w-full min-w-0 p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <label className="block font-semibold text-slate-700 mb-1">Year / Edition</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. 2025"
-                      value={editingItem.year || ''}
-                      onChange={(e) => setEditingItem({ ...editingItem, year: e.target.value })}
-                      className="w-full min-w-0 p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
-                    />
-                  </div>
-                </div>
-
-                {/* OPTIONAL SUBJECT & PAGE COUNT FOR MATERIALS UI */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="min-w-0">
                     <label className="block font-semibold text-slate-700 mb-1">Subject Cover Theme</label>
                     <select
                       value={editingItem.subject || ''}
@@ -4398,24 +4367,6 @@ export default function AdminPage() {
                       <option value="Current Affairs">Current Affairs</option>
                       <option value="Previous Papers">Previous Papers</option>
                     </select>
-                  </div>
-                  <div className="min-w-0">
-                    <label className="block font-semibold text-slate-700 mb-1">Total Pages (Optional)</label>
-                    <input
-                      type="number"
-                      min={1}
-                      max={5000}
-                      placeholder="e.g. 120"
-                      value={editingItem.pages || ''}
-                      onChange={(e) => {
-                        const raw = e.target.value;
-                        setEditingItem({
-                          ...editingItem,
-                          pages: raw === '' ? '' : Math.max(1, Math.min(5000, Math.round(Number(raw) || 1)))
-                        });
-                      }}
-                      className="w-full min-w-0 p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
-                    />
                   </div>
                 </div>
 
@@ -5222,7 +5173,7 @@ export default function AdminPage() {
                   <span className="truncate">Upload Document / Previous Paper</span>
                 </h3>
                 <p className="text-xs text-slate-500 line-clamp-1 mt-0.5">
-                  {getLocalized(documentModalItem.title)} ({documentModalItem.examBoard} {documentModalItem.year})
+                  {getLocalized(documentModalItem.title)}
                 </p>
               </div>
               <button
