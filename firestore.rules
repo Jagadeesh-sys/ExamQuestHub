@@ -226,9 +226,58 @@ service cloud.firestore {
     }
 
     function isValidResourcePayload(data) {
-      return data.keys().size() <= 30
+      return data.keys().size() <= 35
         && hasValidOptionalUrl(data, 'downloadUrl')
-        && hasValidOptionalUrl(data, 'officialSource');
+        && hasValidOptionalUrl(data, 'officialSource')
+        && hasValidOptionalUrl(data, 'coverImageUrl')
+        && (!('isPaid' in data) || data.isPaid == null || data.isPaid is bool)
+        && (!('price' in data) || data.price == null || (data.price is number && data.price >= 0 && data.price <= 5000));
+    }
+
+    function isValidPdfPurchaseCreate(data) {
+      return data.keys().hasAll(['id', 'userId', 'resourceId', 'resourceTitle', 'amount', 'currency', 'paymentMethod', 'status', 'createdAt'])
+        && data.keys().hasOnly([
+          'id',
+          'userId',
+          'userEmail',
+          'userName',
+          'resourceId',
+          'resourceTitle',
+          'amount',
+          'currency',
+          'paymentMethod',
+          'status',
+          'utrRef',
+          'razorpayOrderId',
+          'razorpayPaymentId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId == request.auth.uid
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 128
+        && data.resourceId is string && data.resourceId.size() >= 1 && data.resourceId.size() <= 128
+        && data.resourceTitle is string && data.resourceTitle.size() >= 1 && data.resourceTitle.size() <= 300
+        && data.amount is number && data.amount >= 1 && data.amount <= 5000
+        && data.currency == 'INR'
+        && data.paymentMethod in ['upi_manual', 'razorpay']
+        && data.status == 'pending_verification'
+        && data.createdAt is string && data.createdAt.size() <= 40
+        && hasValidOptionalString(data, 'userEmail', 160)
+        && hasValidOptionalString(data, 'userName', 120)
+        && hasValidOptionalString(data, 'utrRef', 80)
+        && hasValidOptionalString(data, 'razorpayOrderId', 120)
+        && hasValidOptionalString(data, 'razorpayPaymentId', 120)
+        && hasValidOptionalString(data, 'updatedAt', 40);
+    }
+
+    function isValidPdfPurchaseUpdate(data) {
+      return data.keys().size() <= 22
+        && data.keys().hasAll(['id', 'userId', 'resourceId', 'resourceTitle', 'amount', 'currency', 'paymentMethod', 'status', 'createdAt'])
+        && data.status in ['pending_verification', 'approved', 'rejected']
+        && hasValidOptionalString(data, 'adminNotes', 500)
+        && hasValidOptionalString(data, 'reviewedBy', 160)
+        && hasValidOptionalString(data, 'reviewedAt', 40)
+        && hasValidOptionalString(data, 'updatedAt', 40);
     }
 
     function isValidSyllabusPayload(data) {
@@ -349,6 +398,20 @@ service cloud.firestore {
       allow read: if true;
       allow create, update: if isAdmin() && isValidId(id) && isValidResourcePayload(request.resource.data);
       allow delete: if isAdmin() && isValidId(id);
+    }
+
+    match /pdfPurchases/{purchaseId} {
+      allow get: if signedIn() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if signedIn() && isValidId(purchaseId) && isValidPdfPurchaseCreate(request.resource.data);
+      allow update: if isAdmin()
+        && isValidId(purchaseId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.resourceId == resource.data.resourceId
+        && request.resource.data.amount == resource.data.amount
+        && request.resource.data.createdAt == resource.data.createdAt
+        && isValidPdfPurchaseUpdate(request.resource.data);
+      allow delete: if isAdmin() && isValidId(purchaseId);
     }
 
     match /admins/{uid} {

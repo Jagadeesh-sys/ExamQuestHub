@@ -51,9 +51,11 @@ import {
   saveQuestion,
   deleteQuestion,
   getMockQuestions,
-  getResources,
+  getUploadedResources,
   saveResource,
   deleteResource,
+  getAllPdfPurchases,
+  updatePdfPurchaseStatus,
   resetDemonstrationData,
   getSyncState,
   subscribeToSyncState
@@ -367,6 +369,8 @@ export default function AdminPage() {
   const [questions, setQuestions] = useState([]);
   const [mockQuestions, setMockQuestions] = useState([]);
   const [resources, setResources] = useState([]);
+  const [pdfPurchases, setPdfPurchases] = useState([]);
+  const [purchaseBusyId, setPurchaseBusyId] = useState('');
   const [loading, setLoading] = useState(true);
 
   // Filter & Search inside Admin
@@ -413,6 +417,9 @@ export default function AdminPage() {
   const [documentModalItem, setDocumentModalItem] = useState(null);
   const [quickDocUrl, setQuickDocUrl] = useState('');
   const [quickDocSize, setQuickDocSize] = useState('');
+  const [quickDocCoverUrl, setQuickDocCoverUrl] = useState('');
+  const [quickDocIsPaid, setQuickDocIsPaid] = useState(true);
+  const [quickDocPrice, setQuickDocPrice] = useState(9);
   const [docSaving, setDocSaving] = useState(false);
 
   // Bulk JSON import for notifications
@@ -443,19 +450,21 @@ export default function AdminPage() {
   const loadAllAdminData = async () => {
     setLoading(true);
     try {
-      const [up, ca, gk, mockGk, res, loadedShifts] = await Promise.all([
+      const [up, ca, gk, mockGk, res, loadedShifts, loadedPurchases] = await Promise.all([
         getUpdates(true), // include drafts
         getCurrentAffairs(true),
         getQuestions(),
         getMockQuestions(),
-        getResources(),
-        loadAllShifts().catch(() => getAllShifts())
+        getUploadedResources(),
+        loadAllShifts().catch(() => getAllShifts()),
+        getAllPdfPurchases().catch(() => [])
       ]);
       setUpdates(up);
       setCurrentAffairs(ca);
       setQuestions(gk);
       setMockQuestions(mockGk);
       setResources(res);
+      setPdfPurchases(Array.isArray(loadedPurchases) ? loadedPurchases : []);
       if (Array.isArray(loadedShifts) && loadedShifts.length > 0) {
         setShifts(loadedShifts);
       }
@@ -2644,8 +2653,13 @@ export default function AdminPage() {
                   year: '2025',
                   fileSize: '2.0 MB PDF',
                   downloadUrl: '',
+                  coverImageUrl: '',
                   officialSource: '',
-                  description: { en: '', te: '' }
+                  description: { en: '', te: '' },
+                  subject: '',
+                  pages: '',
+                  isPaid: true,
+                  price: 9
                 });
                 setEditType('resource');
                 setIsFormOpen(true);
@@ -2658,16 +2672,33 @@ export default function AdminPage() {
           </div>
 
           <div className="divide-y divide-slate-100 text-xs">
-            {resources.map((res) => (
+            {resources.length === 0 ? (
+              <div className="py-10 text-center space-y-1.5 text-slate-500">
+                <FileText className="w-7 h-7 mx-auto text-slate-300" />
+                <p className="font-semibold text-slate-700 text-sm">No materials uploaded yet</p>
+                <p className="text-xs">
+                  Click <strong>{t('addNewResource')}</strong> to upload a PDF, custom thumbnail, and price.
+                </p>
+              </div>
+            ) : resources.map((res) => (
               <div key={res.id} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-start gap-3 flex-1 min-w-0">
-                  {/* Document Format Badge */}
-                  <div className="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex flex-col items-center justify-center shrink-0 border border-purple-200">
-                    <FileText className="w-4 h-4" />
-                    <span className="text-[8px] font-bold uppercase">
-                      {res.fileSize?.includes('DOC') ? 'DOC' : 'PDF'}
-                    </span>
-                  </div>
+                  {/* Thumbnail Preview or Document Format Badge */}
+                  {res.coverImageUrl ? (
+                    <img
+                      src={res.coverImageUrl}
+                      alt={getLocalized(res.title)}
+                      referrerPolicy="no-referrer"
+                      className="w-12 h-12 rounded-xl object-cover shrink-0 border border-slate-200 bg-slate-50"
+                    />
+                  ) : (
+                    <div className="w-12 h-12 rounded-xl bg-purple-100 text-purple-700 flex flex-col items-center justify-center shrink-0 border border-purple-200">
+                      <FileText className="w-4 h-4" />
+                      <span className="text-[8px] font-bold uppercase">
+                        {res.fileSize?.includes('DOC') ? 'DOC' : 'PDF'}
+                      </span>
+                    </div>
+                  )}
 
                   {/* Title & Metadata */}
                   <div className="space-y-1 min-w-0 flex-1">
@@ -2678,6 +2709,28 @@ export default function AdminPage() {
                       <span className="text-[11px] text-slate-500 font-medium">
                         {res.examBoard} {res.year ? `(${res.year})` : ''}
                       </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const paid = res.isPaid !== false && Number(res.price ?? 9) > 0;
+                          setDocumentModalItem(res);
+                          setQuickDocUrl(res.downloadUrl || '');
+                          setQuickDocSize(res.fileSize || '');
+                          setQuickDocCoverUrl(res.coverImageUrl || '');
+                          setQuickDocIsPaid(paid);
+                          setQuickDocPrice(paid ? (Number(res.price) > 0 ? Math.round(Number(res.price)) : 9) : 0);
+                        }}
+                        title="Click to fix material cost"
+                        className={`px-2 py-0.5 rounded text-[10px] font-bold border cursor-pointer transition-colors ${
+                          res.isPaid === false || Number(res.price) === 0
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                            : 'bg-[#FFF4D6] text-[#8B5E00] border-[#F2BE4F] hover:bg-[#FEEAB8]'
+                        }`}
+                      >
+                        {res.isPaid === false || Number(res.price) === 0
+                          ? 'Free'
+                          : `₹${Number(res.price) > 0 ? Math.round(Number(res.price)) : 9}`}
+                      </button>
                       {res.downloadUrl && (
                         <span className="px-2 py-0.2 rounded bg-emerald-50 text-emerald-700 text-[9px] font-bold border border-emerald-200 flex items-center gap-1">
                           <span>✓ File Attached</span>
@@ -2696,9 +2749,13 @@ export default function AdminPage() {
                   <button
                     type="button"
                     onClick={() => {
+                      const paid = res.isPaid !== false && Number(res.price ?? 9) > 0;
                       setDocumentModalItem(res);
                       setQuickDocUrl(res.downloadUrl || '');
                       setQuickDocSize(res.fileSize || '');
+                      setQuickDocCoverUrl(res.coverImageUrl || '');
+                      setQuickDocIsPaid(paid);
+                      setQuickDocPrice(paid ? (Number(res.price) > 0 ? Math.round(Number(res.price)) : 9) : 0);
                     }}
                     className="px-3 py-1.5 min-h-[36px] sm:min-h-0 rounded-lg bg-purple-50 border border-purple-200 text-purple-800 hover:bg-purple-100 text-[11px] font-semibold flex items-center gap-1 transition-colors"
                     title="Upload or change document file"
@@ -2740,6 +2797,128 @@ export default function AdminPage() {
                 </div>
               </div>
             ))}
+          </div>
+
+          {/* Materials Orders Verification Panel */}
+          <div className="pt-5 mt-2 border-t border-slate-200 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 className="font-heading font-bold text-sm sm:text-base text-[#182B45]">
+                  Materials Orders & Verification
+                </h3>
+                <p className="text-[11px] text-slate-500">
+                  Approve or reject pending ₹9 UPI/payment requests submitted from Materials.
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F6F8FC] border border-[#E3EAF2] text-[11px] font-bold text-[#12345A]">
+                <Clock className="w-3.5 h-3.5 text-amber-600" />
+                <span>
+                  {pdfPurchases.filter((p) => p.status === 'pending_verification').length} pending
+                </span>
+              </span>
+            </div>
+
+            {pdfPurchases.length === 0 ? (
+              <div className="p-4 rounded-xl bg-[#F6F8FC] border border-[#E3EAF2] text-xs text-slate-500 text-center">
+                No Materials orders yet.
+              </div>
+            ) : (
+              <div className="divide-y divide-slate-100 rounded-xl border border-[#E3EAF2] overflow-hidden text-xs">
+                {pdfPurchases.slice(0, 50).map((order) => {
+                  const isBusy = purchaseBusyId === order.id;
+                  const statusClass =
+                    order.status === 'approved'
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : order.status === 'rejected'
+                      ? 'bg-red-50 text-red-700 border-red-200'
+                      : 'bg-amber-50 text-amber-800 border-amber-200';
+                  return (
+                    <div key={order.id} className="p-3.5 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="space-y-1 min-w-0 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className={`px-2 py-0.5 rounded border text-[10px] font-bold ${statusClass}`}>
+                            {order.status === 'approved'
+                              ? 'Approved'
+                              : order.status === 'rejected'
+                              ? 'Rejected'
+                              : 'Pending'}
+                          </span>
+                          <span className="font-bold text-[#12345A]">₹{order.amount}</span>
+                          <span className="text-[11px] text-slate-500">
+                            {order.paymentMethod === 'razorpay' ? 'Razorpay' : 'Direct UPI'}
+                          </span>
+                          {order.utrRef && (
+                            <span className="font-mono text-[10px] px-1.5 py-0.5 bg-slate-100 rounded text-slate-700">
+                              UTR: {order.utrRef}
+                            </span>
+                          )}
+                          {order.razorpayPaymentId && (
+                            <span className="font-mono text-[10px] px-1.5 py-0.5 bg-slate-100 rounded text-slate-700">
+                              PayID: {order.razorpayPaymentId}
+                            </span>
+                          )}
+                        </div>
+                        <div className="font-semibold text-[#182B45] truncate">{order.resourceTitle}</div>
+                        <div className="text-[11px] text-slate-500 truncate">
+                          {order.userName || 'User'} {order.userEmail ? `(${order.userEmail})` : ''} • {order.createdAt ? new Date(order.createdAt).toLocaleString() : ''}
+                        </div>
+                      </div>
+
+                      {order.status !== 'approved' && (
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={async () => {
+                              setPurchaseBusyId(order.id);
+                              try {
+                                await updatePdfPurchaseStatus(order.id, 'approved', 'Verified by admin', currentUser?.email || '');
+                                setPdfPurchases((prev) =>
+                                  prev.map((p) => (p.id === order.id ? { ...p, status: 'approved' } : p))
+                                );
+                                triggerToast('Purchase approved and PDF unlocked for user.');
+                              } catch (err) {
+                                triggerToast(`Could not approve order: ${err.message}`, 'error');
+                              } finally {
+                                setPurchaseBusyId('');
+                              }
+                            }}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold disabled:opacity-50"
+                          >
+                            {isBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                            <span>Approve & Unlock</span>
+                          </button>
+                          {order.status !== 'rejected' && (
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={async () => {
+                                setPurchaseBusyId(order.id);
+                                try {
+                                  await updatePdfPurchaseStatus(order.id, 'rejected', 'Payment reference could not be verified', currentUser?.email || '');
+                                  setPdfPurchases((prev) =>
+                                    prev.map((p) => (p.id === order.id ? { ...p, status: 'rejected' } : p))
+                                  );
+                                  triggerToast('Purchase marked as rejected.');
+                                } catch (err) {
+                                  triggerToast(`Could not reject order: ${err.message}`, 'error');
+                                } finally {
+                                  setPurchaseBusyId('');
+                                }
+                              }}
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-bold disabled:opacity-50"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                              <span>Reject</span>
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -4201,6 +4380,109 @@ export default function AdminPage() {
                   </div>
                 </div>
 
+                {/* OPTIONAL SUBJECT & PAGE COUNT FOR MATERIALS UI */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="min-w-0">
+                    <label className="block font-semibold text-slate-700 mb-1">Subject Cover Theme</label>
+                    <select
+                      value={editingItem.subject || ''}
+                      onChange={(e) => setEditingItem({ ...editingItem, subject: e.target.value })}
+                      className="w-full min-w-0 p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                    >
+                      <option value="">Auto-detect from title</option>
+                      <option value="Polity">Polity</option>
+                      <option value="History">History</option>
+                      <option value="Geography">Geography</option>
+                      <option value="Science">Science</option>
+                      <option value="Current Affairs">Current Affairs</option>
+                      <option value="Previous Papers">Previous Papers</option>
+                    </select>
+                  </div>
+                  <div className="min-w-0">
+                    <label className="block font-semibold text-slate-700 mb-1">Total Pages (Optional)</label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={5000}
+                      placeholder="e.g. 120"
+                      value={editingItem.pages || ''}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        setEditingItem({
+                          ...editingItem,
+                          pages: raw === '' ? '' : Math.max(1, Math.min(5000, Math.round(Number(raw) || 1)))
+                        });
+                      }}
+                      className="w-full min-w-0 p-2 bg-[#F6F8FC] border rounded-lg focus:bg-white"
+                    />
+                  </div>
+                </div>
+
+                {/* MATERIALS PRICING CONTROLS */}
+                <div className="space-y-2.5 p-3 rounded-xl bg-[#F6F8FC] border border-[#E3EAF2]">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                    <label className="flex items-center gap-2.5 cursor-pointer font-semibold text-slate-700">
+                      <input
+                        type="checkbox"
+                        checked={editingItem.isPaid !== false && Number(editingItem.price ?? 9) > 0}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setEditingItem({
+                            ...editingItem,
+                            isPaid: checked,
+                            price: checked ? (Number(editingItem.price) > 0 ? Number(editingItem.price) : 9) : 0
+                          });
+                        }}
+                        className="w-4 h-4 accent-[#12345A]"
+                      />
+                      <span>Paid PDF (require purchase in Materials)</span>
+                    </label>
+                    <div className="min-w-0">
+                      <label className="block font-semibold text-slate-700 mb-1">Fixed Cost (₹ INR)</label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={5000}
+                        disabled={editingItem.isPaid === false}
+                        value={editingItem.isPaid === false ? 0 : (editingItem.price ?? 9)}
+                        onChange={(e) => {
+                          const val = e.target.value === '' ? '' : Math.max(0, Math.min(5000, Math.round(Number(e.target.value) || 0)));
+                          setEditingItem({
+                            ...editingItem,
+                            price: val,
+                            isPaid: Number(val) > 0
+                          });
+                        }}
+                        className="w-full min-w-0 p-2 bg-white border rounded-lg disabled:opacity-50"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-[11px] text-slate-500 font-medium mr-1">Quick set:</span>
+                    {[0, 9, 19, 29, 49, 99].map((amt) => (
+                      <button
+                        key={amt}
+                        type="button"
+                        onClick={() =>
+                          setEditingItem({
+                            ...editingItem,
+                            isPaid: amt > 0,
+                            price: amt
+                          })
+                        }
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer transition-colors ${
+                          (amt === 0 && (editingItem.isPaid === false || Number(editingItem.price) === 0)) ||
+                          (amt > 0 && editingItem.isPaid !== false && Number(editingItem.price ?? 9) === amt)
+                            ? 'bg-[#0B4EDB] text-white border-[#0B4EDB]'
+                            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                        }`}
+                      >
+                        {amt === 0 ? 'Free' : `₹${amt}`}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
                 {/* DOCUMENT UPLOADER COMPONENT */}
                 <DocumentFileUploader
                   value={editingItem.downloadUrl || ''}
@@ -4208,6 +4490,13 @@ export default function AdminPage() {
                   currentFileSize={editingItem.fileSize || ''}
                   onFileSizeChange={(size) => setEditingItem(prev => ({ ...prev, fileSize: size }))}
                   label="Document File (Upload PDF, DOC, or Select Official Compendium)"
+                />
+
+                {/* MATERIAL THUMBNAIL UPLOADER */}
+                <ImagePasteUploader
+                  value={editingItem.coverImageUrl || ''}
+                  onChange={(url) => setEditingItem((prev) => ({ ...prev, coverImageUrl: url }))}
+                  label="Material Thumbnail Image (Shown on Materials Card)"
                 />
                 <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 pt-2 border-t">
                   <button
@@ -4953,6 +5242,69 @@ export default function AdminPage() {
               label="Document File (PDF, DOC, or Select Official Compendium)"
             />
 
+            {/* Quick Thumbnail Image Uploader */}
+            <ImagePasteUploader
+              value={quickDocCoverUrl}
+              onChange={setQuickDocCoverUrl}
+              label="Material Thumbnail Image (Optional)"
+            />
+
+            {/* Quick Material Cost Editor */}
+            <div className="space-y-2.5 p-3 rounded-xl bg-[#F6F8FC] border border-[#E3EAF2] text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                <label className="flex items-center gap-2 cursor-pointer font-semibold text-slate-700">
+                  <input
+                    type="checkbox"
+                    checked={quickDocIsPaid && Number(quickDocPrice) > 0}
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      setQuickDocIsPaid(checked);
+                      setQuickDocPrice(checked ? (Number(quickDocPrice) > 0 ? Number(quickDocPrice) : 9) : 0);
+                    }}
+                    className="w-4 h-4 accent-[#0B4EDB]"
+                  />
+                  <span>Paid Material</span>
+                </label>
+                <div className="min-w-0">
+                  <label className="block font-semibold text-slate-700 mb-1">Material Cost (₹ INR)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={5000}
+                    disabled={!quickDocIsPaid}
+                    value={quickDocIsPaid ? quickDocPrice : 0}
+                    onChange={(e) => {
+                      const val = e.target.value === '' ? '' : Math.max(0, Math.min(5000, Math.round(Number(e.target.value) || 0)));
+                      setQuickDocPrice(val);
+                      setQuickDocIsPaid(Number(val) > 0);
+                    }}
+                    className="w-full min-w-0 p-2 bg-white border rounded-lg disabled:opacity-50"
+                  />
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="text-[11px] text-slate-500 font-medium mr-1">Quick set:</span>
+                {[0, 9, 19, 29, 49, 99].map((amt) => (
+                  <button
+                    key={amt}
+                    type="button"
+                    onClick={() => {
+                      setQuickDocIsPaid(amt > 0);
+                      setQuickDocPrice(amt);
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer transition-colors ${
+                      (amt === 0 && (!quickDocIsPaid || Number(quickDocPrice) === 0)) ||
+                      (amt > 0 && quickDocIsPaid && Number(quickDocPrice) === amt)
+                        ? 'bg-[#0B4EDB] text-white border-[#0B4EDB]'
+                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                    }`}
+                  >
+                    {amt === 0 ? 'Free' : `₹${amt}`}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 pt-3 border-t border-slate-100">
               <button
                 type="button"
@@ -4967,14 +5319,18 @@ export default function AdminPage() {
                 onClick={async () => {
                   setDocSaving(true);
                   try {
+                    const finalPrice = quickDocIsPaid ? Math.max(0, Math.min(5000, Math.round(Number(quickDocPrice) || 0))) : 0;
                     await saveResource({
                       ...documentModalItem,
                       downloadUrl: quickDocUrl,
-                      fileSize: quickDocSize || documentModalItem.fileSize || 'PDF Document'
+                      coverImageUrl: quickDocCoverUrl,
+                      fileSize: quickDocSize || documentModalItem.fileSize || 'PDF Document',
+                      isPaid: finalPrice > 0,
+                      price: finalPrice
                     });
                     await loadAllAdminData();
                     setDocumentModalItem(null);
-                    triggerToast('Document attached and saved successfully!');
+                    triggerToast(`Saved! Material cost set to ${finalPrice === 0 ? 'Free' : `₹${finalPrice}`}.`);
                   } catch (err) {
                     triggerToast(`Document not saved: ${err.message}`, 'error');
                   } finally {

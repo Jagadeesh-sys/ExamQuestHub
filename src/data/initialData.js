@@ -1338,6 +1338,28 @@ export const INITIAL_RESOURCES = [
     description: {
       en: 'Official bilingual (English + Telugu) APPSC Group-2 Preliminary Screening Test (25 Feb 2024) covering Indian History, Geography, Indian Society, Current Affairs & Mental Ability.',
       te: 'భారత చరిత్ర, భూగోళశాస్త్రం, భారతీయ సమాజం, కరెంట్ అఫైర్స్ మరియు మెంటల్ ఎబిలిటీ విభాగాలతో APPSC గ్రూప్-2 ప్రిలిమ్స్ (25 ఫిబ్రవరి 2024) అధికారిక ప్రశ్నాపత్రం.'
-    }
+    },
+    isPaid: true,
+    price: 9
+  },
+  {
+    id: 'pyq-ssc-cgl-2020-all-21-sets',
+    title: {
+      en: 'SSC CGL 2020 All 21 Shifts Question Papers (English)',
+      te: 'SSC CGL 2020 మొత్తం 21 షిఫ్ట్ ప్రశ్నాపత్రాలు (ఇంగ్లీష్)'
+    },
+    category: 'Previous Year Question Papers',
+    examBoard: 'SSC',
+    year: '2020',
+    type: 'Consolidated Question Paper Set',
+    fileSize: '9.6 MB PDF',
+    downloadUrl: '/assets/aistudio/SSC_CGL_2020_All_21_Sets_English.pdf',
+    officialSource: 'https://ssc.gov.in',
+    description: {
+      en: 'Complete compilation of all 21 official SSC CGL 2020 Tier-I shift question papers in English covering Reasoning, General Awareness, Quantitative Aptitude, and English Comprehension.',
+      te: 'రీజనింగ్, జనరల్ అవేర్‌నెస్, గణితం మరియు ఇంగ్లీష్ విభాగాలతో SSC CGL 2020 మొత్తం 21 షిఫ్టుల ప్రశ్నాపత్రాల సంకలనం.'
+    },
+    isPaid: true,
+    price: 9
   }
 ];

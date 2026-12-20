@@ -26,6 +26,7 @@ const CurrentAffairDetailPage = lazyWithRetry(() => import('./pages/CurrentAffai
 const GKPracticePage = lazyWithRetry(() => import('./pages/GKPracticePage.jsx'), 'GKPracticePage');
 const PreviousPapersPage = lazyWithRetry(() => import('./pages/PreviousPapersPage.jsx'), 'PreviousPapersPage');
 const StudyMaterialPage = lazyWithRetry(() => import('./pages/StudyMaterialPage.jsx'), 'StudyMaterialPage');
+const PdfStorePage = lazyWithRetry(() => import('./pages/PdfStorePage.jsx'), 'PdfStorePage');
 const SyllabusHubPage = lazyWithRetry(() => import('./pages/SyllabusHubPage.jsx'), 'SyllabusHubPage');
 const SyllabusDetailPage = lazyWithRetry(() => import('./pages/SyllabusDetailPage.jsx'), 'SyllabusDetailPage');
 const AITutorPage = lazyWithRetry(() => import('./pages/AITutorPage.jsx'), 'AITutorPage');
@@ -168,6 +169,7 @@ export default function App() {
                 <Route path="/mocks/:mockId" element={<MockTestEnginePage />} />
                 <Route path="/previous-papers" element={<PreviousPapersPage />} />
                 <Route path="/study-material" element={<StudyMaterialPage />} />
+                <Route path="/pdfs" element={<PdfStorePage />} />
                 <Route path="/syllabus" element={<SyllabusHubPage />} />
                 <Route path="/syllabus/:examId" element={<SyllabusDetailPage />} />
                 <Route path="/ai-tutor" element={<AITutorPage />} />

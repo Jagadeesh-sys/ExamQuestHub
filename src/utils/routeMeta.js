@@ -99,6 +99,15 @@ export const STATIC_PAGES = [
     priority: '0.6'
   },
   {
+    path: '/pdfs',
+    title: 'Materials — Exam Papers & Study PDFs at ₹9',
+    h1: 'Materials',
+    description:
+      'Buy and download uploaded previous year question papers, current affairs MCQ compendiums, and exam study PDFs at just ₹9 each.',
+    changefreq: 'weekly',
+    priority: '0.8'
+  },
+  {
     path: '/syllabus',
     title: 'Government Competitive Exams Syllabus Library (2026)',
     h1: 'Government Competitive Exams Syllabus Library (2026)',

@@ -1,8 +1,11 @@
 import 'dotenv/config';
 import express from 'express';
 import type { Request, Response } from 'express';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { INITIAL_RESOURCES } from './src/data/initialData.js';
 import {
   getModelCatalogStatus,
   resolveModelForTask,
@@ -842,6 +845,277 @@ async function startServer() {
       const { status, message } = extractErrorDetails(error);
       return res.status(status).json({ error: message });
     }
+  });
+
+  // ------------------------------------------------------------------
+  // PDF Store Payment Routes (Server-Side Price Enforcement & HMAC)
+  // ------------------------------------------------------------------
+  const DEFAULT_PDF_PRICE_INR = 9;
+  const SAFE_RESOURCE_ID_RE = /^[a-zA-Z0-9_-]{1,128}$/;
+
+  let firebasePublicProjectConfig: { projectId?: string; firestoreDatabaseId?: string } = {};
+  try {
+    const cfgPath = path.join(__dirname, 'firebase-applet-config.json');
+    if (fs.existsSync(cfgPath)) {
+      const parsed = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+      if (parsed && typeof parsed.projectId === 'string') {
+        firebasePublicProjectConfig = {
+          projectId: parsed.projectId,
+          firestoreDatabaseId:
+            typeof parsed.firestoreDatabaseId === 'string' && parsed.firestoreDatabaseId.trim()
+              ? parsed.firestoreDatabaseId.trim()
+              : '(default)',
+        };
+      }
+    }
+  } catch {
+    firebasePublicProjectConfig = {};
+  }
+
+  function getPdfStoreEnvConfig() {
+    const razorpayKeyId = String(process.env.RAZORPAY_KEY_ID || '').trim();
+    const razorpayKeySecret = String(process.env.RAZORPAY_KEY_SECRET || '').trim();
+    const upiId = String(process.env.STORE_UPI_ID || '').trim();
+    const merchantName = String(process.env.STORE_MERCHANT_NAME || 'ExamQuestHub').trim().slice(0, 80);
+    return {
+      razorpayKeyId,
+      razorpayKeySecret,
+      razorpayEnabled: Boolean(razorpayKeyId && razorpayKeySecret),
+      upiId,
+      upiEnabled: Boolean(upiId && /^[a-zA-Z0-9._-]{2,}@[a-zA-Z0-9.-]{2,}$/.test(upiId)),
+      merchantName,
+    };
+  }
+
+  function timingSafeEqualHex(a: string, b: string): boolean {
+    if (typeof a !== 'string' || typeof b !== 'string') return false;
+    const bufA = Buffer.from(a, 'utf8');
+    const bufB = Buffer.from(b, 'utf8');
+    if (bufA.length !== bufB.length || bufA.length === 0) return false;
+    return crypto.timingSafeEqual(bufA, bufB);
+  }
+
+  function signPdfReceiptToken(payload: {
+    resourceId: string;
+    userId: string;
+    orderId: string;
+    paymentId: string;
+    issuedAt: number;
+  }, secret: string): string {
+    const body = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+    const sig = crypto.createHmac('sha256', secret).update(body).digest('hex');
+    return `${body}.${sig}`;
+  }
+
+  function verifyPdfReceiptToken(token: string, secret: string): {
+    resourceId: string;
+    userId: string;
+    orderId: string;
+    paymentId: string;
+    issuedAt: number;
+  } | null {
+    if (!token || !secret || typeof token !== 'string') return null;
+    const parts = token.split('.');
+    if (parts.length !== 2) return null;
+    const [body, sig] = parts;
+    const expected = crypto.createHmac('sha256', secret).update(body).digest('hex');
+    if (!timingSafeEqualHex(sig, expected)) return null;
+    try {
+      const parsed = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
+      if (!parsed || typeof parsed.resourceId !== 'string' || typeof parsed.paymentId !== 'string') return null;
+      return parsed;
+    } catch {
+      return null;
+    }
+  }
+
+  async function resolveServerPdfPriceInr(resourceId: string): Promise<{ priceInr: number; title: string }> {
+    const fallbackItem = INITIAL_RESOURCES.find((r) => r && r.id === resourceId);
+    const fallbackTitle =
+      typeof fallbackItem?.title === 'string'
+        ? fallbackItem.title
+        : fallbackItem?.title?.en || 'ExamQuestHub PDF';
+
+    // Prefer live Firestore document price so Admin price edits apply immediately
+    if (firebasePublicProjectConfig.projectId) {
+      const dbId = encodeURIComponent(firebasePublicProjectConfig.firestoreDatabaseId || '(default)');
+      const projId = encodeURIComponent(firebasePublicProjectConfig.projectId);
+      const docUrl = `https://firestore.googleapis.com/v1/projects/${projId}/databases/${dbId}/documents/resources/${encodeURIComponent(resourceId)}`;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 4000);
+      try {
+        const resp = await fetch(docUrl, { signal: controller.signal });
+        if (resp.ok) {
+          const docJson = (await resp.json()) as {
+            fields?: Record<string, { booleanValue?: boolean; integerValue?: string; doubleValue?: number; mapValue?: { fields?: Record<string, { stringValue?: string }> }; stringValue?: string }>;
+          };
+          const fields = docJson?.fields || {};
+          const titleEn = fields.title?.mapValue?.fields?.en?.stringValue || fields.title?.stringValue || fallbackTitle;
+          const isPaidField = fields.isPaid?.booleanValue;
+          const rawPriceStr = fields.price?.integerValue;
+          const rawPriceNum =
+            rawPriceStr !== undefined ? Number(rawPriceStr) : fields.price?.doubleValue;
+          if (isPaidField === false || (Number.isFinite(rawPriceNum) && Number(rawPriceNum) === 0)) {
+            return { priceInr: 0, title: String(titleEn).slice(0, 200) };
+          }
+          if (Number.isFinite(rawPriceNum) && Number(rawPriceNum) > 0) {
+            const bounded = Math.max(1, Math.min(5000, Math.round(Number(rawPriceNum))));
+            return { priceInr: bounded, title: String(titleEn).slice(0, 200) };
+          }
+          return { priceInr: DEFAULT_PDF_PRICE_INR, title: String(titleEn).slice(0, 200) };
+        }
+      } catch {
+        // Fall through to bundled resource lookup or flat ₹9 default
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    if (fallbackItem) {
+      if (fallbackItem.isPaid === false || Number(fallbackItem.price) === 0) {
+        return { priceInr: 0, title: String(fallbackTitle).slice(0, 200) };
+      }
+      const fallbackPrice = Number(fallbackItem.price);
+      if (Number.isFinite(fallbackPrice) && fallbackPrice > 0) {
+        return { priceInr: Math.max(1, Math.min(5000, Math.round(fallbackPrice))), title: String(fallbackTitle).slice(0, 200) };
+      }
+    }
+
+    return { priceInr: DEFAULT_PDF_PRICE_INR, title: String(fallbackTitle).slice(0, 200) };
+  }
+
+  app.get('/api/pdf-store/config', (_req: Request, res: Response) => {
+    const cfg = getPdfStoreEnvConfig();
+    return res.json({
+      defaultPriceInr: DEFAULT_PDF_PRICE_INR,
+      razorpayEnabled: cfg.razorpayEnabled,
+      razorpayKeyId: cfg.razorpayEnabled ? cfg.razorpayKeyId : '',
+      upiEnabled: cfg.upiEnabled,
+      upiId: cfg.upiEnabled ? cfg.upiId : '',
+      merchantName: cfg.merchantName,
+    });
+  });
+
+  app.post('/api/pdf-store/create-order', async (req: Request, res: Response) => {
+    const cfg = getPdfStoreEnvConfig();
+    if (!cfg.razorpayEnabled) {
+      return res.status(503).json({
+        error: 'Online card/UPI checkout is not configured yet. Please add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in Settings → Secrets.',
+      });
+    }
+
+    const resourceId = cleanText(req.body?.resourceId, 128);
+    const userId = cleanText(req.body?.userId, 128);
+    if (!SAFE_RESOURCE_ID_RE.test(resourceId)) {
+      return res.status(400).json({ error: 'Invalid PDF resource identifier.' });
+    }
+    if (!userId) {
+      return res.status(401).json({ error: 'Please sign in before starting checkout.' });
+    }
+
+    const { priceInr, title } = await resolveServerPdfPriceInr(resourceId);
+    if (priceInr <= 0) {
+      return res.status(400).json({ error: 'This PDF is free and does not require payment.' });
+    }
+
+    const amountPaise = priceInr * 100;
+    const receipt = `pdf_${resourceId.slice(0, 18)}_${Date.now().toString(36)}`.slice(0, 40);
+    const authHeader = Buffer.from(`${cfg.razorpayKeyId}:${cfg.razorpayKeySecret}`).toString('base64');
+
+    try {
+      const rpRes = await fetch('https://api.razorpay.com/v1/orders', {
+        method: 'POST',
+        headers: {
+          Authorization: `Basic ${authHeader}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          amount: amountPaise,
+          currency: 'INR',
+          receipt,
+          notes: {
+            resourceId,
+            userId,
+            title: title.slice(0, 120),
+          },
+        }),
+      });
+      const rpData = (await rpRes.json().catch(() => ({}))) as {
+        id?: string;
+        amount?: number;
+        currency?: string;
+        error?: { description?: string };
+      };
+      if (!rpRes.ok || !rpData.id) {
+        return res.status(502).json({
+          error: rpData?.error?.description || 'Failed to create payment order. Please try again.',
+        });
+      }
+      return res.json({
+        orderId: rpData.id,
+        amount: rpData.amount ?? amountPaise,
+        amountInr: priceInr,
+        currency: rpData.currency || 'INR',
+        keyId: cfg.razorpayKeyId,
+        title,
+      });
+    } catch {
+      return res.status(502).json({ error: 'Unable to reach payment gateway. Please try again shortly.' });
+    }
+  });
+
+  app.post('/api/pdf-store/verify-payment', (req: Request, res: Response) => {
+    const cfg = getPdfStoreEnvConfig();
+    if (!cfg.razorpayEnabled) {
+      return res.status(503).json({ error: 'Payment gateway is not configured on this server.' });
+    }
+
+    const orderId = cleanText(req.body?.orderId, 128);
+    const paymentId = cleanText(req.body?.paymentId, 128);
+    const signature = cleanText(req.body?.signature, 256);
+    const resourceId = cleanText(req.body?.resourceId, 128);
+    const userId = cleanText(req.body?.userId, 128);
+
+    if (!orderId || !paymentId || !signature || !SAFE_RESOURCE_ID_RE.test(resourceId) || !userId) {
+      return res.status(400).json({ error: 'Missing required payment verification fields.' });
+    }
+
+    const expectedSignature = crypto
+      .createHmac('sha256', cfg.razorpayKeySecret)
+      .update(`${orderId}|${paymentId}`)
+      .digest('hex');
+
+    if (!timingSafeEqualHex(signature, expectedSignature)) {
+      return res.status(400).json({ error: 'Payment signature verification failed.' });
+    }
+
+    const receiptToken = signPdfReceiptToken(
+      { resourceId, userId, orderId, paymentId, issuedAt: Date.now() },
+      cfg.razorpayKeySecret
+    );
+
+    return res.json({
+      verified: true,
+      orderId,
+      paymentId,
+      resourceId,
+      receiptToken,
+    });
+  });
+
+  app.post('/api/pdf-store/verify-receipt', (req: Request, res: Response) => {
+    const cfg = getPdfStoreEnvConfig();
+    if (!cfg.razorpayEnabled) {
+      return res.json({ valid: false });
+    }
+    const receiptToken = cleanText(req.body?.receiptToken, 2000);
+    const resourceId = cleanText(req.body?.resourceId, 128);
+    const userId = cleanText(req.body?.userId, 128);
+    const verified = verifyPdfReceiptToken(receiptToken, cfg.razorpayKeySecret);
+    if (!verified || verified.resourceId !== resourceId || verified.userId !== userId) {
+      return res.json({ valid: false });
+    }
+    return res.json({ valid: true, orderId: verified.orderId, paymentId: verified.paymentId });
   });
 
   // Mount Vite middleware in development, or serve built dist static files in production

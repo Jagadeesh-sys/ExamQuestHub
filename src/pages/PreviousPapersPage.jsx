@@ -7,8 +7,11 @@ import {
   FileText,
   Calendar,
   Building2,
-  ShieldCheck
+  ShieldCheck,
+  Lock
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { getResources } from '../firebase/firestoreService.js';
 import Breadcrumbs from '../components/Breadcrumbs.jsx';
@@ -17,6 +20,7 @@ import EmptyState from '../components/EmptyState.jsx';
 import { sanitizeDocumentUrl } from '../utils/security.js';
 
 export default function PreviousPapersPage() {
+  const { isAdmin } = useAuth();
   const { t, getLocalized } = useLanguage();
   const [resources, setResources] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -148,18 +152,34 @@ export default function PreviousPapersPage() {
                     {item.type || 'Question Paper'}
                   </span>
 
-                  {safeDownloadUrl && (
-                    <a
-                      href={safeDownloadUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      download={item.downloadUrl?.startsWith('data:') ? `${title.replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf` : undefined}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-[#12345A] hover:bg-[#0B1F3A] text-white font-semibold rounded-xl transition-colors shadow-xs active:scale-95"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      <span>Download Paper</span>
-                    </a>
-                  )}
+                  {(() => {
+                    const price = item.isPaid === false || Number(item.price) === 0
+                      ? 0
+                      : (Number(item.price) > 0 ? Math.round(Number(item.price)) : 9);
+                    if (price > 0 && !isAdmin) {
+                      return (
+                        <Link
+                          to={`/pdfs?buy=${encodeURIComponent(item.id)}`}
+                          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-[#12345A] hover:bg-[#0B1F3A] text-white font-semibold rounded-xl transition-colors shadow-xs active:scale-95"
+                        >
+                          <Lock className="w-3.5 h-3.5 text-[#F2BE4F]" />
+                          <span>Buy for ₹{price}</span>
+                        </Link>
+                      );
+                    }
+                    return safeDownloadUrl ? (
+                      <a
+                        href={safeDownloadUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        download={item.downloadUrl?.startsWith('data:') ? `${title.replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf` : undefined}
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-[#12345A] hover:bg-[#0B1F3A] text-white font-semibold rounded-xl transition-colors shadow-xs active:scale-95"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        <span>Download Paper</span>
+                      </a>
+                    ) : null;
+                  })()}
                 </div>
               </div>
             );

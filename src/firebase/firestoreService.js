@@ -11,6 +11,7 @@ import {
   serverTimestamp,
   onSnapshot,
   query,
+  where,
   limit
 } from 'firebase/firestore';
 import { db, auth, isFirebaseConfigured } from './config.js';
@@ -2147,14 +2148,42 @@ export async function getResources(forceRefresh = false) {
   return mergeResourcesWithInitial(local);
 }
 
+/**
+ * Returns ONLY real admin-uploaded resources saved in Firestore (never merges bundled demo entries).
+ * Used by the Materials storefront so it stays cleanly empty until admin uploads materials.
+ */
+export async function getUploadedResources() {
+  if (isFirebaseConfigured && db) {
+    try {
+      const items = await fetchCollection('resources', 200);
+      return Array.isArray(items)
+        ? items.filter((item) => item && typeof item === 'object' && item.id)
+        : [];
+    } catch (err) {
+      recordError('firestoreService.getUploadedResources', err);
+      return [];
+    }
+  }
+  return [];
+}
+
 export async function saveResource(res) {
   requireFirebaseWrite();
   const id = safeId(res.id || `res-${Date.now()}`, 'res');
+  const rawPrice = res.price !== undefined && res.price !== '' && res.price !== null
+    ? Number(res.price)
+    : undefined;
+  const boundedPrice = Number.isFinite(rawPrice)
+    ? Math.max(0, Math.min(5000, Math.round(rawPrice)))
+    : undefined;
   const payload = stripDangerousKeys(stripUndefined({
     ...res,
     id,
+    isPaid: typeof res.isPaid === 'boolean' ? res.isPaid : (boundedPrice === 0 ? false : undefined),
+    price: boundedPrice,
     downloadUrl: res.downloadUrl ? sanitizeDocumentUrl(res.downloadUrl, '') : undefined,
-    officialSource: res.officialSource ? sanitizeExternalUrl(res.officialSource, '') : undefined
+    officialSource: res.officialSource ? sanitizeExternalUrl(res.officialSource, '') : undefined,
+    coverImageUrl: res.coverImageUrl ? sanitizeMediaUrl(res.coverImageUrl, '') : undefined
   }));
   assertInlineSize(payload);
   try {
@@ -2163,6 +2192,8 @@ export async function saveResource(res) {
     const msg = recordError('firestoreService.saveResource', err);
     throw new Error(`Firestore save failed: ${msg}`);
   }
+  inMemoryResources = null;
+  resourcesLastFetchedAt = 0;
   const list = cachedOrEmpty(STORAGE_KEYS.RESOURCES);
   const index = list.findIndex((entry) => entry.id === id);
   if (index >= 0) list[index] = payload;
@@ -2179,8 +2210,102 @@ export async function deleteResource(id) {
     const msg = recordError('firestoreService.deleteResource', err);
     throw new Error(`Firestore delete failed: ${msg}`);
   }
+  inMemoryResources = null;
+  resourcesLastFetchedAt = 0;
   saveLocalData(STORAGE_KEYS.RESOURCES, cachedOrEmpty(STORAGE_KEYS.RESOURCES).filter((item) => item.id !== id));
   return true;
+}
+
+/* ------------------------------------------------------------------
+   PDF STORE PURCHASES (USER-SCOPED + ADMIN VERIFICATION)
+   ------------------------------------------------------------------ */
+
+export async function getUserPdfPurchases(userId) {
+  if (!userId || !isFirebaseConfigured || !db) return [];
+  try {
+    const q = query(
+      collection(db, 'pdfPurchases'),
+      where('userId', '==', userId),
+      limit(200)
+    );
+    const snap = await getDocs(q);
+    return snap.docs
+      .map((d) => ({ ...d.data(), id: d.id }))
+      .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+  } catch (err) {
+    handleFirestoreError(err, OperationType.LIST, 'pdfPurchases');
+    return [];
+  }
+}
+
+export async function getAllPdfPurchases() {
+  if (!isFirebaseConfigured || !db) return [];
+  try {
+    const q = query(collection(db, 'pdfPurchases'), limit(300));
+    const snap = await getDocsFromServer(q);
+    return snap.docs
+      .map((d) => ({ ...d.data(), id: d.id }))
+      .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+  } catch (err) {
+    handleFirestoreError(err, OperationType.LIST, 'pdfPurchases');
+    return [];
+  }
+}
+
+export async function submitPdfPurchaseRequest({
+  resourceId,
+  resourceTitle,
+  amount = 9,
+  utrRef = '',
+  razorpayOrderId = '',
+  razorpayPaymentId = '',
+  userId,
+  userEmail = '',
+  userName = '',
+  paymentMethod = 'upi_manual'
+}) {
+  requireFirebaseWrite();
+  if (!userId) throw new Error('Please sign in first to submit a purchase.');
+  const safeResId = safeId(resourceId, 'pdf');
+  const id = safeId(`pur-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, 'pur');
+  const boundedAmount = Math.max(1, Math.min(5000, Math.round(Number(amount) || 9)));
+  const nowIso = new Date().toISOString();
+  const payload = stripDangerousKeys(stripUndefined({
+    id,
+    userId: String(userId).slice(0, 128),
+    userEmail: userEmail ? String(userEmail).slice(0, 160) : undefined,
+    userName: userName ? String(userName).slice(0, 120) : undefined,
+    resourceId: safeResId,
+    resourceTitle: String(resourceTitle || 'PDF Document').slice(0, 300),
+    amount: boundedAmount,
+    currency: 'INR',
+    paymentMethod: paymentMethod === 'razorpay' ? 'razorpay' : 'upi_manual',
+    status: 'pending_verification',
+    utrRef: utrRef ? String(utrRef).trim().slice(0, 80) : undefined,
+    razorpayOrderId: razorpayOrderId ? String(razorpayOrderId).trim().slice(0, 120) : undefined,
+    razorpayPaymentId: razorpayPaymentId ? String(razorpayPaymentId).trim().slice(0, 120) : undefined,
+    createdAt: nowIso,
+    updatedAt: nowIso
+  }));
+  await setDoc(doc(db, 'pdfPurchases', id), payload);
+  return payload;
+}
+
+export async function updatePdfPurchaseStatus(purchaseId, status, adminNotes = '', reviewedBy = '') {
+  requireFirebaseWrite();
+  if (!['pending_verification', 'approved', 'rejected'].includes(status)) {
+    throw new Error('Invalid purchase status.');
+  }
+  const nowIso = new Date().toISOString();
+  const patch = stripDangerousKeys({
+    status,
+    adminNotes: String(adminNotes || '').slice(0, 500),
+    reviewedBy: String(reviewedBy || auth?.currentUser?.email || '').slice(0, 160),
+    reviewedAt: nowIso,
+    updatedAt: nowIso
+  });
+  await setDoc(doc(db, 'pdfPurchases', purchaseId), patch, { merge: true });
+  return { id: purchaseId, ...patch };
 }
 
 export function resetDemonstrationData() {

@@ -5,7 +5,7 @@ import {
   GraduationCap,
   BookOpen,
   Briefcase,
-  Sparkles
+  FileText
 } from 'lucide-react';
 
 export default function MobileBottomNav() {
@@ -14,7 +14,7 @@ export default function MobileBottomNav() {
     { to: '/mocks', label: 'Mock Tests', icon: GraduationCap },
     { to: '/current-affairs', label: 'Daily CA', icon: BookOpen },
     { to: '/jobs', label: 'Jobs', icon: Briefcase },
-    { to: '/gk-practice', label: 'Practice', icon: Sparkles },
+    { to: '/pdfs', label: 'Materials', icon: FileText },
   ];
 
   return (
