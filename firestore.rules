@@ -36,6 +36,7 @@ service cloud.firestore {
           val.size() == 0
           || val.matches('^https?://.*')
           || val.matches('^/[^/].*')
+          || val.matches('^firestore-file://[a-zA-Z0-9_-]{1,128}$')
           || val.matches('^data:image/(png|jpeg|jpg|webp|gif);base64,.*')
           || val.matches('^data:application/pdf;base64,.*')
         );
@@ -234,6 +235,25 @@ service cloud.firestore {
         && (!('price' in data) || data.price == null || (data.price is number && data.price >= 0 && data.price <= 5000));
     }
 
+    function isValidMaterialFileMeta(data) {
+      return data.keys().hasAll(['id', 'fileName', 'mimeType', 'totalSize', 'chunkCount', 'uploadedBy', 'createdAt'])
+        && data.keys().hasOnly(['id', 'fileName', 'mimeType', 'totalSize', 'chunkCount', 'uploadedBy', 'createdAt'])
+        && isValidId(data.id)
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 240
+        && data.mimeType is string && data.mimeType.size() >= 1 && data.mimeType.size() <= 120
+        && data.totalSize is number && data.totalSize > 0 && data.totalSize <= 16777216
+        && data.chunkCount is number && data.chunkCount >= 1 && data.chunkCount <= 40
+        && data.uploadedBy == request.auth.uid
+        && data.createdAt is string && data.createdAt.size() <= 40;
+    }
+
+    function isValidMaterialFileChunk(data) {
+      return data.keys().hasAll(['index', 'data'])
+        && data.keys().hasOnly(['index', 'data'])
+        && data.index is number && data.index >= 0 && data.index < 40
+        && data.data is string && data.data.size() >= 1 && data.data.size() <= 800000;
+    }
+
     function isValidPdfPurchaseCreate(data) {
       return data.keys().hasAll(['id', 'userId', 'resourceId', 'resourceTitle', 'amount', 'currency', 'paymentMethod', 'status', 'createdAt'])
         && data.keys().hasOnly([
@@ -398,6 +418,22 @@ service cloud.firestore {
       allow read: if true;
       allow create, update: if isAdmin() && isValidId(id) && isValidResourcePayload(request.resource.data);
       allow delete: if isAdmin() && isValidId(id);
+    }
+
+    match /materialFiles/{fileId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidId(fileId) && isValidMaterialFileMeta(request.resource.data);
+      allow delete: if isAdmin() && isValidId(fileId);
+
+      match /chunks/{chunkId} {
+        allow read: if true;
+        allow create, update: if isAdmin()
+          && isValidId(fileId)
+          && isValidId(chunkId)
+          && isValidMaterialFileChunk(request.resource.data)
+          && exists(/databases/$(database)/documents/materialFiles/$(fileId));
+        allow delete: if isAdmin() && isValidId(fileId) && isValidId(chunkId);
+      }
     }
 
     match /pdfPurchases/{purchaseId} {

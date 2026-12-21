@@ -9,9 +9,16 @@ import {
   AlertCircle,
   FileCheck,
   Eye,
-  Sparkles
+  Sparkles,
+  Loader2
 } from 'lucide-react';
 import { sanitizeDocumentUrl } from '../utils/security.js';
+import {
+  uploadMaterialDocument,
+  isFirestoreFileRef,
+  openOrDownloadDocument,
+  MAX_STORAGE_BYTES
+} from '../firebase/fileStorageService.js';
 
 // Preset Authentic Exam & Practice Documents
 export const PRESET_DOCUMENTS = [
@@ -71,6 +78,9 @@ export default function DocumentFileUploader({
   const [urlInput, setUrlInput] = useState(value && !value.startsWith('data:') ? value : '');
   const [uploadStatus, setUploadStatus] = useState('');
   const [uploadError, setUploadError] = useState('');
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState({ percent: 0, label: '' });
+  const [isTestingDownload, setIsTestingDownload] = useState(false);
   const [fileName, setFileName] = useState('');
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef(null);
@@ -83,11 +93,11 @@ export default function DocumentFileUploader({
     return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
   };
 
-  const handleProcessFile = (file) => {
+  const handleProcessFile = async (file) => {
     if (!file) return;
 
     setUploadError('');
-    setUploadStatus('Reading file...');
+    setUploadStatus('');
 
     // Allowed mime types or extensions
     const isPdfOrDoc =
@@ -98,39 +108,67 @@ export default function DocumentFileUploader({
 
     if (!isPdfOrDoc) {
       setUploadError('Please select a valid document (PDF, DOC, DOCX, or TXT).');
-      setUploadStatus('');
       return;
     }
 
-    if (file.size > 700000) {
-      setUploadError('This file is too large to store in Firestore. Host the PDF and paste the official URL instead.');
-      setUploadStatus('');
+    if (file.size > MAX_STORAGE_BYTES) {
+      setUploadError('This file exceeds 25 MB. Please compress the PDF or paste a hosted Google Drive / official URL.');
       return;
     }
 
-    const calculatedSize = `${formatBytes(file.size)} ${file.name.split('.').pop().toUpperCase()}`;
+    const ext = (file.name.split('.').pop() || 'PDF').toUpperCase();
+    const calculatedSize = `${formatBytes(file.size)} ${ext}`;
     setFileName(file.name);
-    if (onFileSizeChange) onFileSizeChange(calculatedSize);
-    if (onFileNameChange) onFileNameChange(file.name);
+    setIsUploading(true);
+    setUploadProgress({ percent: 5, label: 'Starting upload...' });
 
-    // Read file as Data URL
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const dataUrl = e?.target?.result;
-      if (typeof dataUrl !== 'string' || !dataUrl) {
-        setUploadError('Failed to read document data.');
-        setUploadStatus('');
-        return;
+    try {
+      const { url, storageMode } = await uploadMaterialDocument(file, {
+        onProgress: ({ percent, label }) => {
+          setUploadProgress({ percent, label });
+        }
+      });
+
+      if (onFileSizeChange) onFileSizeChange(calculatedSize);
+      if (onFileNameChange) onFileNameChange(file.name);
+      onChange(url);
+
+      const modeNote =
+        storageMode === 'firebase-storage'
+          ? ' (saved to cloud storage)'
+          : storageMode === 'firestore-chunked'
+          ? ' (saved in database chunks — ready to download)'
+          : '';
+      setUploadStatus(`Document "${file.name}" uploaded successfully${modeNote}!`);
+      setTimeout(() => setUploadStatus(''), 5000);
+    } catch (err) {
+      const rawMsg = err?.message || '';
+      if (rawMsg.toLowerCase().includes('permission') || err?.code === 'permission-denied') {
+        setUploadError('Upload permission denied. Make sure you are signed in with your admin Google account and rules are deployed.');
+      } else {
+        setUploadError(rawMsg || 'Failed to upload document. Please try again or paste a hosted URL.');
       }
-      onChange(dataUrl);
-      setUploadStatus(`Document "${file.name}" uploaded successfully!`);
-      setTimeout(() => setUploadStatus(''), 4000);
-    };
-    reader.onerror = () => {
-      setUploadError('Failed to read file from local disk.');
-      setUploadStatus('');
-    };
-    reader.readAsDataURL(file);
+    } finally {
+      setIsUploading(false);
+      setUploadProgress({ percent: 0, label: '' });
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+
+  const handleTestDownload = async (e) => {
+    if (!isFirestoreFileRef(value)) return;
+    e.preventDefault();
+    setIsTestingDownload(true);
+    setUploadError('');
+    try {
+      await openOrDownloadDocument(value, fileName || 'exam_document', { download: true });
+    } catch (err) {
+      setUploadError(err?.message || 'Could not download file preview.');
+    } finally {
+      setIsTestingDownload(false);
+    }
   };
 
   const handleDragOver = (e) => {
@@ -221,23 +259,39 @@ export default function DocumentFileUploader({
                 </span>
               </div>
               <p className="text-[10px] text-slate-500 truncate">
-                {value.startsWith('data:') ? 'Stored document file (Base64 data URL ready for instant download)' : value}
+                {value.startsWith('data:')
+                  ? 'Stored document file (ready for instant download)'
+                  : isFirestoreFileRef(value)
+                  ? 'Stored large document file (chunked in Firestore, ready for download)'
+                  : value}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
             {sanitizeDocumentUrl(value, '') && (
-              <a
-                href={sanitizeDocumentUrl(value, '#')}
-                target="_blank"
-                rel="noopener noreferrer"
-                download={fileName ? fileName : 'exam_document.pdf'}
-                className="px-3 py-1.5 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs"
-              >
-                <Download className="w-3 h-3" />
-                <span>Test Download</span>
-              </a>
+              isFirestoreFileRef(value) ? (
+                <button
+                  type="button"
+                  onClick={handleTestDownload}
+                  disabled={isTestingDownload}
+                  className="px-3 py-1.5 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs disabled:opacity-60 cursor-pointer"
+                >
+                  {isTestingDownload ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
+                  <span>{isTestingDownload ? 'Preparing...' : 'Test Download'}</span>
+                </button>
+              ) : (
+                <a
+                  href={sanitizeDocumentUrl(value, '#')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  download={fileName ? fileName : 'exam_document.pdf'}
+                  className="px-3 py-1.5 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs"
+                >
+                  <Download className="w-3 h-3" />
+                  <span>Test Download</span>
+                </a>
+              )
             )}
             <button
               type="button"
@@ -309,25 +363,48 @@ export default function DocumentFileUploader({
           />
 
           <div
-            onClick={() => fileInputRef.current?.click()}
+            onClick={() => !isUploading && fileInputRef.current?.click()}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
-            className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all ${
-              isDragging
-                ? 'border-[#2468B4] bg-blue-50/70 ring-4 ring-[#2468B4]/20'
-                : 'border-slate-300 hover:border-[#2468B4] bg-[#F6F8FC] hover:bg-blue-50/30'
+            className={`border-2 border-dashed rounded-2xl p-6 text-center transition-all ${
+              isUploading
+                ? 'border-[#2468B4] bg-blue-50/50 cursor-wait'
+                : isDragging
+                ? 'border-[#2468B4] bg-blue-50/70 ring-4 ring-[#2468B4]/20 cursor-pointer'
+                : 'border-slate-300 hover:border-[#2468B4] bg-[#F6F8FC] hover:bg-blue-50/30 cursor-pointer'
             }`}
           >
-            <div className="w-12 h-12 rounded-2xl bg-blue-100 text-[#2468B4] flex items-center justify-center mx-auto mb-2 shadow-xs">
-              <Upload className="w-6 h-6" />
-            </div>
-            <h4 className="font-heading font-bold text-xs sm:text-sm text-[#182B45]">
-              Click to browse or Drag & Drop document here
-            </h4>
-            <p className="text-[11px] text-slate-500 max-w-sm mx-auto mt-1">
-              Supports official question papers, model test keys, syllabus guides (PDF, DOC, DOCX up to 25MB).
-            </p>
+            {isUploading ? (
+              <div className="space-y-2.5 max-w-sm mx-auto">
+                <div className="w-12 h-12 rounded-2xl bg-blue-100 text-[#2468B4] flex items-center justify-center mx-auto shadow-xs">
+                  <Loader2 className="w-6 h-6 animate-spin" />
+                </div>
+                <h4 className="font-heading font-bold text-xs sm:text-sm text-[#182B45]">
+                  {uploadProgress.label || 'Uploading document...'}
+                </h4>
+                <progress
+                  value={Math.max(5, uploadProgress.percent)}
+                  max={100}
+                  className="w-full h-2 rounded-full overflow-hidden accent-[#0B4EDB]"
+                />
+                <p className="text-[11px] text-slate-500">
+                  Please keep this window open until upload finishes.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="w-12 h-12 rounded-2xl bg-blue-100 text-[#2468B4] flex items-center justify-center mx-auto mb-2 shadow-xs">
+                  <Upload className="w-6 h-6" />
+                </div>
+                <h4 className="font-heading font-bold text-xs sm:text-sm text-[#182B45]">
+                  Click to browse or Drag & Drop document here
+                </h4>
+                <p className="text-[11px] text-slate-500 max-w-sm mx-auto mt-1">
+                  Supports PDF, DOC, DOCX, TXT (up to 12 MB direct upload; up to 25 MB with Firebase Storage enabled).
+                </p>
+              </>
+            )}
           </div>
         </div>
       )}

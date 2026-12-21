@@ -18,6 +18,7 @@ import Breadcrumbs from '../components/Breadcrumbs.jsx';
 import SkeletonLoader from '../components/SkeletonLoader.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import { sanitizeDocumentUrl } from '../utils/security.js';
+import { isFirestoreFileRef, openOrDownloadDocument } from '../firebase/fileStorageService.js';
 
 export default function StudyMaterialPage() {
   const { isAdmin } = useAuth();
@@ -170,16 +171,27 @@ export default function StudyMaterialPage() {
                       );
                     }
                     return safeDownloadUrl ? (
-                      <a
-                        href={safeDownloadUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        download={item.downloadUrl?.startsWith('data:') ? `${title.replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf` : undefined}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-[#12345A] hover:bg-[#0B1F3A] text-white font-semibold rounded-xl transition-colors shadow-xs active:scale-95"
-                      >
-                        <Download className="w-3.5 h-3.5" />
-                        <span>Download Document</span>
-                      </a>
+                      isFirestoreFileRef(safeDownloadUrl) ? (
+                        <button
+                          type="button"
+                          onClick={() => openOrDownloadDocument(safeDownloadUrl, title, { download: true })}
+                          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-[#12345A] hover:bg-[#0B1F3A] text-white font-semibold rounded-xl transition-colors shadow-xs active:scale-95 cursor-pointer"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>Download Document</span>
+                        </button>
+                      ) : (
+                        <a
+                          href={safeDownloadUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          download={item.downloadUrl?.startsWith('data:') ? `${title.replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf` : undefined}
+                          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-[#12345A] hover:bg-[#0B1F3A] text-white font-semibold rounded-xl transition-colors shadow-xs active:scale-95"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>Download Document</span>
+                        </a>
+                      )
                     ) : null;
                   })()}
                 </div>

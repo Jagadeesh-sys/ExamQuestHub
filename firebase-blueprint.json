@@ -825,6 +825,31 @@
         "updatedAt": { "type": "string", "maxLength": 40 }
       },
       "required": ["id", "userId", "resourceId", "resourceTitle", "amount", "currency", "paymentMethod", "status", "createdAt"]
+    },
+    "MaterialFile": {
+      "title": "MaterialFile",
+      "description": "Metadata record for chunked PDF/document uploads stored in Firestore when Firebase Storage is unavailable",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "fileName": { "type": "string", "maxLength": 240 },
+        "mimeType": { "type": "string", "maxLength": 120 },
+        "totalSize": { "type": "number" },
+        "chunkCount": { "type": "number" },
+        "uploadedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "fileName", "mimeType", "totalSize", "chunkCount", "uploadedBy", "createdAt"]
+    },
+    "MaterialFileChunk": {
+      "title": "MaterialFileChunk",
+      "description": "Single base64 binary chunk belonging to a MaterialFile document",
+      "type": "object",
+      "properties": {
+        "index": { "type": "number" },
+        "data": { "type": "string", "maxLength": 800000 }
+      },
+      "required": ["index", "data"]
     }
   },
   "firestore": {
@@ -923,6 +948,14 @@
     "/pdfPurchases/{purchaseId}": {
       "schema": "PdfPurchase",
       "description": "User-scoped PDF Store purchase orders and admin verification records"
+    },
+    "/materialFiles/{fileId}": {
+      "schema": "MaterialFile",
+      "description": "Metadata for chunked PDF/document uploads stored in Firestore"
+    },
+    "/materialFiles/{fileId}/chunks/{chunkId}": {
+      "schema": "MaterialFileChunk",
+      "description": "Ordered base64 binary chunks for a MaterialFile document"
     }
   }
 }

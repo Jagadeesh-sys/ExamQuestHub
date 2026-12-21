@@ -30,6 +30,7 @@ import {
 } from '../services/syllabusService.js';
 import { getCategoryById, getExamChapterCount } from '../data/syllabus/syllabusRegistry.js';
 import { sanitizeDocumentUrl, sanitizeExternalUrl } from '../utils/security.js';
+import { isFirestoreFileRef, openOrDownloadDocument } from '../firebase/fileStorageService.js';
 
 const DETAIL_TABS = [
   { id: 'all', label: 'Complete Syllabus Guide' },
@@ -504,18 +505,32 @@ export default function SyllabusDetailPage() {
 
                 <div className="pt-2 space-y-2">
                   {pdfUrl ? (
-                    <a
-                      href={pdfUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full py-2.5 px-3.5 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white text-xs font-bold flex items-center justify-between transition-colors"
-                    >
-                      <span className="inline-flex items-center gap-2">
-                        <Download className="w-4 h-4 text-[#F2BE4F]" />
-                        <span>{exam.syllabusPdfLabel || 'Official Notification PDF'}</span>
-                      </span>
-                      <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                    </a>
+                    isFirestoreFileRef(pdfUrl) ? (
+                      <button
+                        type="button"
+                        onClick={() => openOrDownloadDocument(pdfUrl, exam.shortName || exam.name || 'syllabus', { download: true })}
+                        className="w-full py-2.5 px-3.5 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white text-xs font-bold flex items-center justify-between transition-colors cursor-pointer"
+                      >
+                        <span className="inline-flex items-center gap-2">
+                          <Download className="w-4 h-4 text-[#F2BE4F]" />
+                          <span>{exam.syllabusPdfLabel || 'Official Notification PDF'}</span>
+                        </span>
+                        <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                      </button>
+                    ) : (
+                      <a
+                        href={pdfUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full py-2.5 px-3.5 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white text-xs font-bold flex items-center justify-between transition-colors"
+                      >
+                        <span className="inline-flex items-center gap-2">
+                          <Download className="w-4 h-4 text-[#F2BE4F]" />
+                          <span>{exam.syllabusPdfLabel || 'Official Notification PDF'}</span>
+                        </span>
+                        <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                      </a>
+                    )
                   ) : (
                     <div className="rounded-xl bg-[#F6F8FC] border border-[#E3EAF2] p-3 text-[11px] text-slate-600 leading-relaxed">
                       <span className="font-bold text-[#182B45] block mb-0.5">Official Notification PDF Pending</span>
@@ -1129,18 +1144,32 @@ export default function SyllabusDetailPage() {
 
                 <div className="space-y-2.5 pt-2">
                   {pdfUrl ? (
-                    <a
-                      href={pdfUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full py-3 px-4 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white text-xs font-bold flex items-center justify-between transition-colors"
-                    >
-                      <span className="inline-flex items-center gap-2">
-                        <Download className="w-4 h-4 text-[#F2BE4F]" />
-                        <span>{exam.syllabusPdfLabel || 'Download Official Syllabus / Paper PDF'}</span>
-                      </span>
-                      <ExternalLink className="w-4 h-4" />
-                    </a>
+                    isFirestoreFileRef(pdfUrl) ? (
+                      <button
+                        type="button"
+                        onClick={() => openOrDownloadDocument(pdfUrl, exam.shortName || exam.name || 'syllabus', { download: true })}
+                        className="w-full py-3 px-4 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white text-xs font-bold flex items-center justify-between transition-colors cursor-pointer"
+                      >
+                        <span className="inline-flex items-center gap-2">
+                          <Download className="w-4 h-4 text-[#F2BE4F]" />
+                          <span>{exam.syllabusPdfLabel || 'Download Official Syllabus / Paper PDF'}</span>
+                        </span>
+                        <ExternalLink className="w-4 h-4" />
+                      </button>
+                    ) : (
+                      <a
+                        href={pdfUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full py-3 px-4 rounded-xl bg-[#12345A] hover:bg-[#0B1F3A] text-white text-xs font-bold flex items-center justify-between transition-colors"
+                      >
+                        <span className="inline-flex items-center gap-2">
+                          <Download className="w-4 h-4 text-[#F2BE4F]" />
+                          <span>{exam.syllabusPdfLabel || 'Download Official Syllabus / Paper PDF'}</span>
+                        </span>
+                        <ExternalLink className="w-4 h-4" />
+                      </a>
+                    )
                   ) : (
                     <div className="rounded-xl bg-[#F6F8FC] border border-[#E3EAF2] p-3.5 text-xs text-slate-600 leading-relaxed">
                       Official Notification PDF link will appear here once verified against the published RRB recruitment notification.

@@ -45,6 +45,10 @@ export function sanitizeDocumentUrl(url, fallback = '#') {
   const cleaned = stripControlChars(url);
   if (!cleaned) return fallback;
 
+  if (/^firestore-file:\/\/[a-zA-Z0-9_-]{1,128}$/.test(cleaned)) {
+    return cleaned;
+  }
+
   if (/^data:application\/pdf;base64,[A-Za-z0-9+/=]+$/i.test(cleaned)) {
     return cleaned.length <= MAX_INLINE_DATA_URI_CHARS ? cleaned : fallback;
   }

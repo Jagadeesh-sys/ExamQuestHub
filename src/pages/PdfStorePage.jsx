@@ -40,6 +40,7 @@ import {
 import SkeletonLoader from '../components/SkeletonLoader.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import { sanitizeDocumentUrl, sanitizeMediaUrl } from '../utils/security.js';
+import { isFirestoreFileRef, openOrDownloadDocument } from '../firebase/fileStorageService.js';
 import heroBooksImg from '../assets/images/materials_hero_books_1797768646217.jpg';
 import coverPolityImg from '../assets/images/cover_polity_1797768644731.jpg';
 import coverHistoryImg from '../assets/images/cover_history_1797768647227.jpg';
@@ -730,6 +731,18 @@ export default function PdfStorePage() {
     : '';
 
   const isMoreActive = MORE_FILTERS.some((f) => f.id === activeFilter);
+  const [openingDocKey, setOpeningDocKey] = useState('');
+
+  const handleOpenMaterialDoc = async (rawUrl, title, { download = false, key = '' } = {}) => {
+    setOpeningDocKey(key);
+    try {
+      await openOrDownloadDocument(rawUrl, title, { download });
+    } catch (err) {
+      setCheckoutError(err?.message || 'Could not load this PDF file. Please try again.');
+    } finally {
+      setOpeningDocKey('');
+    }
+  };
 
   return (
     <div className="min-h-screen overflow-x-clip bg-gradient-to-b from-[#F4F8FF] via-[#F7FAFF] to-[#EEF4FF] pb-24 lg:pb-12">
@@ -1057,25 +1070,50 @@ export default function PdfStorePage() {
                       {unlocked ? (
                         safeUrl ? (
                           <div className="flex items-center gap-1.5 shrink-0">
-                            <a
-                              href={safeUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              aria-label={`Preview ${title}`}
-                              className="min-w-[40px] h-10 rounded-xl bg-[#EEF4FF] hover:bg-[#DCE8FF] text-[#0B4EDB] flex items-center justify-center transition-colors"
-                            >
-                              <Eye className="w-4 h-4" />
-                            </a>
-                            <a
-                              href={safeUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              download={`${title.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 60)}.pdf`}
-                              className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 sm:px-4 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white text-xs sm:text-[13px] font-bold transition-colors whitespace-nowrap"
-                            >
-                              <Download className="w-4 h-4" />
-                              <span>Download</span>
-                            </a>
+                            {isFirestoreFileRef(safeUrl) ? (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenMaterialDoc(safeUrl, title, { download: false, key: `prev_${item.id}` })}
+                                  disabled={openingDocKey === `prev_${item.id}`}
+                                  aria-label={`Preview ${title}`}
+                                  className="min-w-[40px] h-10 rounded-xl bg-[#EEF4FF] hover:bg-[#DCE8FF] text-[#0B4EDB] flex items-center justify-center transition-colors disabled:opacity-60 cursor-pointer"
+                                >
+                                  {openingDocKey === `prev_${item.id}` ? <Loader2 className="w-4 h-4 animate-spin" /> : <Eye className="w-4 h-4" />}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenMaterialDoc(safeUrl, title, { download: true, key: `dl_${item.id}` })}
+                                  disabled={openingDocKey === `dl_${item.id}`}
+                                  className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 sm:px-4 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white text-xs sm:text-[13px] font-bold transition-colors whitespace-nowrap disabled:opacity-60 cursor-pointer"
+                                >
+                                  {openingDocKey === `dl_${item.id}` ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+                                  <span>{openingDocKey === `dl_${item.id}` ? 'Loading...' : 'Download'}</span>
+                                </button>
+                              </>
+                            ) : (
+                              <>
+                                <a
+                                  href={safeUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  aria-label={`Preview ${title}`}
+                                  className="min-w-[40px] h-10 rounded-xl bg-[#EEF4FF] hover:bg-[#DCE8FF] text-[#0B4EDB] flex items-center justify-center transition-colors"
+                                >
+                                  <Eye className="w-4 h-4" />
+                                </a>
+                                <a
+                                  href={safeUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  download={`${title.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 60)}.pdf`}
+                                  className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 sm:px-4 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white text-xs sm:text-[13px] font-bold transition-colors whitespace-nowrap"
+                                >
+                                  <Download className="w-4 h-4" />
+                                  <span>Download</span>
+                                </a>
+                              </>
+                            )}
                           </div>
                         ) : (
                           <span className="text-[11px] font-medium text-amber-700">File updating</span>
@@ -1242,25 +1280,50 @@ export default function PdfStorePage() {
                     This material is unlocked on your account. Preview or download it anytime.
                   </p>
                   <div className="grid grid-cols-2 gap-2.5">
-                    <a
-                      href={checkoutSafeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-[#EEF4FF] hover:bg-[#DCE8FF] text-[#0B4EDB] text-xs font-bold"
-                    >
-                      <ExternalLink className="w-4 h-4" />
-                      <span>Preview PDF</span>
-                    </a>
-                    <a
-                      href={checkoutSafeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      download={`${checkoutTitle.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 60)}.pdf`}
-                      className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white text-xs font-bold"
-                    >
-                      <Download className="w-4 h-4" />
-                      <span>Download PDF</span>
-                    </a>
+                    {isFirestoreFileRef(checkoutSafeUrl) ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenMaterialDoc(checkoutSafeUrl, checkoutTitle, { download: false, key: 'modal_prev' })}
+                          disabled={openingDocKey === 'modal_prev'}
+                          className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-[#EEF4FF] hover:bg-[#DCE8FF] text-[#0B4EDB] text-xs font-bold disabled:opacity-60 cursor-pointer"
+                        >
+                          {openingDocKey === 'modal_prev' ? <Loader2 className="w-4 h-4 animate-spin" /> : <ExternalLink className="w-4 h-4" />}
+                          <span>Preview PDF</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenMaterialDoc(checkoutSafeUrl, checkoutTitle, { download: true, key: 'modal_dl' })}
+                          disabled={openingDocKey === 'modal_dl'}
+                          className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white text-xs font-bold disabled:opacity-60 cursor-pointer"
+                        >
+                          {openingDocKey === 'modal_dl' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+                          <span>{openingDocKey === 'modal_dl' ? 'Loading...' : 'Download PDF'}</span>
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <a
+                          href={checkoutSafeUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-[#EEF4FF] hover:bg-[#DCE8FF] text-[#0B4EDB] text-xs font-bold"
+                        >
+                          <ExternalLink className="w-4 h-4" />
+                          <span>Preview PDF</span>
+                        </a>
+                        <a
+                          href={checkoutSafeUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          download={`${checkoutTitle.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 60)}.pdf`}
+                          className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white text-xs font-bold"
+                        >
+                          <Download className="w-4 h-4" />
+                          <span>Download PDF</span>
+                        </a>
+                      </>
+                    )}
                   </div>
                 </div>
               ) : !currentUser ? (
