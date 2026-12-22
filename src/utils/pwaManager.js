@@ -3,6 +3,60 @@ import { registerSW } from 'virtual:pwa-register';
 const CURRENT_APP_VERSION =
   typeof __APP_BUILD_VERSION__ !== 'undefined' ? String(__APP_BUILD_VERSION__) : '';
 
+const APPLIED_VERSION_KEY = 'eqh_applied_app_version';
+const APPLIED_AT_KEY = 'eqh_applied_app_at';
+const UPDATE_COOLDOWN_MS = 10 * 60 * 1000; // 10 min anti-loop guard if CDN/proxy caches old index.html
+const UPDATE_PARAM = '__eqh_v';
+
+function readStorage(key) {
+  try {
+    return window.sessionStorage.getItem(key) || '';
+  } catch {
+    return '';
+  }
+}
+
+function writeStorage(key, value) {
+  try {
+    if (value === null || value === '') {
+      window.sessionStorage.removeItem(key);
+    } else {
+      window.sessionStorage.setItem(key, String(value));
+    }
+  } catch {
+    // ignore restricted storage
+  }
+}
+
+function wasRecentlyApplied(version = '') {
+  const appliedAt = Number(readStorage(APPLIED_AT_KEY) || 0);
+  if (!appliedAt || Date.now() - appliedAt > UPDATE_COOLDOWN_MS) return false;
+  const appliedVersion = readStorage(APPLIED_VERSION_KEY);
+  // If no specific version was passed (e.g. SW waiting), suppress during first 60s after clicking Update
+  if (!version) return Date.now() - appliedAt < 60 * 1000;
+  return appliedVersion === version || appliedVersion === 'sw-update';
+}
+
+function stripUpdateQueryParam() {
+  if (typeof window === 'undefined') return;
+  try {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has(UPDATE_PARAM)) {
+      url.searchParams.delete(UPDATE_PARAM);
+      const next = `${url.pathname}${url.search}${url.hash}`;
+      window.history.replaceState(window.history.state, '', next);
+    }
+  } catch {
+    // ignore
+  }
+}
+
+function buildCacheBustUrl(versionTag) {
+  const url = new URL(window.location.href);
+  url.searchParams.set(UPDATE_PARAM, String(versionTag || Date.now()).replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 40) || String(Date.now()));
+  return url.toString();
+}
+
 function detectInstalledState() {
   if (typeof window === 'undefined') return false;
   try {
@@ -68,12 +122,28 @@ function notify() {
 }
 
 function markUpdateAvailable(latestVersion = '') {
+  if (state.updating || isReloadingForUpdate) return;
+  if (wasRecentlyApplied(latestVersion)) return;
+
   const changed = !state.updateAvailable || (latestVersion && latestVersion !== state.latestVersion);
   state.updateAvailable = true;
   if (latestVersion) {
     state.latestVersion = latestVersion;
   }
   state.updateCheckMessage = 'New app version available';
+  if (changed) {
+    notify();
+  }
+}
+
+function clearUpdateAvailable(message = 'You are on the latest version') {
+  const changed = state.updateAvailable || state.updateCheckMessage !== message;
+  state.updateAvailable = false;
+  state.updating = false;
+  state.latestVersion = CURRENT_APP_VERSION;
+  state.updateCheckMessage = message;
+  writeStorage(APPLIED_VERSION_KEY, null);
+  writeStorage(APPLIED_AT_KEY, null);
   if (changed) {
     notify();
   }
@@ -95,13 +165,55 @@ async function checkRemoteVersionManifest() {
     if (!res.ok) return false;
     const data = await res.json();
     const remoteVersion = typeof data?.version === 'string' ? data.version.trim() : '';
-    if (remoteVersion && remoteVersion !== CURRENT_APP_VERSION) {
-      markUpdateAvailable(remoteVersion);
-      return true;
+    if (!remoteVersion) return false;
+
+    if (remoteVersion === CURRENT_APP_VERSION) {
+      // Running bundle already matches live server manifest — clear any stale update flag
+      if (!swRegistration?.waiting) {
+        clearUpdateAvailable('You are on the latest version');
+      }
+      return false;
     }
-    return false;
+
+    if (wasRecentlyApplied(remoteVersion)) {
+      return false;
+    }
+
+    markUpdateAvailable(remoteVersion);
+    return true;
   } catch {
     return false;
+  }
+}
+
+async function clearAppCaches() {
+  try {
+    if (typeof window !== 'undefined' && 'caches' in window) {
+      const cacheKeys = await window.caches.keys();
+      await Promise.all(
+        cacheKeys
+          .filter(
+            (key) =>
+              key.includes('workbox') ||
+              key.includes('precache') ||
+              key.includes('app-images') ||
+              key.includes('html')
+          )
+          .map((key) => window.caches.delete(key).catch(() => false))
+      );
+    }
+  } catch {
+    // non-fatal
+  }
+}
+
+function hardReloadToLatest(versionTag) {
+  if (isReloadingForUpdate || typeof window === 'undefined') return;
+  isReloadingForUpdate = true;
+  try {
+    window.location.replace(buildCacheBustUrl(versionTag));
+  } catch {
+    window.location.reload();
   }
 }
 
@@ -149,42 +261,60 @@ export async function triggerPWAInstall() {
 }
 
 export async function applyPWAUpdate() {
-  if (isReloadingForUpdate) return;
+  if (isReloadingForUpdate || typeof window === 'undefined') return;
+
+  const targetVersion =
+    state.latestVersion && state.latestVersion !== CURRENT_APP_VERSION
+      ? state.latestVersion
+      : 'sw-update';
+
   userTriggeredUpdate = true;
   state.updating = true;
+  state.updateAvailable = false;
+  writeStorage(APPLIED_VERSION_KEY, targetVersion);
+  writeStorage(APPLIED_AT_KEY, Date.now());
   notify();
 
-  // Clear outdated runtime caches so the reloaded page fetches the newest assets
+  // Case 1: A waiting Service Worker is ready — activate it BEFORE deleting caches so it swaps cleanly
+  const waitingWorker = swRegistration?.waiting;
+  if (waitingWorker) {
+    try {
+      const controllerChanged = new Promise((resolve) => {
+        let settled = false;
+        const done = () => {
+          if (!settled) {
+            settled = true;
+            resolve(true);
+          }
+        };
+        navigator.serviceWorker?.addEventListener('controllerchange', done, { once: true });
+        window.setTimeout(done, 1500);
+      });
+
+      if (typeof updateSWFn === 'function') {
+        updateSWFn(false).catch(() => {});
+      }
+      waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+      await controllerChanged;
+    } catch {
+      // fall through to cache clear + hard reload
+    }
+    hardReloadToLatest(targetVersion);
+    return;
+  }
+
+  // Case 2: No waiting SW (update detected via /version.json or stale HTML cache) — clear caches & unregister old SW so fresh index.html is fetched
+  await clearAppCaches();
   try {
-    if (typeof window !== 'undefined' && 'caches' in window) {
-      const cacheKeys = await window.caches.keys();
-      await Promise.all(
-        cacheKeys
-          .filter((key) => key.startsWith('workbox-precache') || key.includes('app-images') || key.includes('html'))
-          .map((key) => window.caches.delete(key).catch(() => false))
-      );
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.unregister().catch(() => false)));
     }
   } catch {
     // non-fatal
   }
 
-  try {
-    if (typeof updateSWFn === 'function') {
-      await updateSWFn(true);
-    } else if (swRegistration?.waiting) {
-      swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
-    }
-  } catch {
-    // fallback reload below
-  }
-
-  if (!isReloadingForUpdate && typeof window !== 'undefined') {
-    isReloadingForUpdate = true;
-    // Brief delay lets waiting worker activate before reload
-    window.setTimeout(() => {
-      window.location.reload();
-    }, 150);
-  }
+  hardReloadToLatest(targetVersion);
 }
 
 export async function checkForPWAUpdate() {
@@ -197,7 +327,7 @@ export async function checkForPWAUpdate() {
 
     if (swRegistration?.update) {
       await swRegistration.update().catch(() => {});
-      if (swRegistration.waiting) {
+      if (swRegistration.waiting && !wasRecentlyApplied('')) {
         markUpdateAvailable();
         found = true;
       }
@@ -226,6 +356,9 @@ export async function checkForPWAUpdate() {
 export function initPWAManager() {
   if (initialized || typeof window === 'undefined') return;
   initialized = true;
+
+  // Clean up any cache-busting query param added by applyPWAUpdate()
+  stripUpdateQueryParam();
 
   // Sync any early prompt captured before React booted
   if (window.__EQH_PWA_PROMPT && !state.deferredPrompt) {
@@ -330,8 +463,7 @@ export function initPWAManager() {
         return;
       }
       if (userTriggeredUpdate && !isReloadingForUpdate) {
-        isReloadingForUpdate = true;
-        window.location.reload();
+        hardReloadToLatest(state.latestVersion || 'sw-update');
         return;
       }
       // Show update notification instead of silently force-reloading mid-session
@@ -343,6 +475,11 @@ export function initPWAManager() {
         updateSWFn = registerSW({
           immediate: true,
           onNeedRefresh() {
+            // If user just clicked Update and SW is still settling, activate silently instead of nagging again
+            if (wasRecentlyApplied('')) {
+              swRegistration?.waiting?.postMessage({ type: 'SKIP_WAITING' });
+              return;
+            }
             markUpdateAvailable();
           },
           onOfflineReady() {
@@ -352,14 +489,22 @@ export function initPWAManager() {
             if (!registration) return;
             swRegistration = registration;
             if (registration.waiting) {
-              markUpdateAvailable();
+              if (wasRecentlyApplied('')) {
+                registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+              } else {
+                markUpdateAvailable();
+              }
             }
             registration.addEventListener('updatefound', () => {
               const installing = registration.installing;
               if (!installing) return;
               installing.addEventListener('statechange', () => {
                 if (installing.state === 'installed' && navigator.serviceWorker.controller) {
-                  markUpdateAvailable();
+                  if (wasRecentlyApplied('')) {
+                    installing.postMessage({ type: 'SKIP_WAITING' });
+                  } else {
+                    markUpdateAvailable();
+                  }
                 }
               });
             });

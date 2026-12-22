@@ -32,7 +32,8 @@ import {
   Download,
   Check,
   Scale,
-  Info
+  Info,
+  FileJson
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
@@ -68,6 +69,7 @@ import ImagePasteUploader from '../components/ImagePasteUploader.jsx';
 import DocumentFileUploader from '../components/DocumentFileUploader.jsx';
 import AdminDiagnosticsTab from '../components/AdminDiagnosticsTab.jsx';
 import AdminMockTestsTab from '../components/AdminMockTestsTab.jsx';
+import AdminFullLengthMockTab from '../components/admin/AdminFullLengthMockTab.jsx';
 import AdminSyllabusTab from '../components/AdminSyllabusTab.jsx';
 import ImageCopyrightAuditTab from '../components/admin/ImageCopyrightAuditTab.jsx';
 import { CURRENT_AFFAIR_TOPICS, topicMatches, normalizeTopic } from '../constants/currentAffairs.js';
@@ -1592,6 +1594,18 @@ export default function AdminPage() {
         </button>
         <button
           type="button"
+          onClick={() => setActiveTab('fullLengthMocks')}
+          className={`px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-0 rounded-xl transition-all whitespace-nowrap shrink-0 flex items-center justify-center gap-1.5 cursor-pointer ${
+            activeTab === 'fullLengthMocks'
+              ? 'bg-[#12345A] text-white shadow-xs'
+              : 'text-slate-600 hover:bg-slate-100 bg-slate-50 sm:bg-transparent'
+          }`}
+        >
+          <FileJson className="w-3.5 h-3.5 text-[#F2BE4F] shrink-0" />
+          <span>Full-Length Mock Tests</span>
+        </button>
+        <button
+          type="button"
           onClick={() => setActiveTab('resources')}
           className={`px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-0 rounded-xl transition-all whitespace-nowrap shrink-0 text-center cursor-pointer ${
             activeTab === 'resources'
@@ -2622,6 +2636,17 @@ export default function AdminPage() {
           initialQuestions={mockQuestions}
           gkQuestionsCount={questions.length}
           onQuestionsChanged={setMockQuestions}
+          onNotify={(message, type) => {
+            triggerToast(message, type);
+          }}
+        />
+      )}
+
+      {/* -------------------------------------------------------------
+          TAB 4B: FULL-LENGTH MOCK TEST CREATION & BULK JSON UPLOAD
+         ------------------------------------------------------------- */}
+      {activeTab === 'fullLengthMocks' && (
+        <AdminFullLengthMockTab
           onNotify={(message, type) => {
             triggerToast(message, type);
           }}

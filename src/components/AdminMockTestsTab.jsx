@@ -1395,13 +1395,13 @@ export default function AdminMockTestsTab({
         <div className="flex items-center gap-1.5 bg-[#F6F8FC] p-1.5 rounded-2xl border border-[#E3EAF2] overflow-x-auto no-scrollbar">
           {[
             { id: 'overview', label: 'Overview & Health', icon: Activity },
+            { id: 'fullLengthUpload', label: 'Full-Length JSON', icon: FileJson },
             { id: 'questionBank', label: `Question Bank (${displayTotal.toLocaleString()})`, icon: Award },
             { id: 'reviewQueue', label: `Review Queue (${auditBreakdown.pendingReviewCount.toLocaleString()})`, icon: Sparkles },
             { id: 'shiftsConfig', label: `PYP Papers (${mergedShifts.length})`, icon: Columns3 },
             { id: 'quality', label: `Quality & Duplicates (${auditBreakdown.qualityIssueCount.toLocaleString()})`, icon: AlertTriangle },
             { id: 'hierarchy', label: `Exam Hierarchy (${EXAM_HIERARCHY.length})`, icon: Layers },
             { id: 'aiMockEngine', label: 'AI Mock Engine', icon: BrainCircuit },
-            { id: 'fullLengthUpload', label: 'Full-Length JSON', icon: FileJson },
             { id: 'bulkJson', label: 'Import / Export', icon: Download }
           ].map((tab) => {
             const Icon = tab.icon;
