@@ -32,7 +32,7 @@ import {
   EXAM_CATEGORIES,
   SAMPLE_FULL_LENGTH_MOCK_JSON,
   parseBulkMockTestsJson,
-  detectExamCategory
+  getExamCategoryById
 } from '../../utils/fullMockJsonParser.js';
 import {
   saveFullLengthMockTest,
@@ -298,25 +298,47 @@ export default function AdminFullLengthMockTab({ onNotify }) {
       return;
     }
 
+    // Validate edited questions before saving
+    for (let i = 0; i < questions.length; i++) {
+      const q = questions[i];
+      if (!String(q.question || '').trim()) {
+        notify(`Q${i + 1}: Question text cannot be empty.`, 'error');
+        return;
+      }
+      const missingOpt = OPTION_LETTERS.find((l) => !String(q.options?.[l] || '').trim());
+      if (missingOpt) {
+        notify(`Q${i + 1}: Option ${missingOpt} cannot be empty.`, 'error');
+        return;
+      }
+    }
+
+    const basePos = Number(editTest.marksPerQuestion);
+    const safeBasePos = Number.isFinite(basePos) && basePos > 0 ? basePos : 1;
+    const baseNeg = Number(editTest.negativeMarking);
+    const safeBaseNeg = Number.isFinite(baseNeg) && baseNeg >= 0 ? baseNeg : 0;
+
     // Recompute sections & totals dynamically from current questions
     const secMap = new Map();
     let totalMarks = 0;
     const normalizedQs = questions.map((q, idx) => {
       const secName = String(q.sectionName || q.subject || 'General').trim() || 'General';
-      const pos = Number(q.marksPerQuestion ?? editTest.marksPerQuestion ?? 1);
-      const neg = Number(q.negativeMarkingPerQuestion ?? editTest.negativeMarking ?? 0);
+      const rawPos = Number(q.marksPerQuestion);
+      const pos = Number.isFinite(rawPos) && rawPos > 0 ? rawPos : safeBasePos;
+      const rawNeg = Number(q.negativeMarkingPerQuestion);
+      const neg = Number.isFinite(rawNeg) && rawNeg >= 0 ? rawNeg : safeBaseNeg;
       totalMarks += pos;
-      if (!secMap.has(secName)) {
-        secMap.set(secName, { name: secName, questionCount: 0, marks: 0, marksPerQuestion: pos, negativeMarking: neg });
+      const secKey = secName.toLowerCase();
+      if (!secMap.has(secKey)) {
+        secMap.set(secKey, { name: secName, questionCount: 0, marks: 0, marksPerQuestion: pos, negativeMarking: neg });
       }
-      const s = secMap.get(secName);
+      const s = secMap.get(secKey);
       s.questionCount += 1;
       s.marks = Number((s.marks + pos).toFixed(2));
       return {
         ...q,
         questionNumber: idx + 1,
-        sectionName: secName,
-        subject: secName,
+        sectionName: s.name,
+        subject: s.name,
         marksPerQuestion: pos,
         negativeMarkingPerQuestion: neg,
         correctOptionId: String(q.correctAnswer || q.correctOptionId || 'A').toUpperCase(),
@@ -325,7 +347,7 @@ export default function AdminFullLengthMockTab({ onNotify }) {
     });
 
     const sections = Array.from(secMap.values());
-    const cat = detectExamCategory(editTest.examName, editTest.examCategory);
+    const cat = getExamCategoryById(editTest.examCategory);
     const targetStatus = overrideStatus || (editTest.published ? 'published' : 'draft');
 
     setSavingEdit(true);
@@ -336,6 +358,13 @@ export default function AdminFullLengthMockTab({ onNotify }) {
           examCategory: cat.id,
           examCategoryLabel: cat.label,
           agency: cat.agency,
+          marksPerQuestion: safeBasePos,
+          negativeMarking: safeBaseNeg,
+          markingScheme: {
+            correctMarks: safeBasePos,
+            negativeMarks: safeBaseNeg,
+            unattemptedMarks: 0
+          },
           totalQuestions: normalizedQs.length,
           questionsCount: normalizedQs.length,
           totalMarks: Number(totalMarks.toFixed(2)),
@@ -1201,8 +1230,8 @@ export default function AdminFullLengthMockTab({ onNotify }) {
                     type="number"
                     min={1}
                     max={600}
-                    value={editTest.timeMinutes || 60}
-                    onChange={(e) => setEditTest({ ...editTest, timeMinutes: Number(e.target.value) || 60 })}
+                    value={editTest.timeMinutes ?? ''}
+                    onChange={(e) => setEditTest({ ...editTest, timeMinutes: e.target.value === '' ? '' : Number(e.target.value) })}
                     className="w-full p-2.5 bg-[#F6F8FC] border border-slate-200 rounded-xl focus:bg-white"
                   />
                 </div>
@@ -1212,8 +1241,8 @@ export default function AdminFullLengthMockTab({ onNotify }) {
                     type="number"
                     step="0.25"
                     min={0.25}
-                    value={editTest.marksPerQuestion ?? 1}
-                    onChange={(e) => setEditTest({ ...editTest, marksPerQuestion: Number(e.target.value) || 1 })}
+                    value={editTest.marksPerQuestion ?? ''}
+                    onChange={(e) => setEditTest({ ...editTest, marksPerQuestion: e.target.value === '' ? '' : Number(e.target.value) })}
                     className="w-full p-2.5 bg-[#F6F8FC] border border-slate-200 rounded-xl focus:bg-white"
                   />
                 </div>
@@ -1223,8 +1252,8 @@ export default function AdminFullLengthMockTab({ onNotify }) {
                     type="number"
                     step="0.01"
                     min={0}
-                    value={editTest.negativeMarking ?? 0}
-                    onChange={(e) => setEditTest({ ...editTest, negativeMarking: Math.max(0, Number(e.target.value) || 0) })}
+                    value={editTest.negativeMarking ?? ''}
+                    onChange={(e) => setEditTest({ ...editTest, negativeMarking: e.target.value === '' ? '' : Math.max(0, Number(e.target.value)) })}
                     className="w-full p-2.5 bg-[#F6F8FC] border border-slate-200 rounded-xl focus:bg-white"
                   />
                 </div>
@@ -1288,8 +1317,8 @@ export default function AdminFullLengthMockTab({ onNotify }) {
                               type="number"
                               step="0.25"
                               min={0.25}
-                              value={q.marksPerQuestion ?? editTest.marksPerQuestion ?? 1}
-                              onChange={(e) => updateEditQuestion(idx, { marksPerQuestion: Number(e.target.value) || 1 })}
+                              value={q.marksPerQuestion ?? editTest.marksPerQuestion ?? ''}
+                              onChange={(e) => updateEditQuestion(idx, { marksPerQuestion: e.target.value === '' ? '' : Number(e.target.value) })}
                               title="Positive marks"
                               className="px-2 py-1 bg-white border border-slate-200 rounded-lg text-[11px] w-16"
                             />
@@ -1297,8 +1326,8 @@ export default function AdminFullLengthMockTab({ onNotify }) {
                               type="number"
                               step="0.01"
                               min={0}
-                              value={q.negativeMarkingPerQuestion ?? editTest.negativeMarking ?? 0}
-                              onChange={(e) => updateEditQuestion(idx, { negativeMarkingPerQuestion: Math.max(0, Number(e.target.value) || 0) })}
+                              value={q.negativeMarkingPerQuestion ?? editTest.negativeMarking ?? ''}
+                              onChange={(e) => updateEditQuestion(idx, { negativeMarkingPerQuestion: e.target.value === '' ? '' : Math.max(0, Number(e.target.value)) })}
                               title="Negative marks"
                               className="px-2 py-1 bg-white border border-slate-200 rounded-lg text-[11px] w-16"
                             />

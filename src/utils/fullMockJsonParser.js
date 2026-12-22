@@ -37,7 +37,14 @@ export function detectExamCategory(examName = '', explicitCategory = '') {
 
   const hay = `${examName} ${explicitCategory}`.toLowerCase();
   for (const cat of EXAM_CATEGORIES) {
-    if (cat.keywords.some((kw) => hay.includes(kw))) {
+    if (
+      cat.keywords.some((kw) => {
+        const cleanKw = kw.trim();
+        if (!cleanKw) return false;
+        const escaped = cleanKw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`, 'i').test(hay);
+      })
+    ) {
       return cat;
     }
   }
@@ -118,10 +125,17 @@ function extractOptions(rawOptions) {
         te[letter] = normalizeText(rawOptions.te[idx]);
       });
     }
-    OPTION_LETTERS.forEach((letter) => {
+    OPTION_LETTERS.forEach((letter, idx) => {
       const lower = letter.toLowerCase();
+      const numKey = String(idx + 1);
       if (!en[letter]) {
-        const val = rawOptions[letter] ?? rawOptions[lower];
+        const val =
+          rawOptions[letter] ??
+          rawOptions[lower] ??
+          rawOptions[`option${letter}`] ??
+          rawOptions[`option_${lower}`] ??
+          rawOptions[`opt${letter}`] ??
+          rawOptions[numKey];
         if (val !== undefined) {
           en[letter] = normalizeText(val);
           if (!te[letter]) te[letter] = normalizeTeluguText(val);
@@ -139,7 +153,7 @@ function extractOptions(rawOptions) {
   return { en, te };
 }
 
-function resolveCorrectLetter(rawQ, optionsEn) {
+function resolveCorrectLetter(rawQ, optionsEn, optionsTe = {}) {
   const candidates = [
     rawQ?.correctOptionId,
     rawQ?.correctAnswer,
@@ -162,21 +176,26 @@ function resolveCorrectLetter(rawQ, optionsEn) {
     const upper = str.toUpperCase().replace(/^[(\[]?([A-D])[)\].]?$/, '$1');
     if (OPTION_LETTERS.includes(upper)) return upper;
 
-    const optionPrefix = str.match(/^(?:option\s*)?([A-D])(?:\s*[:.)\-]|$)/i);
+    const optionPrefix = str.match(/^(?:(?:correct\s+)?(?:option|answer|ans)\s*[:.\-]?\s*)?[(\[]?([A-D])[)\]]?(?:\s*[:.)\-]|$)/i);
     if (optionPrefix && OPTION_LETTERS.includes(optionPrefix[1].toUpperCase())) {
       return optionPrefix[1].toUpperCase();
     }
 
-    // Numeric string 0-3 or 1-4
+    // Numeric string 0-3 or 4
     if (/^[0-3]$/.test(str)) {
       return OPTION_LETTERS[Number(str)];
     }
+    if (str === '4') {
+      return OPTION_LETTERS[3];
+    }
 
-    // Exact match against one of the option texts
+    // Exact match against English or Telugu option text
     const normAns = normalizeQuestionSignature(str);
     if (normAns) {
       const matched = OPTION_LETTERS.find(
-        (letter) => normalizeQuestionSignature(optionsEn[letter]) === normAns
+        (letter) =>
+          normalizeQuestionSignature(optionsEn[letter]) === normAns ||
+          normalizeQuestionSignature(optionsTe[letter]) === normAns
       );
       if (matched) return matched;
     }
@@ -310,9 +329,10 @@ export function normalizeAndValidateMockTest(rawInput, index = 0) {
     qCounter += 1;
     const qNumber = qCounter;
     const sectionLabel = String(secName || rawQ.sectionName || rawQ.section || rawQ.subject || 'General').trim() || 'General';
+    const sectionKey = sectionLabel.toLowerCase();
 
-    if (!sectionsMetaMap.has(sectionLabel)) {
-      sectionsMetaMap.set(sectionLabel, {
+    if (!sectionsMetaMap.has(sectionKey)) {
+      sectionsMetaMap.set(sectionKey, {
         name: sectionLabel,
         declaredQuestions: secDeclaredCount ?? null,
         declaredMarks: secDeclaredMarks ?? null,
@@ -323,6 +343,8 @@ export function normalizeAndValidateMockTest(rawInput, index = 0) {
       });
     }
 
+    const canonicalSecName = sectionsMetaMap.get(sectionKey).name;
+
     const qPos = parseMarkingNumber(
       rawQ.marksPerQuestion ?? rawQ.marks ?? rawQ.positiveMarks ?? secPos,
       secPos
@@ -332,62 +354,68 @@ export function normalizeAndValidateMockTest(rawInput, index = 0) {
       secNeg
     );
 
-    const stemEn = normalizeText(rawQ.question ?? rawQ.questionText ?? rawQ.stem ?? '');
+    const rawStemEn = normalizeText(rawQ.question ?? rawQ.questionText ?? rawQ.stem ?? '');
     const stemTe = normalizeTeluguText(rawQ.question) || normalizeText(rawQ.questionTe ?? rawQ.question_te ?? '');
+    const stemEn = rawStemEn || stemTe;
     const { en: optEn, te: optTe } = extractOptions(rawQ.options ?? rawQ.choices);
-    const correctLetter = resolveCorrectLetter(rawQ, optEn);
+    const correctLetter = resolveCorrectLetter(rawQ, optEn, optTe);
     const explEn = normalizeText(rawQ.explanation ?? rawQ.solution ?? rawQ.rationale ?? '');
     const explTe = normalizeTeluguText(rawQ.explanation) || normalizeText(rawQ.explanationTe ?? rawQ.explanation_te ?? '');
-    const topic = normalizeText(rawQ.topic ?? rawQ.subtopic ?? '') || sectionLabel;
+    const topic = normalizeText(rawQ.topic ?? rawQ.subtopic ?? '') || canonicalSecName;
     const qDiffRaw = normalizeText(rawQ.difficulty || difficulty);
     const qDiff = /easy/i.test(qDiffRaw) ? 'Easy' : /hard|difficult/i.test(qDiffRaw) ? 'Hard' : 'Moderate';
     const imageUrl = rawQ.imageUrl ? sanitizeMediaUrl(String(rawQ.imageUrl), '') : '';
 
     // Per-question validations
     if (!stemEn || stemEn.length < 4) {
-      errors.push(`Q${qNumber} (${sectionLabel}): Question text is missing or too short.`);
+      errors.push(`Q${qNumber} (${canonicalSecName}): Question text is missing or too short.`);
     }
 
-    const emptyOpts = OPTION_LETTERS.filter((l) => !optEn[l]);
+    const emptyOpts = OPTION_LETTERS.filter((l) => !optEn[l] && !optTe[l]);
     if (emptyOpts.length > 0) {
-      errors.push(`Q${qNumber} (${sectionLabel}): Missing option(s) ${emptyOpts.join(', ')}.`);
+      errors.push(`Q${qNumber} (${canonicalSecName}): Missing option(s) ${emptyOpts.join(', ')}.`);
     } else {
-      const uniqueOpts = new Set(OPTION_LETTERS.map((l) => normalizeQuestionSignature(optEn[l])));
-      if (uniqueOpts.size < 4) {
-        warnings.push(`Q${qNumber} (${sectionLabel}): Duplicate option text detected.`);
+      const normalizedOptList = OPTION_LETTERS.map((l) => normalizeQuestionSignature(optEn[l] || optTe[l]));
+      if (new Set(normalizedOptList).size < 4) {
+        warnings.push(`Q${qNumber} (${canonicalSecName}): Duplicate option text detected.`);
       }
     }
 
     if (!OPTION_LETTERS.includes(correctLetter)) {
-      errors.push(`Q${qNumber} (${sectionLabel}): Invalid or missing correct answer (must map to A, B, C, or D).`);
-    } else if (!optEn[correctLetter]) {
-      errors.push(`Q${qNumber} (${sectionLabel}): Correct answer "${correctLetter}" points to an empty option.`);
+      errors.push(`Q${qNumber} (${canonicalSecName}): Invalid or missing correct answer (must map to A, B, C, or D).`);
+    } else if (!optEn[correctLetter] && !optTe[correctLetter]) {
+      errors.push(`Q${qNumber} (${canonicalSecName}): Correct answer "${correctLetter}" points to an empty option.`);
     }
 
-    if (!explEn) {
-      warnings.push(`Q${qNumber} (${sectionLabel}): Missing explanation.`);
+    if (!explEn && !explTe) {
+      warnings.push(`Q${qNumber} (${canonicalSecName}): Missing explanation.`);
     }
 
-    const secEntry = sectionsMetaMap.get(sectionLabel);
+    const secEntry = sectionsMetaMap.get(sectionKey);
     secEntry.actualQuestions += 1;
     secEntry.computedMarks = Number((secEntry.computedMarks + qPos).toFixed(2));
+
+    const filledOptionsEn = OPTION_LETTERS.reduce((acc, l) => {
+      acc[l] = optEn[l] || optTe[l] || '';
+      return acc;
+    }, {});
 
     normalizedQuestions.push({
       id: rawQ.id && /^[a-zA-Z0-9_-]{1,80}$/.test(String(rawQ.id))
         ? String(rawQ.id)
         : `q_${qNumber}`,
       questionNumber: qNumber,
-      sectionName: sectionLabel,
-      subject: sectionLabel,
+      sectionName: canonicalSecName,
+      subject: canonicalSecName,
       topic,
       difficulty: qDiff,
       question: stemEn,
       ...(stemTe ? { questionTe: stemTe } : {}),
-      options: optEn,
+      options: filledOptionsEn,
       ...(Object.values(optTe).some(Boolean) ? { optionsTe: optTe } : {}),
       correctAnswer: correctLetter,
       correctOptionId: correctLetter,
-      explanation: explEn,
+      explanation: explEn || explTe,
       ...(explTe ? { explanationTe: explTe } : {}),
       marksPerQuestion: qPos,
       negativeMarkingPerQuestion: qNeg,
@@ -405,6 +433,7 @@ export function normalizeAndValidateMockTest(rawInput, index = 0) {
         return;
       }
       const secName = normalizeText(sec.name || sec.title || sec.sectionName || sec.subject || `Section ${sIdx + 1}`);
+      const secKey = secName.toLowerCase();
       const secPos = parseMarkingNumber(
         sec.marksPerQuestion ?? sec.positiveMarks ?? sec.markingScheme?.correctMarks,
         positiveMarks
@@ -426,9 +455,9 @@ export function normalizeAndValidateMockTest(rawInput, index = 0) {
         sec.questions.forEach((q) =>
           pushQuestion(q, secName, secPos, secNeg, secDeclaredQ, secDeclaredMarks)
         );
-      } else {
+      } else if (!sectionsMetaMap.has(secKey)) {
         // Section metadata without nested questions; record declared targets for later flat merge
-        sectionsMetaMap.set(secName, {
+        sectionsMetaMap.set(secKey, {
           name: secName,
           declaredQuestions: secDeclaredQ,
           declaredMarks: secDeclaredMarks,
@@ -441,14 +470,14 @@ export function normalizeAndValidateMockTest(rawInput, index = 0) {
     });
   }
 
-  // Also read flat questions[] if present
+  // Also read flat questions[] if present (matches section names case-insensitively)
   if (Array.isArray(raw.questions) && raw.questions.length > 0) {
     raw.questions.forEach((q) => {
       const targetSec = normalizeText(q?.sectionName || q?.section || q?.subject || 'General') || 'General';
-      const existingMeta = sectionsMetaMap.get(targetSec);
+      const existingMeta = sectionsMetaMap.get(targetSec.toLowerCase());
       pushQuestion(
         q,
-        targetSec,
+        existingMeta?.name || targetSec,
         existingMeta?.marksPerQuestion ?? positiveMarks,
         existingMeta?.negativeMarking ?? negativeMarks,
         existingMeta?.declaredQuestions ?? null,

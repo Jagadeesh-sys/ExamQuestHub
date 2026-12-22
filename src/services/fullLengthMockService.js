@@ -20,7 +20,6 @@ import {
   deleteDoc,
   query,
   where,
-  orderBy,
   limit,
   serverTimestamp
 } from 'firebase/firestore';
@@ -31,7 +30,8 @@ import { generateFullMockId, detectExamCategory } from '../utils/fullMockJsonPar
 
 const COLLECTION = 'fullLengthMockTests';
 const IDB_PREFIX = 'eqh_flm_v1_';
-const CHUNK_CHAR_LIMIT = 500000; // Safely under 1 MiB Firestore document cap even for UTF-8 Telugu/Hindi
+const CHUNK_BYTE_LIMIT = 280000; // Safely under 1 MiB Firestore document cap even for 3-byte UTF-8 Telugu/Hindi
+const utf8Encoder = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
 
 const memoryMetaCache = { data: null, fetchedAt: 0 };
 const CACHE_TTL_MS = 60 * 1000;
@@ -97,9 +97,24 @@ function buildMetadataPayload(test, { status, chunkCount, uid, existingCreatedAt
 }
 
 function splitJsonIntoChunks(jsonString) {
+  if (!jsonString) return ['[]'];
   const chunks = [];
-  for (let i = 0; i < jsonString.length; i += CHUNK_CHAR_LIMIT) {
-    chunks.push(jsonString.slice(i, i + CHUNK_CHAR_LIMIT));
+  let current = '';
+  let currentBytes = 0;
+
+  for (const ch of jsonString) {
+    const chBytes = utf8Encoder ? utf8Encoder.encode(ch).length : (ch.charCodeAt(0) > 0x7f ? 3 : 1);
+    if (currentBytes + chBytes > CHUNK_BYTE_LIMIT && current.length > 0) {
+      chunks.push(current);
+      current = ch;
+      currentBytes = chBytes;
+    } else {
+      current += ch;
+      currentBytes += chBytes;
+    }
+  }
+  if (current.length > 0) {
+    chunks.push(current);
   }
   return chunks.length > 0 ? chunks : ['[]'];
 }
@@ -319,10 +334,11 @@ export async function getFullLengthMockTestById(testId, { bypassCache = false } 
       }
     }
 
-    const chunkSnap = await getDocs(
-      query(collection(db, COLLECTION, testId, 'chunks'), orderBy('index', 'asc'))
-    );
-    const joined = chunkSnap.docs.map((d) => String(d.data()?.data || '')).join('');
+    const chunkSnap = await getDocs(collection(db, COLLECTION, testId, 'chunks'));
+    const sortedDocs = chunkSnap.docs
+      .map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (Number(a.index) || 0) - (Number(b.index) || 0));
+    const joined = sortedDocs.map((d) => String(d.data || '')).join('');
     let questions = [];
     if (joined) {
       const parsed = JSON.parse(joined);

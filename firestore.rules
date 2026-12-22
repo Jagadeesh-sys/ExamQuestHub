@@ -368,8 +368,8 @@ service cloud.firestore {
     function isValidFullLengthMockChunk(data) {
       return data.keys().hasAll(['index', 'data'])
         && data.keys().hasOnly(['index', 'data'])
-        && data.index is number && data.index >= 0 && data.index < 20
-        && data.data is string && data.data.size() >= 1 && data.data.size() <= 750000;
+        && data.index is number && data.index >= 0 && data.index < 40
+        && data.data is string && data.data.size() >= 1 && data.data.size() <= 800000;
     }
 
     function isValidUserMockAttempt(data) {

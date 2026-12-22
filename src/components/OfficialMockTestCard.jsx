@@ -67,10 +67,15 @@ export default function OfficialMockTestCard({
   // Questions and Duration strings
   const qCount = test.questionsCount || test.totalQuestions || 100;
   const duration = test.timeMinutes || test.durationMinutes || (isSsc ? 60 : 90);
-  // Official emblem logo
-  const defaultLogo = isAppsc ? '/assets/aistudio/image_3b1d93b9.png' : (isSsc ? '/assets/aistudio/image_445d7a66.png' : '/assets/aistudio/image_cbd93505.png');
+  // Official emblem logo (only for agencies with real emblems; others use crisp monogram badge)
+  const isRrb = !isAppsc && !isSsc && agency.includes('RRB');
+  const hasOfficialEmblem = isAppsc || isSsc || isRrb || Boolean(test.logoUrl);
+  const defaultLogo = isAppsc
+    ? '/assets/aistudio/image_3b1d93b9.png'
+    : (isSsc ? '/assets/aistudio/image_445d7a66.png' : '/assets/aistudio/image_cbd93505.png');
   const logoUrl = sanitizeMediaUrl(test.logoUrl, defaultLogo);
   const safePdfUrl = sanitizeDocumentUrl(test.pdfUrl, '');
+  const monogramText = String(agency || 'EX').slice(0, 4).toUpperCase();
 
   return (
     <div className="bg-white rounded-2xl sm:rounded-[20px] p-3.5 sm:p-4 shadow-xs border border-slate-100 hover:border-slate-200 hover:shadow-md transition-all duration-200 flex flex-col justify-between space-y-2.5 relative group">
@@ -79,19 +84,25 @@ export default function OfficialMockTestCard({
           ========================================================================= */}
       <div className="flex items-start justify-between gap-2.5">
         <div className="flex items-start gap-2.5 min-w-0">
-          {/* Circular Official Medallion */}
-          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-white p-0.5 border border-slate-200 shadow-2xs flex items-center justify-center shrink-0">
-            <img
-              src={logoUrl}
-              alt={agency}
-              decoding="async"
-              className="w-full h-full object-contain rounded-full"
-              onError={(e) => {
-                e.currentTarget.onerror = null;
-                e.currentTarget.src = defaultLogo;
-              }}
-            />
-          </div>
+          {/* Circular Official Medallion or Agency Monogram */}
+          {hasOfficialEmblem ? (
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-white p-0.5 border border-slate-200 shadow-2xs flex items-center justify-center shrink-0">
+              <img
+                src={logoUrl}
+                alt={agency}
+                decoding="async"
+                className="w-full h-full object-contain rounded-full"
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = defaultLogo;
+                }}
+              />
+            </div>
+          ) : (
+            <div className={`w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-slate-200/80 shadow-2xs flex items-center justify-center shrink-0 text-[10px] sm:text-[11px] font-black tracking-tight ${avatarBg}`}>
+              {monogramText}
+            </div>
+          )}
 
           {/* Title & Metadata */}
           <div className="min-w-0">

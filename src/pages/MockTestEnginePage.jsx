@@ -1009,19 +1009,27 @@ export default function MockTestEnginePage() {
           <div className="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 border border-slate-200/80 shadow-xs">
             <div className="flex items-start gap-3 sm:gap-4">
               {/* Official Circular Agency Emblem Badge */}
-              <div className="w-13 h-13 sm:w-16 sm:h-16 rounded-2xl bg-[#FFE4E6] border border-[#FECDD3] flex flex-col items-center justify-center p-1.5 shrink-0 shadow-2xs">
-                <img
-                  src={examAgency === 'SSC' ? '/assets/aistudio/image_445d7a66.png' : '/assets/aistudio/image_cbd93505.png'}
-                  alt={examAgency || 'Exam'}
-                  decoding="async"
-                  className="w-7 h-7 sm:w-9 sm:h-9 object-contain rounded-full"
-                  onError={(e) => {
-                    e.currentTarget.onerror = null;
-                    e.currentTarget.src = '/assets/aistudio/image_cbd93505.png';
-                  }}
-                />
-                <span className="text-[9px] sm:text-[10px] font-black text-[#E11D48] tracking-wider uppercase mt-0.5">
-                  {examAgency || 'RRB'}
+              <div className="w-13 h-13 sm:w-16 sm:h-16 rounded-2xl bg-[#EAF3FF] border border-[#BFDBFE] flex flex-col items-center justify-center p-1.5 shrink-0 shadow-2xs">
+                {examAgency === 'SSC' || examAgency === 'APPSC' || examAgency === 'RRB' ? (
+                  <img
+                    src={
+                      examAgency === 'SSC'
+                        ? '/assets/aistudio/image_445d7a66.png'
+                        : examAgency === 'APPSC'
+                          ? '/assets/aistudio/image_3b1d93b9.png'
+                          : '/assets/aistudio/image_cbd93505.png'
+                    }
+                    alt={examAgency}
+                    decoding="async"
+                    className="w-7 h-7 sm:w-9 sm:h-9 object-contain rounded-full"
+                  />
+                ) : (
+                  <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-[#12345A] text-white flex items-center justify-center text-[10px] font-black">
+                    {(examAgency || 'EX').slice(0, 3)}
+                  </div>
+                )}
+                <span className="text-[9px] sm:text-[10px] font-black text-[#12345A] tracking-wider uppercase mt-0.5 truncate max-w-full">
+                  {examAgency || 'EXAM'}
                 </span>
               </div>
 
