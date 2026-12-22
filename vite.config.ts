@@ -6,14 +6,49 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
+const APP_BUILD_TIME = new Date().toISOString();
+const APP_BUILD_VERSION = process.env.VITE_APP_VERSION || APP_BUILD_TIME;
+
+function appVersionManifestPlugin() {
+  const payload = JSON.stringify(
+    {
+      version: APP_BUILD_VERSION,
+      buildTime: APP_BUILD_TIME
+    },
+    null,
+    2
+  );
+
+  return {
+    name: 'eqh-app-version-manifest',
+    configureServer(server: { middlewares: { use: (path: string, handler: (req: unknown, res: { setHeader: (k: string, v: string) => void; end: (b: string) => void }) => void) => void } }) {
+      server.middlewares.use('/version.json', (_req, res) => {
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+        res.end(payload);
+      });
+    },
+    generateBundle(this: { emitFile: (f: { type: string; fileName: string; source: string }) => void }) {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'version.json',
+        source: payload
+      });
+    }
+  };
+}
 
 export default defineConfig(() => {
   return {
+    define: {
+      __APP_BUILD_VERSION__: JSON.stringify(APP_BUILD_VERSION)
+    },
     plugins: [
       react(),
       tailwindcss(),
+      appVersionManifestPlugin(),
       VitePWA({
-        registerType: 'autoUpdate',
+        registerType: 'prompt',
         includeAssets: ['favicon.png', 'apple-touch-icon.png', 'icon.svg', 'logo.png'],
         manifest: {
           id: '/',
@@ -52,11 +87,11 @@ export default defineConfig(() => {
         },
         workbox: {
           cleanupOutdatedCaches: true,
-          skipWaiting: true,
+          skipWaiting: false,
           clientsClaim: true,
           globPatterns: ['**/*.{js,css,html,ico,svg,woff,woff2}', 'pwa-*.png', 'assets/*.{png,jpg,jpeg,webp}'],
-          globIgnores: ['**/assets/aistudio/**', '**/data/**'],
-          navigateFallbackDenylist: [/^\/api\//],
+          globIgnores: ['**/assets/aistudio/**', '**/data/**', 'version.json'],
+          navigateFallbackDenylist: [/^\/api\//, /^\/version\.json$/],
           maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
           runtimeCaching: [
             {

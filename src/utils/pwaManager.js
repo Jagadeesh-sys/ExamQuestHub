@@ -1,5 +1,8 @@
 import { registerSW } from 'virtual:pwa-register';
 
+const CURRENT_APP_VERSION =
+  typeof __APP_BUILD_VERSION__ !== 'undefined' ? String(__APP_BUILD_VERSION__) : '';
+
 function detectInstalledState() {
   if (typeof window === 'undefined') return false;
   try {
@@ -29,12 +32,6 @@ function detectPlatform() {
   return { isIOS, isAndroid, isInAppBrowser };
 }
 
-function isInsideMockEngine() {
-  if (typeof window === 'undefined') return false;
-  const p = window.location.pathname || '';
-  return p.startsWith('/mocks/') && !p.startsWith('/mocks/category') && !p.startsWith('/mocks/series');
-}
-
 const platform = detectPlatform();
 
 const state = {
@@ -46,7 +43,10 @@ const state = {
   isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
   updateAvailable: false,
   updating: false,
-  checkingUpdate: false
+  checkingUpdate: false,
+  updateCheckMessage: '',
+  currentVersion: CURRENT_APP_VERSION,
+  latestVersion: CURRENT_APP_VERSION
 };
 
 const listeners = new Set();
@@ -54,6 +54,7 @@ let initialized = false;
 let swRegistration = null;
 let updateSWFn = null;
 let isReloadingForUpdate = false;
+let userTriggeredUpdate = false;
 
 function notify() {
   const snapshot = getPWASnapshot();
@@ -64,6 +65,44 @@ function notify() {
       // ignore subscriber failure
     }
   });
+}
+
+function markUpdateAvailable(latestVersion = '') {
+  const changed = !state.updateAvailable || (latestVersion && latestVersion !== state.latestVersion);
+  state.updateAvailable = true;
+  if (latestVersion) {
+    state.latestVersion = latestVersion;
+  }
+  state.updateCheckMessage = 'New app version available';
+  if (changed) {
+    notify();
+  }
+}
+
+/**
+ * Fetches /version.json directly from the network (no-store) so updates are
+ * detected even when a browser/webview doesn't run a Service Worker.
+ */
+async function checkRemoteVersionManifest() {
+  if (typeof window === 'undefined' || !navigator.onLine || !CURRENT_APP_VERSION) {
+    return false;
+  }
+  try {
+    const res = await fetch(`/version.json?t=${Date.now()}`, {
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache' }
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    const remoteVersion = typeof data?.version === 'string' ? data.version.trim() : '';
+    if (remoteVersion && remoteVersion !== CURRENT_APP_VERSION) {
+      markUpdateAvailable(remoteVersion);
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
 }
 
 export function getPWASnapshot() {
@@ -77,6 +116,9 @@ export function getPWASnapshot() {
     updateAvailable: state.updateAvailable,
     updating: state.updating,
     checkingUpdate: state.checkingUpdate,
+    updateCheckMessage: state.updateCheckMessage,
+    currentVersion: state.currentVersion,
+    latestVersion: state.latestVersion,
     deferredPrompt: state.deferredPrompt
   };
 }
@@ -108,8 +150,23 @@ export async function triggerPWAInstall() {
 
 export async function applyPWAUpdate() {
   if (isReloadingForUpdate) return;
+  userTriggeredUpdate = true;
   state.updating = true;
   notify();
+
+  // Clear outdated runtime caches so the reloaded page fetches the newest assets
+  try {
+    if (typeof window !== 'undefined' && 'caches' in window) {
+      const cacheKeys = await window.caches.keys();
+      await Promise.all(
+        cacheKeys
+          .filter((key) => key.startsWith('workbox-precache') || key.includes('app-images') || key.includes('html'))
+          .map((key) => window.caches.delete(key).catch(() => false))
+      );
+    }
+  } catch {
+    // non-fatal
+  }
 
   try {
     if (typeof updateSWFn === 'function') {
@@ -123,21 +180,42 @@ export async function applyPWAUpdate() {
 
   if (!isReloadingForUpdate && typeof window !== 'undefined') {
     isReloadingForUpdate = true;
-    window.location.reload();
+    // Brief delay lets waiting worker activate before reload
+    window.setTimeout(() => {
+      window.location.reload();
+    }, 150);
   }
 }
 
 export async function checkForPWAUpdate() {
-  if (!swRegistration || state.checkingUpdate) return false;
+  if (state.checkingUpdate) return state.updateAvailable;
   state.checkingUpdate = true;
+  state.updateCheckMessage = '';
   notify();
   try {
-    await swRegistration.update();
-    if (swRegistration.waiting) {
-      state.updateAvailable = true;
+    let found = false;
+
+    if (swRegistration?.update) {
+      await swRegistration.update().catch(() => {});
+      if (swRegistration.waiting) {
+        markUpdateAvailable();
+        found = true;
+      }
+    }
+
+    const remoteNewer = await checkRemoteVersionManifest();
+    if (remoteNewer) {
+      found = true;
+    }
+
+    if (!found && !state.updateAvailable) {
+      state.updateCheckMessage = navigator.onLine
+        ? 'You are on the latest version'
+        : 'Connect to internet to check updates';
     }
     return state.updateAvailable;
   } catch {
+    state.updateCheckMessage = 'Could not check updates right now';
     return false;
   } finally {
     state.checkingUpdate = false;
@@ -173,10 +251,16 @@ export function initPWAManager() {
     notify();
   };
 
+  const runSilentUpdateCheck = () => {
+    if (!navigator.onLine) return;
+    swRegistration?.update?.().catch(() => {});
+    checkRemoteVersionManifest().catch(() => {});
+  };
+
   const handleOnline = () => {
     state.isOnline = true;
     notify();
-    swRegistration?.update?.().catch(() => {});
+    runSilentUpdateCheck();
   };
 
   const handleOffline = () => {
@@ -190,6 +274,25 @@ export function initPWAManager() {
   window.addEventListener('eqh:pwa-installed', handleAppInstalled);
   window.addEventListener('online', handleOnline);
   window.addEventListener('offline', handleOffline);
+
+  // Check for new build version shortly after load, every 5 mins, and on tab/app resume
+  window.setTimeout(() => {
+    if (!import.meta.env?.DEV) {
+      checkRemoteVersionManifest().catch(() => {});
+    }
+  }, 4000);
+
+  window.setInterval(() => {
+    if (!import.meta.env?.DEV && navigator.onLine) {
+      runSilentUpdateCheck();
+    }
+  }, 5 * 60 * 1000);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && !import.meta.env?.DEV && navigator.onLine) {
+      runSilentUpdateCheck();
+    }
+  });
 
   try {
     const mq = window.matchMedia('(display-mode: standalone)');
@@ -226,52 +329,45 @@ export function initPWAManager() {
         hadController = true;
         return;
       }
-      state.updateAvailable = true;
-      notify();
-      // Auto-apply update seamlessly unless student is mid-exam in MockTestEnginePage
-      if (!isInsideMockEngine() && !isReloadingForUpdate) {
+      if (userTriggeredUpdate && !isReloadingForUpdate) {
         isReloadingForUpdate = true;
         window.location.reload();
+        return;
       }
+      // Show update notification instead of silently force-reloading mid-session
+      markUpdateAvailable();
     });
 
     if (!import.meta.env?.DEV) {
       try {
         updateSWFn = registerSW({
-        immediate: true,
-        onNeedRefresh() {
-          state.updateAvailable = true;
-          notify();
-        },
-        onOfflineReady() {
-          notify();
-        },
-        onRegisteredSW(_swUrl, registration) {
-          if (!registration) return;
-          swRegistration = registration;
-          if (registration.waiting) {
-            state.updateAvailable = true;
+          immediate: true,
+          onNeedRefresh() {
+            markUpdateAvailable();
+          },
+          onOfflineReady() {
             notify();
+          },
+          onRegisteredSW(_swUrl, registration) {
+            if (!registration) return;
+            swRegistration = registration;
+            if (registration.waiting) {
+              markUpdateAvailable();
+            }
+            registration.addEventListener('updatefound', () => {
+              const installing = registration.installing;
+              if (!installing) return;
+              installing.addEventListener('statechange', () => {
+                if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+                  markUpdateAvailable();
+                }
+              });
+            });
+          },
+          onRegisterError() {
+            // ignore SW registration failure in restricted environments
           }
-
-          // Check for updates every 15 minutes while app stays open
-          window.setInterval(() => {
-            if (navigator.onLine) {
-              registration.update().catch(() => {});
-            }
-          }, 15 * 60 * 1000);
-
-          // Check immediately whenever mobile user re-opens or returns to the installed app
-          document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible' && navigator.onLine) {
-              registration.update().catch(() => {});
-            }
-          });
-        },
-        onRegisterError() {
-          // ignore SW registration failure in restricted environments
-        }
-      });
+        });
       } catch {
         // ignore if virtual:pwa-register is stubbed
       }

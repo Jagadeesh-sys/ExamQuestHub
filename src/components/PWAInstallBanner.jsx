@@ -193,11 +193,12 @@ export default function PWAInstallBanner() {
     isOnline,
     updateAvailable,
     updating,
+    latestVersion,
     install,
     applyUpdate
   } = usePWAInstall();
   const [dismissed, setDismissed] = useState(false);
-  const [updateDismissed, setUpdateDismissed] = useState(false);
+  const [dismissedVersion, setDismissedVersion] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [installing, setInstalling] = useState(false);
 
@@ -234,6 +235,7 @@ export default function PWAInstallBanner() {
     }
   };
 
+  const updateDismissed = dismissedVersion !== '' && dismissedVersion === (latestVersion || 'sw-update');
   const showUpdateBanner = updateAvailable && !updateDismissed;
   const showInstallBanner = !isInstalled && !dismissed && !showUpdateBanner;
 
@@ -283,7 +285,7 @@ export default function PWAInstallBanner() {
             </button>
             <button
               type="button"
-              onClick={() => setUpdateDismissed(true)}
+              onClick={() => setDismissedVersion(latestVersion || 'sw-update')}
               aria-label="Dismiss update banner"
               className="text-slate-300 hover:text-white p-1 rounded-lg hover:bg-white/10 transition cursor-pointer"
             >

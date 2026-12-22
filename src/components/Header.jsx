@@ -9,11 +9,14 @@ import {
   ArrowRight,
   Bell,
   GraduationCap,
-  ChevronLeft
+  ChevronLeft,
+  RefreshCw,
+  CheckCircle2
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import LanguageSelector from './LanguageSelector.jsx';
 import { PWAInstallButton } from './PWAInstallBanner.jsx';
+import { usePWAInstall } from '../hooks/usePWAInstall.js';
 
 export default function Header() {
   const { t } = useLanguage();
@@ -25,6 +28,14 @@ export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [hasUnread, setHasUnread] = useState(true);
+  const {
+    updateAvailable,
+    updating,
+    checkingUpdate,
+    updateCheckMessage,
+    applyUpdate,
+    checkForUpdate
+  } = usePWAInstall();
 
   // Close mobile drawer on route change
   useEffect(() => {
@@ -231,9 +242,13 @@ export default function Header() {
                 title="Notifications"
                 aria-label="View notifications"
               >
-                <Bell className="w-4 h-4 stroke-[2]" />
-                {hasUnread && (
-                  <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-rose-500 ring-2 ring-[#1F224D]" />
+                <Bell className={`w-4 h-4 stroke-[2] ${updateAvailable ? 'text-[#F2BE4F]' : ''}`} />
+                {(hasUnread || updateAvailable) && (
+                  <span
+                    className={`absolute top-1.5 right-1.5 w-2 h-2 rounded-full ring-2 ring-[#1F224D] ${
+                      updateAvailable ? 'bg-[#F2BE4F] animate-pulse' : 'bg-rose-500'
+                    }`}
+                  />
                 )}
               </button>
 
@@ -432,6 +447,33 @@ export default function Header() {
             </div>
 
             <div className="divide-y divide-slate-100 mt-2 max-h-[60vh] overflow-y-auto">
+              {updateAvailable && (
+                <div className="mb-2.5 p-3.5 rounded-2xl bg-gradient-to-r from-[#0B1F3A] to-[#1D4A8A] text-white border border-[#F2BE4F]/50 shadow-sm space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="space-y-0.5">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[#F2BE4F] text-[#0B1F3A]">
+                        App Update
+                      </span>
+                      <h4 className="text-xs font-black text-white leading-snug pt-1">
+                        New App Update Available
+                      </h4>
+                      <p className="text-[11px] text-slate-200 leading-relaxed">
+                        A newer version of ExamQuestHub is ready with the latest features, fixes, and alerts.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={applyUpdate}
+                    disabled={updating}
+                    className="w-full py-2 px-3 rounded-xl bg-[#F2BE4F] hover:bg-[#E0AC3C] text-[#0B1F3A] text-xs font-black flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer disabled:opacity-60"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${updating ? 'animate-spin' : ''}`} />
+                    <span>{updating ? 'Updating App…' : 'Update App Now'}</span>
+                  </button>
+                </div>
+              )}
+
               {quickNotifications.map((n) => (
                 <Link
                   key={n.id}
@@ -451,7 +493,29 @@ export default function Header() {
               ))}
             </div>
 
-            <div className="mt-4 pt-3 border-t border-slate-100 flex justify-end">
+            <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => checkForUpdate()}
+                disabled={checkingUpdate}
+                className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600 hover:text-[#12345A] cursor-pointer disabled:opacity-60"
+              >
+                {checkingUpdate ? (
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#2468B4]" />
+                ) : updateAvailable ? (
+                  <RefreshCw className="w-3.5 h-3.5 text-amber-600" />
+                ) : (
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                )}
+                <span>
+                  {checkingUpdate
+                    ? 'Checking…'
+                    : updateAvailable
+                      ? 'Update Ready'
+                      : updateCheckMessage || 'Check for App Updates'}
+                </span>
+              </button>
+
               <Link
                 to="/jobs"
                 onClick={() => setNotificationsOpen(false)}
