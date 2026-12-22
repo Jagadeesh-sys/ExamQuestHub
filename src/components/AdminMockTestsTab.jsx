@@ -30,7 +30,8 @@ import {
   Square,
   RotateCcw,
   Sparkles,
-  Activity
+  Activity,
+  FileJson
 } from 'lucide-react';
 import {
   bulkSaveMockQuestions,
@@ -42,6 +43,7 @@ import {
 import ConfirmModal from './ConfirmModal.jsx';
 import AdminHierarchyConfigurator from './admin/AdminHierarchyConfigurator.jsx';
 import AdminAIMockTestsTab from './admin/AdminAIMockTestsTab.jsx';
+import AdminFullLengthMockTab from './admin/AdminFullLengthMockTab.jsx';
 import AdminShiftPaperPreviewModal from './admin/AdminShiftPaperPreviewModal.jsx';
 import {
   CANONICAL_SUBJECTS,
@@ -1399,6 +1401,7 @@ export default function AdminMockTestsTab({
             { id: 'quality', label: `Quality & Duplicates (${auditBreakdown.qualityIssueCount.toLocaleString()})`, icon: AlertTriangle },
             { id: 'hierarchy', label: `Exam Hierarchy (${EXAM_HIERARCHY.length})`, icon: Layers },
             { id: 'aiMockEngine', label: 'AI Mock Engine', icon: BrainCircuit },
+            { id: 'fullLengthUpload', label: 'Full-Length JSON', icon: FileJson },
             { id: 'bulkJson', label: 'Import / Export', icon: Download }
           ].map((tab) => {
             const Icon = tab.icon;
@@ -2421,6 +2424,11 @@ export default function AdminMockTestsTab({
       {/* SUB-TAB 6B: AI MOCK ENGINE MODERATION, ANALYTICS & TELEMETRY */}
       {subTab === 'aiMockEngine' && (
         <AdminAIMockTestsTab onNotify={onNotify} />
+      )}
+
+      {/* SUB-TAB 6C: FULL-LENGTH MOCK TEST BULK JSON UPLOAD & MANAGER */}
+      {subTab === 'fullLengthUpload' && (
+        <AdminFullLengthMockTab onNotify={onNotify} />
       )}
 
       {/* SUB-TAB 7: VALIDATED IMPORT / EXPORT */}

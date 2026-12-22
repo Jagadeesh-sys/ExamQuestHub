@@ -850,6 +850,40 @@
         "data": { "type": "string", "maxLength": 800000 }
       },
       "required": ["index", "data"]
+    },
+    "FullLengthMockTest": {
+      "title": "FullLengthMockTest",
+      "description": "Admin-uploaded full-length competitive exam mock test metadata record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 220 },
+        "examName": { "type": "string", "maxLength": 160 },
+        "examCategory": { "type": "string", "maxLength": 40 },
+        "notification": { "type": "string", "maxLength": 200 },
+        "timeMinutes": { "type": "number" },
+        "totalQuestions": { "type": "number" },
+        "totalMarks": { "type": "number" },
+        "marksPerQuestion": { "type": "number" },
+        "negativeMarking": { "type": "number" },
+        "sections": { "type": "array" },
+        "chunkCount": { "type": "number" },
+        "published": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "title", "examName", "examCategory", "timeMinutes", "totalQuestions", "totalMarks", "published", "status"]
+    },
+    "FullLengthMockChunk": {
+      "title": "FullLengthMockChunk",
+      "description": "Chunked JSON questions payload belonging to a FullLengthMockTest document",
+      "type": "object",
+      "properties": {
+        "index": { "type": "number" },
+        "data": { "type": "string", "maxLength": 750000 }
+      },
+      "required": ["index", "data"]
     }
   },
   "firestore": {
@@ -956,6 +990,14 @@
     "/materialFiles/{fileId}/chunks/{chunkId}": {
       "schema": "MaterialFileChunk",
       "description": "Ordered base64 binary chunks for a MaterialFile document"
+    },
+    "/fullLengthMockTests/{testId}": {
+      "schema": "FullLengthMockTest",
+      "description": "Admin-uploaded full-length mock test metadata (published read, admin write)"
+    },
+    "/fullLengthMockTests/{testId}/chunks/{chunkId}": {
+      "schema": "FullLengthMockChunk",
+      "description": "Chunked question payloads for FullLengthMockTest documents"
     }
   }
 }

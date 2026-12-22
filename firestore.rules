@@ -350,6 +350,28 @@ service cloud.firestore {
         && (!('reviewStatus' in data) || data.reviewStatus in ['Private', 'Pending Review', 'Approved', 'Rejected']);
     }
 
+    function isValidFullLengthMockMeta(data) {
+      return data.keys().size() <= 35
+        && data.keys().hasAll(['id', 'title', 'examName', 'examCategory', 'timeMinutes', 'totalQuestions', 'totalMarks', 'published', 'status'])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 220
+        && data.examName is string && data.examName.size() >= 1 && data.examName.size() <= 160
+        && data.examCategory is string && data.examCategory.size() >= 1 && data.examCategory.size() <= 40
+        && data.timeMinutes is number && data.timeMinutes >= 1 && data.timeMinutes <= 600
+        && data.totalQuestions is number && data.totalQuestions >= 1 && data.totalQuestions <= 400
+        && data.totalMarks is number && data.totalMarks >= 0 && data.totalMarks <= 10000
+        && data.published is bool
+        && data.status in ['draft', 'published']
+        && (!('sections' in data) || (data.sections is list && data.sections.size() <= 25));
+    }
+
+    function isValidFullLengthMockChunk(data) {
+      return data.keys().hasAll(['index', 'data'])
+        && data.keys().hasOnly(['index', 'data'])
+        && data.index is number && data.index >= 0 && data.index < 20
+        && data.data is string && data.data.size() >= 1 && data.data.size() <= 750000;
+    }
+
     function isValidUserMockAttempt(data) {
       return data.keys().size() <= 20
         && data.keys().hasAll(['id', 'userId', 'mockId', 'completedAt'])
@@ -572,6 +594,24 @@ service cloud.firestore {
         );
       allow delete: if isValidId(testId)
         && (isAdmin() || (signedIn() && resource.data.createdBy == request.auth.uid));
+    }
+
+    match /fullLengthMockTests/{testId} {
+      allow get: if resource == null || resource.data.published == true || isAdmin();
+      allow list: if resource.data.published == true || isAdmin();
+      allow create, update: if isAdmin() && isValidId(testId) && isValidFullLengthMockMeta(request.resource.data);
+      allow delete: if isAdmin() && isValidId(testId);
+
+      match /chunks/{chunkId} {
+        allow read: if isAdmin()
+          || get(/databases/$(database)/documents/fullLengthMockTests/$(testId)).data.published == true;
+        allow create, update: if isAdmin()
+          && isValidId(testId)
+          && isValidId(chunkId)
+          && isValidFullLengthMockChunk(request.resource.data)
+          && exists(/databases/$(database)/documents/fullLengthMockTests/$(testId));
+        allow delete: if isAdmin() && isValidId(testId) && isValidId(chunkId);
+      }
     }
 
     match /aiReviewQuestions/{questionId} {

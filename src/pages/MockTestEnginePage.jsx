@@ -55,6 +55,7 @@ import {
 } from '../constants/mockTaxonomy.js';
 import { getEngineMockTest, getQuestionsByIds, summarizeIncludedExams } from '../services/rrbMockService.js';
 import { getAIMockTestById, recordMockAttempt } from '../services/aiMockTestService.js';
+import { getFullLengthMockTestById } from '../services/fullLengthMockService.js';
 import { computeTestResultAnalytics, evaluateQuestionResponse } from '../../shared/aiMockValidator.js';
 import { safeJsonParse, sanitizeDocumentUrl, sanitizeMediaUrl } from '../utils/security.js';
 import AIQuestionTutor from '../components/AIQuestionTutor.jsx';
@@ -208,6 +209,7 @@ export default function MockTestEnginePage() {
         mockId &&
           (mockId === 'custom' ||
             mockId.startsWith('ai-mock-') ||
+            mockId.startsWith('flm-') ||
             mockId.startsWith('rrb-') ||
             mockId.startsWith('ssc-') ||
             mockId.startsWith('appsc-') ||
@@ -291,6 +293,35 @@ export default function MockTestEnginePage() {
             setRrbTestState({ loading: false, meta: normalizedMeta, questions: aiPkg.questions });
             if (aiPkg.language === 'te') setDisplayLanguage('te');
             else if (aiPkg.language === 'en') setDisplayLanguage('en');
+            else setDisplayLanguage('bilingual');
+          } else {
+            setRrbTestState({ loading: false, meta: null, questions: [] });
+          }
+          return;
+        }
+
+        if (mockId && mockId.startsWith('flm-')) {
+          const flmPkg = await getFullLengthMockTestById(mockId);
+          if (!active) return;
+          if (flmPkg && Array.isArray(flmPkg.questions) && flmPkg.questions.length > 0) {
+            const normalizedMeta = {
+              ...flmPkg,
+              marks: flmPkg.totalMarks || flmPkg.marks || flmPkg.questions.length * (flmPkg.marksPerQuestion ?? 1),
+              totalMarks: flmPkg.totalMarks || flmPkg.marks || flmPkg.questions.length * (flmPkg.marksPerQuestion ?? 1),
+              timeMinutes: flmPkg.timeMinutes || 60,
+              marksPerQuestion: flmPkg.marksPerQuestion ?? flmPkg.markingScheme?.correctMarks ?? 1,
+              negativeMarking: flmPkg.negativeMarking ?? flmPkg.markingScheme?.negativeMarks ?? 0,
+              category: flmPkg.examName || 'Full-Length Mock Test',
+              examYear: flmPkg.examYear || '',
+              agency: flmPkg.agency || flmPkg.examCategoryLabel || 'EQH',
+              notification: flmPkg.notification || '',
+              sections: Array.isArray(flmPkg.sections) ? flmPkg.sections : [],
+              difficulty: flmPkg.difficulty || 'Moderate',
+              isFullLengthUploaded: true
+            };
+            setRrbTestState({ loading: false, meta: normalizedMeta, questions: flmPkg.questions });
+            if (flmPkg.language === 'te') setDisplayLanguage('te');
+            else if (flmPkg.language === 'en') setDisplayLanguage('en');
             else setDisplayLanguage('bilingual');
           } else {
             setRrbTestState({ loading: false, meta: null, questions: [] });
@@ -595,11 +626,17 @@ export default function MockTestEnginePage() {
   }, [mockMeta]);
 
   const examAgency = useMemo(() => {
+    if (mockMeta?.isFullLengthUploaded && mockMeta?.agency) {
+      return String(mockMeta.agency).toUpperCase().slice(0, 10);
+    }
     if (mockMeta?.includedExams && mockMeta.includedExams.length > 1) return 'PYQ';
     const raw = String(mockMeta?.agency || mockMeta?.examName || mockMeta?.code || mockId || '').toLowerCase();
     if (raw.includes('appsc')) return 'APPSC';
+    if (raw.includes('tgpsc') || raw.includes('tspsc')) return 'TGPSC';
+    if (raw.includes('upsc')) return 'UPSC';
     if (raw.includes('rrb') || raw.includes('railway') || raw.includes('ntpc')) return 'RRB';
     if (raw.includes('ssc') || raw.includes('cgl') || raw.includes('chsl') || raw.includes('mts')) return 'SSC';
+    if (raw.includes('bank') || raw.includes('ibps') || raw.includes('sbi')) return 'BANK';
     return 'EQH';
   }, [mockMeta, mockId]);
 
@@ -995,8 +1032,15 @@ export default function MockTestEnginePage() {
 
                 <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                   <span className="px-2.5 py-0.5 rounded-full bg-[#EAF3FF] text-[#1D4ED8] text-[10px] sm:text-xs font-bold">
-                    {mockMeta.isRandomizedPool ? 'Random Multi-Exam PYQs' : 'Mock Test'}
+                    {mockMeta.isFullLengthUploaded
+                      ? (mockMeta.examName || 'Full-Length Mock Test')
+                      : (mockMeta.isRandomizedPool ? 'Random Multi-Exam PYQs' : 'Mock Test')}
                   </span>
+                  {mockMeta.notification && (
+                    <span className="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200/70 text-[10px] sm:text-xs font-bold">
+                      {mockMeta.notification}
+                    </span>
+                  )}
                   {mockMeta.examYear && (
                     <span className="px-2.5 py-0.5 rounded-full bg-[#F3E8FF] text-[#7E22CE] text-[10px] sm:text-xs font-bold">
                       Years: {mockMeta.examYear}

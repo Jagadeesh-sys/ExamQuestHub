@@ -62,6 +62,8 @@ import {
   TOTAL_TOPIC_UNITS
 } from '../utils/questionStats.js';
 import { safeJsonParse, sanitizeDocumentUrl } from '../utils/security.js';
+import { getPublishedFullLengthMockTests } from '../services/fullLengthMockService.js';
+import { EXAM_CATEGORIES } from '../utils/fullMockJsonParser.js';
 
 // Import Circular 3D Medallion Subject Icons
 import iconAllMock from '../assets/images/subject_all_mock.webp';
@@ -177,6 +179,56 @@ export default function MockTestsHubPage() {
   const [pyqExamFilter, setPyqExamFilter] = useState('all');
   const [pyqCurrentPage, setPyqCurrentPage] = useState(1);
   const SHIFTS_PER_PAGE = 10;
+
+  // Admin-uploaded published full-length mock tests from Firestore
+  const [uploadedFullMocks, setUploadedFullMocks] = useState([]);
+  const [fullMockCategoryFilter, setFullMockCategoryFilter] = useState('all');
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const docs = await getPublishedFullLengthMockTests();
+        if (!active || !Array.isArray(docs)) return;
+        const mapped = docs.map((d) => {
+          const neg = Number(d.negativeMarking ?? d.markingScheme?.negativeMarks ?? 0);
+          const negLabel = neg > 0 ? `-${neg} Negative Marking` : 'No Negative Marking';
+          const agencyUpper = String(d.agency || d.examCategoryLabel || 'EQH').toUpperCase();
+          return {
+            id: d.id,
+            title: d.title,
+            examId:
+              d.examCategory === 'rrb'
+                ? 'rrb-ntpc'
+                : d.examCategory === 'ssc'
+                  ? 'ssc-cgl'
+                  : d.examCategory || 'other',
+            examCategory: d.examCategory || 'other',
+            examCategoryLabel: d.examCategoryLabel || agencyUpper,
+            examName: d.examName || d.examCategoryLabel || 'Full-Length Mock Test',
+            notification: d.notification || '',
+            agency: agencyUpper,
+            mockNumber: d.notification || d.examYear || 'Full Test',
+            questionsCount: Number(d.questionsCount || d.totalQuestions || 0),
+            totalQuestions: Number(d.totalQuestions || d.questionsCount || 0),
+            totalMarks: Number(d.totalMarks || d.marks || 0),
+            timeMinutes: Number(d.timeMinutes || 60),
+            difficulty: d.difficulty || 'Moderate',
+            negativeMarking: negLabel,
+            pattern: d.pattern || `${d.totalQuestions || 0} Qs · ${d.totalMarks || 0} Marks · ${d.timeMinutes || 60} Mins`,
+            sections: Array.isArray(d.sections) ? d.sections : [],
+            isUploadedFullMock: true
+          };
+        });
+        setUploadedFullMocks(mapped);
+      } catch {
+        // Keep existing built-in tests unaffected if Firestore rules aren't yet published
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Custom Mock Builder Modal state (also supports ?openBuilder=1 deep-link / edit round-trip)
   const [customBuilderOpen, setCustomBuilderOpen] = useState(() => searchParams.get('openBuilder') === '1');
@@ -505,32 +557,62 @@ export default function MockTestsHubPage() {
     return list;
   }, [isSubjectFiltered, selectedSubject, globalSearch, subjectLogoMap]);
 
-  // Full Mock Tests filtered by selected exam/subject and search
+  // Available exam categories across built-in & uploaded full-length mock tests
+  const availableFullMockCategories = useMemo(() => {
+    const counts = new Map();
+    uploadedFullMocks.forEach((m) => {
+      const key = m.examCategory || 'other';
+      counts.set(key, (counts.get(key) || 0) + 1);
+    });
+    const list = [{ id: 'all', label: 'All Exams', count: FULL_MOCK_SERIES.length + uploadedFullMocks.length }];
+    EXAM_CATEGORIES.forEach((cat) => {
+      if (counts.has(cat.id)) {
+        list.push({ id: cat.id, label: cat.label, count: counts.get(cat.id) });
+      }
+    });
+    return list;
+  }, [uploadedFullMocks]);
+
+  // Full Mock Tests filtered by selected exam/subject, category chip, and search
   const filteredFullMocks = useMemo(() => {
-    let list = FULL_MOCK_SERIES;
+    let list = [...uploadedFullMocks, ...FULL_MOCK_SERIES];
+
+    if (fullMockCategoryFilter !== 'all') {
+      list = list.filter(
+        (m) =>
+          m.examCategory === fullMockCategoryFilter ||
+          (fullMockCategoryFilter === 'rrb' && m.examId === 'rrb-ntpc') ||
+          (fullMockCategoryFilter === 'ssc' && m.examId === 'ssc-cgl')
+      );
+    }
 
     if (selectedSubject === 'rrb-ntpc') {
-      list = list.filter((m) => m.examId === 'rrb-ntpc');
+      list = list.filter((m) => m.examId === 'rrb-ntpc' || m.examCategory === 'rrb');
     } else if (selectedSubject === 'ssc-cgl') {
-      list = list.filter((m) => m.examId === 'ssc-cgl');
+      list = list.filter((m) => m.examId === 'ssc-cgl' || m.examCategory === 'ssc');
     } else if (selectedSubject !== 'all') {
       // If a subject is selected, show tests containing that section
-      list = list.filter((m) => m.sections.some((s) => s.name.toLowerCase().includes(selectedSubject.replace('-', ' '))));
+      list = list.filter(
+        (m) =>
+          Array.isArray(m.sections) &&
+          m.sections.some((s) => String(s.name || '').toLowerCase().includes(selectedSubject.replace('-', ' ')))
+      );
     }
 
     if (globalSearch.trim()) {
       const q = globalSearch.toLowerCase().trim();
       list = list.filter(
         (m) =>
-          m.title.toLowerCase().includes(q) ||
-          m.examName.toLowerCase().includes(q) ||
-          m.pattern.toLowerCase().includes(q) ||
-          m.mockNumber.toLowerCase().includes(q)
+          String(m.title || '').toLowerCase().includes(q) ||
+          String(m.examName || '').toLowerCase().includes(q) ||
+          String(m.notification || '').toLowerCase().includes(q) ||
+          String(m.pattern || '').toLowerCase().includes(q) ||
+          String(m.mockNumber || '').toLowerCase().includes(q)
       );
     }
 
     return list;
-  }, [selectedSubject, globalSearch]);
+  }, [uploadedFullMocks, fullMockCategoryFilter, selectedSubject, globalSearch]);
 
   // Previous Year Shift Papers Filtered
   const { matchingShifts, paginatedShifts, totalPages } = useMemo(() => {
@@ -1433,7 +1515,7 @@ export default function MockTestsHubPage() {
         <section className="flex items-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar py-1 select-none">
           {[
             { id: 'all', label: 'All Tests', icon: LayoutGrid, count: String(firestoreStats.totalMockTests || computeMockTestsCount(shifts)) },
-            { id: 'full-mock', label: 'Full Mock Tests', icon: Play, count: `${FULL_MOCK_SERIES.length} Series` },
+            { id: 'full-mock', label: 'Full Mock Tests', icon: Play, count: `${FULL_MOCK_SERIES.length + uploadedFullMocks.length} Tests` },
             { id: 'pyqs', label: 'Previous Year Papers', icon: BookOpen, count: `${shifts.length} Shifts` },
             { id: 'subject-wise', label: 'Subject-wise Tests', icon: Layers, count: '7 Core' },
             { id: 'topic-wise', label: 'Topic-wise Practice', icon: Sparkles, count: `${TOTAL_TOPIC_UNITS} Units` },
@@ -1487,6 +1569,35 @@ export default function MockTestsHubPage() {
                 {filteredFullMocks.length} Tests Available
               </span>
             </div>
+
+            {uploadedFullMocks.length > 0 && availableFullMockCategories.length > 1 && (
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                {availableFullMockCategories.map((cat) => {
+                  const active = fullMockCategoryFilter === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setFullMockCategoryFilter(cat.id)}
+                      className={`px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                        active
+                          ? 'bg-[#12345A] text-white shadow-xs'
+                          : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                      }`}
+                    >
+                      <span>{cat.label}</span>
+                      <span
+                        className={`text-[10px] px-1.5 py-0.2 rounded-full font-semibold ${
+                          active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'
+                        }`}
+                      >
+                        {cat.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {filteredFullMocks.map((test) => (

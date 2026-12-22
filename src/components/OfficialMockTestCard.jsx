@@ -53,10 +53,16 @@ export default function OfficialMockTestCard({
     diffBg = 'bg-[#DCFCE7] text-[#15803D]'; // Easy: mint green
   }
 
-  // Negative marking string
-  const negMarking = test.negativeMarking
-    ? (test.negativeMarking.includes('Negative') ? test.negativeMarking : `-${test.negativeMarking} Negative Marking`)
-    : (isSsc ? '-0.50 Negative Marking' : '-0.25 Negative Marking');
+  // Negative marking string (defensive against numeric values from uploaded tests)
+  const rawNeg = test.negativeMarking;
+  const negMarking =
+    rawNeg === 0 || rawNeg === '0'
+      ? 'No Negative Marking'
+      : rawNeg != null && rawNeg !== ''
+        ? (typeof rawNeg === 'string' && rawNeg.includes('Negative')
+            ? rawNeg
+            : `-${String(rawNeg).replace(/^-/, '')} Negative Marking`)
+        : (isSsc ? '-0.50 Negative Marking' : '-0.25 Negative Marking');
 
   // Questions and Duration strings
   const qCount = test.questionsCount || test.totalQuestions || 100;
