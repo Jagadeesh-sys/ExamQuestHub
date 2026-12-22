@@ -19,6 +19,7 @@ import {
   openOrDownloadDocument,
   MAX_STORAGE_BYTES
 } from '../firebase/fileStorageService.js';
+import { resolvedConfig } from '../firebase/config.js';
 
 // Preset Authentic Exam & Practice Documents
 export const PRESET_DOCUMENTS = [
@@ -78,6 +79,7 @@ export default function DocumentFileUploader({
   const [urlInput, setUrlInput] = useState(value && !value.startsWith('data:') ? value : '');
   const [uploadStatus, setUploadStatus] = useState('');
   const [uploadError, setUploadError] = useState('');
+  const [needsRulesPublish, setNeedsRulesPublish] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState({ percent: 0, label: '' });
   const [isTestingDownload, setIsTestingDownload] = useState(false);
@@ -98,6 +100,7 @@ export default function DocumentFileUploader({
 
     setUploadError('');
     setUploadStatus('');
+    setNeedsRulesPublish(false);
 
     // Allowed mime types or extensions
     const isPdfOrDoc =
@@ -143,8 +146,16 @@ export default function DocumentFileUploader({
       setTimeout(() => setUploadStatus(''), 5000);
     } catch (err) {
       const rawMsg = err?.message || '';
-      if (rawMsg.toLowerCase().includes('permission') || err?.code === 'permission-denied') {
-        setUploadError('Upload permission denied. Make sure you are signed in with your admin Google account and rules are deployed.');
+      if (err?.code === 'firestore-rules-missing' || rawMsg.startsWith('FIRESTORE_RULES_MISSING:')) {
+        setNeedsRulesPublish(true);
+        setUploadError(
+          `Direct upload needs the updated firestore.rules published in your Firebase Console (${resolvedConfig?.projectId || 'examquesthub'} → Firestore Database → Rules → Publish).`
+        );
+      } else if (rawMsg.toLowerCase().includes('permission') || err?.code === 'permission-denied') {
+        setNeedsRulesPublish(true);
+        setUploadError(
+          `Permission denied (${err?.code || 'rules'}). Publish firestore.rules in Firebase Console (${resolvedConfig?.projectId || 'examquesthub'}) and confirm you are signed in with your admin email.`
+        );
       } else {
         setUploadError(rawMsg || 'Failed to upload document. Please try again or paste a hosted URL.');
       }
@@ -192,18 +203,33 @@ export default function DocumentFileUploader({
     e.preventDefault();
     const raw = urlInput.trim();
     if (!raw) return;
-    const safeUrl = sanitizeDocumentUrl(raw, '');
+
+    // Auto-convert standard Google Drive share links into direct download links
+    let candidate = raw;
+    let convertedDrive = false;
+    const driveMatch = raw.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
+    if (driveMatch && driveMatch[1]) {
+      candidate = `https://drive.google.com/uc?export=download&id=${driveMatch[1]}`;
+      convertedDrive = true;
+    }
+
+    const safeUrl = sanitizeDocumentUrl(candidate, '');
     if (!safeUrl) {
       setUploadError('Invalid document URL. Only https://, http://, relative / paths, or base64 PDFs are allowed.');
       setUploadStatus('');
       return;
     }
     setUploadError('');
+    setNeedsRulesPublish(false);
     onChange(safeUrl);
     setUrlInput(safeUrl);
     if (onFileSizeChange && !currentFileSize) onFileSizeChange('Web PDF');
-    setUploadStatus('Document URL connected!');
-    setTimeout(() => setUploadStatus(''), 3000);
+    setUploadStatus(
+      convertedDrive
+        ? 'Google Drive link converted for direct download!'
+        : 'Document URL connected!'
+    );
+    setTimeout(() => setUploadStatus(''), 3500);
   };
 
   const handleRemoveDocument = () => {
@@ -479,9 +505,30 @@ export default function DocumentFileUploader({
       )}
 
       {uploadError && (
-        <div className="p-2 rounded-xl bg-red-50 text-red-700 text-xs flex items-center gap-1.5 font-medium">
-          <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
-          <span>{uploadError}</span>
+        <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs space-y-2 font-medium">
+          <div className="flex items-start gap-1.5">
+            <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+            <span>{uploadError}</span>
+          </div>
+          {needsRulesPublish && (
+            <div className="flex flex-wrap items-center gap-2 pl-5">
+              <a
+                href={`https://console.firebase.google.com/project/${encodeURIComponent(resolvedConfig?.projectId || 'examquesthub')}/firestore/rules`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold transition-colors"
+              >
+                Open Firebase Rules
+              </a>
+              <button
+                type="button"
+                onClick={() => setActiveTab('url')}
+                className="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-50 text-[#12345A] border border-red-200 text-[11px] font-bold transition-colors cursor-pointer"
+              >
+                Paste Drive / PDF Link Instead
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

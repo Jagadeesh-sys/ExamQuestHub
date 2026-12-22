@@ -24,6 +24,7 @@ const CHUNK_BINARY_BYTES = 500 * 1024; // 500 KB raw binary (~667 KB base64, saf
 const STORAGE_PROBE_TIMEOUT_MS = 12000;
 
 const blobUrlCache = new Map();
+let storageBucketUnavailable = false;
 
 export function isFirestoreFileRef(url) {
   return typeof url === 'string' && /^firestore-file:\/\/[a-zA-Z0-9_-]{1,128}$/.test(url.trim());
@@ -185,15 +186,26 @@ async function uploadChunkedToFirestore(file, fileId, onProgress) {
   }
 
   // Write parent metadata first so security rules' exists() check on chunks passes immediately.
-  await setDoc(doc(db, 'materialFiles', fileId), {
-    id: fileId,
-    fileName: safeName,
-    mimeType,
-    totalSize: bytes.length,
-    chunkCount,
-    uploadedBy: uid,
-    createdAt: new Date().toISOString()
-  });
+  try {
+    await setDoc(doc(db, 'materialFiles', fileId), {
+      id: fileId,
+      fileName: safeName,
+      mimeType,
+      totalSize: bytes.length,
+      chunkCount,
+      uploadedBy: uid,
+      createdAt: new Date().toISOString()
+    });
+  } catch (err) {
+    if (err?.code === 'permission-denied' || String(err?.message || '').toLowerCase().includes('permission')) {
+      const ruleErr = new Error(
+        `FIRESTORE_RULES_MISSING: Publish the updated firestore.rules to your Firebase project "${resolvedConfig?.projectId || 'examquesthub'}" (Firestore Database → Rules → Publish), or use the External Link / Google Drive tab.`
+      );
+      ruleErr.code = 'firestore-rules-missing';
+      throw ruleErr;
+    }
+    throw err;
+  }
 
   // Upload chunks in small parallel batches for speed without overwhelming the browser/network.
   const batchSize = 3;
@@ -253,13 +265,24 @@ export async function uploadMaterialDocument(file, { onProgress } = {}) {
 
   const fileId = buildSafeFileId();
 
-  // Attempt Firebase Storage first when authenticated and bucket configured.
-  if (auth?.currentUser && resolvedConfig?.storageBucket) {
+  // Attempt Firebase Storage first when authenticated, bucket configured, and not already known unavailable.
+  if (!storageBucketUnavailable && auth?.currentUser && resolvedConfig?.storageBucket) {
     try {
       const storageUrl = await tryFirebaseStorageUpload(file, fileId, onProgress);
       return { url: storageUrl, storageMode: 'firebase-storage' };
     } catch (storageErr) {
-      console.warn('[fileStorageService] Firebase Storage unavailable, falling back to Firestore chunks:', storageErr?.code || storageErr?.message);
+      const code = String(storageErr?.code || '');
+      const msg = String(storageErr?.message || '');
+      if (
+        code === 'storage/bucket-not-found' ||
+        code === 'storage/unauthorized' ||
+        code === 'storage/unknown' ||
+        msg.includes('storage-timeout') ||
+        msg.includes('404')
+      ) {
+        storageBucketUnavailable = true;
+      }
+      console.warn('[fileStorageService] Firebase Storage unavailable, falling back to Firestore chunks:', code || msg);
     }
   }
 
