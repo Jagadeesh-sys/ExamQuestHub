@@ -1552,15 +1552,15 @@ export default function AdminPage() {
         </div>
       )}
 
-      {/* Main Tab Bar (All tabs directly visible via wrap on both mobile and desktop) */}
-      <div className="bg-white rounded-2xl p-1.5 border border-[#E3EAF2] flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+      {/* Main Tab Bar (All tabs in a single row) */}
+      <div className="bg-white rounded-2xl p-1 sm:p-1.5 border border-[#E3EAF2] flex flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar text-[11px] sm:text-xs font-semibold">
         <button
           type="button"
           onClick={() => setActiveTab('overview')}
-          className={`px-3 sm:px-4 py-2 min-h-[38px] sm:min-h-0 rounded-xl transition-all whitespace-nowrap shrink-0 text-center cursor-pointer ${
+          className={`px-2.5 sm:px-3 py-1.5 sm:py-2 min-h-[36px] sm:min-h-0 rounded-xl transition-all whitespace-nowrap shrink-0 lg:flex-1 text-center cursor-pointer ${
             activeTab === 'overview'
               ? 'bg-[#12345A] text-white shadow-xs'
-              : 'text-slate-600 hover:bg-slate-100 bg-slate-50 sm:bg-transparent'
+              : 'text-slate-600 hover:bg-slate-100 bg-slate-50 lg:bg-transparent'
           }`}
         >
           Notifications ({updates.length})
@@ -1568,7 +1568,7 @@ export default function AdminPage() {
         <button
           type="button"
           onClick={() => setActiveTab('fullLengthMocks')}
-          className={`px-3 sm:px-4 py-2 min-h-[38px] sm:min-h-0 rounded-xl transition-all whitespace-nowrap shrink-0 flex items-center justify-center gap-1.5 cursor-pointer ${
+          className={`px-2.5 sm:px-3 py-1.5 sm:py-2 min-h-[36px] sm:min-h-0 rounded-xl transition-all whitespace-nowrap shrink-0 lg:flex-1 flex items-center justify-center gap-1 cursor-pointer ${
             activeTab === 'fullLengthMocks'
               ? 'bg-[#12345A] text-white shadow-xs'
               : 'text-slate-700 hover:bg-[#EAF3FF] bg-[#F4F8FD] border border-[#DCE6F3]'
@@ -1580,10 +1580,10 @@ export default function AdminPage() {
         <button
           type="button"
           onClick={() => setActiveTab('currentAffairs')}
-          className={`px-3 sm:px-4 py-2 min-h-[38px] sm:min-h-0 rounded-xl transition-all whitespace-nowrap shrink-0 text-center cursor-pointer ${
+          className={`px-2.5 sm:px-3 py-1.5 sm:py-2 min-h-[36px] sm:min-h-0 rounded-xl transition-all whitespace-nowrap shrink-0 lg:flex-1 text-center cursor-pointer ${
             activeTab === 'currentAffairs'
               ? 'bg-[#12345A] text-white shadow-xs'
-              : 'text-slate-600 hover:bg-slate-100 bg-slate-50 sm:bg-transparent'
+              : 'text-slate-600 hover:bg-slate-100 bg-slate-50 lg:bg-transparent'
           }`}
         >
           Current Affairs ({currentAffairs.length})
@@ -1591,35 +1591,35 @@ export default function AdminPage() {
         <button
           type="button"
           onClick={() => setActiveTab('questions')}
-          className={`px-3 sm:px-4 py-2 min-h-[38px] sm:min-h-0 rounded-xl transition-all whitespace-nowrap shrink-0 text-center cursor-pointer ${
+          className={`px-2.5 sm:px-3 py-1.5 sm:py-2 min-h-[36px] sm:min-h-0 rounded-xl transition-all whitespace-nowrap shrink-0 lg:flex-1 text-center cursor-pointer ${
             activeTab === 'questions'
               ? 'bg-[#12345A] text-white shadow-xs'
-              : 'text-slate-600 hover:bg-slate-100 bg-slate-50 sm:bg-transparent'
+              : 'text-slate-600 hover:bg-slate-100 bg-slate-50 lg:bg-transparent'
           }`}
         >
-          GK Questions ({questions.length})
+          GK ({questions.length})
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('mockTests')}
-          className={`px-3 sm:px-4 py-2 min-h-[38px] sm:min-h-0 rounded-xl transition-all whitespace-nowrap shrink-0 flex items-center justify-center gap-1.5 cursor-pointer ${
+          className={`px-2.5 sm:px-3 py-1.5 sm:py-2 min-h-[36px] sm:min-h-0 rounded-xl transition-all whitespace-nowrap shrink-0 lg:flex-1 flex items-center justify-center gap-1 cursor-pointer ${
             activeTab === 'mockTests'
               ? 'bg-[#12345A] text-white shadow-xs'
-              : 'text-slate-600 hover:bg-slate-100 bg-slate-50 sm:bg-transparent'
+              : 'text-slate-600 hover:bg-slate-100 bg-slate-50 lg:bg-transparent'
           }`}
         >
           <Award className="w-3.5 h-3.5 text-[#F2BE4F] shrink-0" />
           <span>
-            Question Bank ({mockQuestions.length > 0 ? adminMockStats.totalQuestions.toLocaleString() : '...'})
+            Bank ({mockQuestions.length > 0 ? adminMockStats.totalQuestions.toLocaleString() : '...'})
           </span>
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('resources')}
-          className={`px-3 sm:px-4 py-2 min-h-[38px] sm:min-h-0 rounded-xl transition-all whitespace-nowrap shrink-0 text-center cursor-pointer ${
+          className={`px-2.5 sm:px-3 py-1.5 sm:py-2 min-h-[36px] sm:min-h-0 rounded-xl transition-all whitespace-nowrap shrink-0 lg:flex-1 text-center cursor-pointer ${
             activeTab === 'resources'
               ? 'bg-[#12345A] text-white shadow-xs'
-              : 'text-slate-600 hover:bg-slate-100 bg-slate-50 sm:bg-transparent'
+              : 'text-slate-600 hover:bg-slate-100 bg-slate-50 lg:bg-transparent'
           }`}
         >
           Resources ({resources.length})
@@ -1627,26 +1627,26 @@ export default function AdminPage() {
         <button
           type="button"
           onClick={() => setActiveTab('syllabus')}
-          className={`px-3 sm:px-4 py-2 min-h-[38px] sm:min-h-0 rounded-xl transition-all whitespace-nowrap shrink-0 flex items-center justify-center gap-1.5 cursor-pointer ${
+          className={`px-2.5 sm:px-3 py-1.5 sm:py-2 min-h-[36px] sm:min-h-0 rounded-xl transition-all whitespace-nowrap shrink-0 lg:flex-1 flex items-center justify-center gap-1 cursor-pointer ${
             activeTab === 'syllabus'
               ? 'bg-[#12345A] text-white shadow-xs'
-              : 'text-slate-600 hover:bg-slate-100 bg-slate-50 sm:bg-transparent'
+              : 'text-slate-600 hover:bg-slate-100 bg-slate-50 lg:bg-transparent'
           }`}
         >
           <BookOpen className="w-3.5 h-3.5 text-[#F2BE4F] shrink-0" />
-          <span>Exam Syllabi</span>
+          <span>Syllabi</span>
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('diagnostics')}
-          className={`px-3 sm:px-4 py-2 min-h-[38px] sm:min-h-0 rounded-xl transition-all whitespace-nowrap shrink-0 flex items-center justify-center gap-1.5 cursor-pointer ${
+          className={`px-2.5 sm:px-3 py-1.5 sm:py-2 min-h-[36px] sm:min-h-0 rounded-xl transition-all whitespace-nowrap shrink-0 lg:flex-1 flex items-center justify-center gap-1 cursor-pointer ${
             activeTab === 'diagnostics'
               ? 'bg-[#12345A] text-white shadow-xs'
-              : 'text-slate-600 hover:bg-slate-100 bg-slate-50 sm:bg-transparent'
+              : 'text-slate-600 hover:bg-slate-100 bg-slate-50 lg:bg-transparent'
           }`}
         >
           <Activity className="w-3.5 h-3.5 text-[#F2BE4F] shrink-0" />
-          <span>System Diagnostics</span>
+          <span>Diagnostics</span>
         </button>
       </div>
 
